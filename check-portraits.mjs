@@ -50,7 +50,8 @@ try {
   );
   dir = "dist";
   await p.goto(base + "/portraits.html");
-  await p.locator(".dossier-button").first().waitFor();
+  // Let the prior offline shell receive the new worker before disconnecting.
+  await p.getByText(/16 portraits|^Syndicates$/).first().waitFor();
   assert.equal(
     await p.evaluate(() => localStorage.getItem("syndicate-account-v7")),
     saved,
