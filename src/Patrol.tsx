@@ -15,8 +15,8 @@ import {
   ScanLine,
 } from "lucide-react";
 import { useAccount, type Hero } from "./store";
-import { address } from "./world";
-import { effects, specs, weapons, maxHP, title } from "./combat";
+
+import { effects, specs, weapons, maxHP, coverPercent } from "./combat";
 import "./combat.css";
 type Props = { h: Hero; go: (page: string) => void };
 function Meter({ n, max, color }: { n: number; max: number; color: string }) {
@@ -70,7 +70,9 @@ function Nearby({ h, go }: Props) {
           <Helmet i={roles.indexOf(h.role)} />
         </button>
         <div>
-          There are no other Heroes here.
+          {h.wins % 5 === 4
+            ? "Boss patrol · " + Math.floor(h.bossPaid * 100) + "% cleared"
+            : "Boss in " + (4 - (h.wins % 5)) + " more kills"}
           <div className="wallet">
             You have:{" "}
             <span>
@@ -98,6 +100,12 @@ function Nearby({ h, go }: Props) {
           Heat {h.heat}%
         </span>
       </div>
+      {h.wins < 3 && (
+        <small>
+          Tap a target to fight. Take Cover has a 65% chance to heal. Repeat
+          attempts restore less HP.
+        </small>
+      )}
       {locks.map(([name, t]) => (
         <small key={name}>
           {name} blocked · {Math.ceil((t - now) / 1000)}s
@@ -111,6 +119,7 @@ function Nearby({ h, go }: Props) {
           <Rank e={e} />
           {e.name}
           {e.boss ? " • Boss" : ""}
+          {e.guard > 0 && <small>Escort {e.guard}</small>}
           <span>
             {e.hp}
             <Plus />
@@ -269,7 +278,9 @@ export function Patrol({ h, go }: Props) {
           <Shield />
           <span>Take Cover</span>
           <small>
-            {e.coverWait ? e.coverWait + " attacks left" : "65% • +30% HP"}
+            {e.coverWait
+              ? e.coverWait + " attacks left"
+              : "65% • +" + coverPercent(h) + "% HP"}
           </small>
         </button>
         <button
@@ -285,7 +296,7 @@ export function Patrol({ h, go }: Props) {
         </button>
         <button className="line flee" onClick={() => fight("flee")}>
           <Footprints />
-          Run Away
+          <span>Run Away</span> <small>Full HP · type blocked 10s</small>
         </button>
       </div>
     </section>
@@ -317,6 +328,9 @@ export function Profile({ h, go }: Props) {
           </span>
         </button>
       ))}
+      <p>
+        Prestige · {h.prestige} · {h.marked ? 2 : 1} per kill
+      </p>
       <p>Supers share a 3-minute cooldown.</p>
       {h.enemy && (
         <button className="create" onClick={() => go("Patrol")}>

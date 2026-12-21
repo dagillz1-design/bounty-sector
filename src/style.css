@@ -368,3 +368,14 @@ main .field .target {
 main .field .target > span:last-child {
   flex-shrink: 0;
 }
+.save-warning {
+  padding: 8px 4%;
+  font-size: 14px;
+  background: #48251a;
+  color: #ffdcaf;
+}
+.save-warning button {
+  color: #fff;
+  text-decoration: underline;
+  padding: 6px;
+}

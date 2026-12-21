@@ -1,141 +1,119 @@
-import { grant } from "./loot";
 import type { Transaction } from "./economy";
-import { maxHP } from "./combat";
-import {
-  combat,
-  loadout,
-  specs,
-  record,
-  type Spec,
-  type Action,
-} from "./combat";
+import { combat, specs, maxHP, record, type Spec, type Action } from "./combat";
 import { create } from "zustand";
-import { persist } from "zustand/middleware";
-export const roles = ["Bounty Hunter", "Enforcer", "Smuggler"] as const;
-export const species = [
-  "Human",
-  "Twi'lek",
-  "Rodian",
-  "Trandoshan",
-  "Zabrak",
-  "Chiss",
-] as const;
-export type Draft = {
-  role: (typeof roles)[number];
-  species: (typeof species)[number];
-  marked: boolean;
-};
-import { address, remaining, requirement, type Place } from "./world";
-function initial(role: Draft["role"]) {
-  return {
-    ...loadout(role),
-    hp: role === "Enforcer" ? 105 : 100,
-    lp: 0,
-    credits: 0,
-    beskar: 0,
-    marks: 0,
-    inventory: [] as string[],
-    unread: 0,
-    place: { planet: 0, region: 0, site: 0 },
-    scans: {} as Record<string, number>,
-    visited: ["Tatooine : Mos Eisley : Spaceport"],
-  };
-}
-export type Hero = ReturnType<typeof initial> &
-  Draft & { id: number; level: number; xp: number };
-interface Account {
+import { address, requirement, type Place } from "./world";
+import { initial, type Hero, type Draft } from "./hero";
+import {
+  changed,
+  acquire,
+  load,
+  needsMigration,
+  staleMessage,
+  write,
+} from "./storage";
+import type { Save } from "./backup";
+export { roles, species, type Hero, type Draft } from "./hero";
+
+interface Account extends Save {
   fight: (action: Action) => void;
   specialize: (spec: Spec) => void;
-  heroes: Hero[];
-  travel: (place: Place) => void;
-  transact: (fn: Transaction) => void;
-  read: () => void;
-  active: number | null;
-  recruit: (draft: Draft) => void;
-  select: (id: number) => void;
+  travel: (place: Place) => boolean;
+  transact: (fn: Transaction) => boolean;
+  recruit: (draft: Draft) => boolean;
+  select: (id: number) => boolean;
+  replace: (save: Save, reset?: boolean) => boolean;
+  warning: string;
+  blocked: boolean;
 }
-export const useAccount = create<Account>()(
-  persist(
-    (set) => {
-      const change = (fn: (hero: Hero) => Hero) =>
-        set(({ active, heroes }) => ({
-          heroes: heroes.map((h) => (h.id === active ? fn(h) : h)),
-        }));
-      return {
-        fight: (a) => change((h) => combat(h, a)),
-        specialize: (spec) =>
-          change((h) =>
-            h.level >= 5 && specs[h.role].some((s) => s === spec)
-              ? record({ ...h, spec }, "Subclass • " + spec)
-              : h,
-          ),
-        travel: (place) =>
-          change((h) =>
-            requirement(h, place.planet, place.region, place.site)
-              ? h
-              : address(h.place) === address(place)
-                ? h
-                : record(
-                    {
-                      ...h,
-                      enemy: null,
-                      heat: 0,
-                      burst: 0,
-                      place,
-                      visited: [...new Set([...h.visited, address(place)])],
-                    },
-                    "Arrived • " + address(place),
-                  ),
-          ),
-        transact: (fn) =>
-          change((h) => {
-            const next = structuredClone(h);
-            const message = fn(next);
-            if (!message) return h;
-            next.hp = Math.min(next.hp, maxHP(next));
-            return record(next, message);
-          }),
-        read: () => change((h) => ({ ...h, unread: 0 })),
-        heroes: [],
-        active: null,
-        recruit: (draft) =>
-          set(({ heroes }) => {
-            const id = heroes.length + 1;
-            return {
-              active: id,
-              heroes: [
-                ...heroes,
-                { ...initial(draft.role), ...draft, id, level: 1, xp: 0 },
-              ],
-            };
-          }),
-        select: (id) => set({ active: id }),
-      };
-    },
-    {
-      name: "syndicate-account",
-      version: 6,
-      migrate: (state, version) => {
-        const saved = state as Pick<Account, "heroes" | "active">;
-        return {
-          ...saved,
-          heroes: saved.heroes.map((h) => {
-            if (version >= 4) return { ...initial(h.role), ...h };
-            const migrated = {
-              ...initial(h.role),
-              ...h,
-              boxes: [h.contraband ?? 0, 0, 0, 0, 0],
-              unread: h.contraband ?? 0,
-              inventory: (h.inventory ?? []).filter(
-                (x) => x !== "Training blaster",
-              ),
-            };
-            if (h.inventory?.includes("Training blaster"))
-              grant(migrated, 0, 0, "Training Blaster", []);
-            return migrated;
-          }),
+const boot = load();
+export const useAccount = create<Account>()((set, get) => {
+  const commit = (save: Save, replace = false, reset = false) => {
+    const warning = write(save, replace, reset);
+    if (warning) {
+      set({ warning });
+      return false;
+    }
+    set({ ...save, blocked: false, warning: "" });
+    return true;
+  };
+  const change = (fn: (h: Hero) => Hero) => {
+    const { heroes, active } = get(),
+      old = heroes.find((h) => h.id === active);
+    if (!old) return false;
+    const next = fn(old);
+    if (next === old) return false;
+    return commit({
+      active,
+      heroes: heroes.map((h) => (h === old ? next : h)),
+    });
+  };
+  return {
+    ...boot.save,
+    blocked: boot.blocked,
+    warning: staleMessage,
+    replace: (save, reset) => commit(save, true, reset),
+    fight: (a) => change((h) => combat(h, a)),
+    specialize: (spec) =>
+      change((h) =>
+        h.level >= 5 && h.spec !== spec && specs[h.role].some((s) => s === spec)
+          ? record({ ...h, spec, burst: 0 }, "Subclass • " + spec)
+          : h,
+      ),
+    travel: (place) =>
+      change((h) => {
+        if (requirement(h, place.planet, place.region, place.site)) return h;
+        if (address(h.place) === address(place)) return h;
+        const moved = h.enemy ? combat(h, "flee") : h;
+        return record(
+          {
+            ...moved,
+            heat: 0,
+            place,
+            visited: [...new Set([...h.visited, address(place)])],
+          },
+          "Arrived • " + address(place),
+        );
+      }),
+    transact: (fn) =>
+      change((h) => {
+        // Delivery operations replace the array. No transaction edits a mailed item.
+        const next = {
+          ...structuredClone({ ...h, mail: undefined }),
+          mail: h.mail,
         };
-      },
+        const message = fn(next);
+        if (!message) return h;
+        next.hp = Math.min(next.hp, maxHP(next));
+        return record(next, message);
+      }),
+    recruit: (draft) => {
+      const { heroes } = get(),
+        id = heroes.length + 1;
+      return commit({
+        active: id,
+        heroes: [
+          ...heroes,
+          { ...initial(draft.role), ...draft, id, level: 1, xp: 0 },
+        ],
+      });
     },
-  ),
-);
+    select: (id) =>
+      get().heroes.some((h) => h.id === id) &&
+      commit({ heroes: get().heroes, active: id }),
+  };
+});
+acquire(() => {
+  // A tab waiting for the write lock may still have another hero's
+  // inventory open. Discard that UI and its pending selections on takeover.
+  if (changed()) {
+    location.reload();
+    return;
+  }
+  const { save, blocked } = boot;
+  const warning = needsMigration() ? write(save) : "";
+  useAccount.setState({ ...save, blocked, warning });
+});
+window.addEventListener("storage", (e) => {
+  if (e.key === "syndicate-account-v7" || e.key === null)
+    useAccount.setState({ warning: staleMessage });
+});

@@ -58,7 +58,7 @@ if (openCodex) {
   history.replaceState(null, "", requested);
 }
 function App() {
-  const { heroes, active, recruit, select } = useAccount();
+  const { heroes, active, recruit, select, warning, blocked } = useAccount();
   const hero = heroes.find((h) => h.id === active);
   const [drawer, open] = useState(false);
   const [page, set] = useState(
@@ -84,25 +84,38 @@ function App() {
     page === "Hero" ||
     page === "Patrol" ||
     (creating && hero);
-  const navigate = (target: string) => set(target);
+  const [trail, remember] = useState<string[]>([]);
+  const navigate = (target: string) => {
+    if (target === page) return;
+    remember(
+      target === "Home" || target === "Create Character"
+        ? []
+        : target === "Patrol" && page === "Change Location"
+          ? ["Home"]
+          : trail.includes(target)
+            ? trail.slice(0, trail.indexOf(target))
+            : [...trail, page],
+    );
+    set(target);
+  };
+  const previous = () => {
+    set(trail.at(-1) ?? (hero ? "Home" : "Create Character"));
+    remember(trail.slice(0, -1));
+  };
+  if (blocked)
+    return (
+      <main className="shell mx-auto max-w-[480px] overflow-y-auto">
+        <h1>Save recovery</h1>
+        {warning && <p>{warning}</p>}
+        <Settings go={() => location.reload()} />
+      </main>
+    );
   return (
     <div className="shell mx-auto flex flex-col max-w-[480px]">
       <header className="flex items-center justify-between">
         <button
           aria-label={back ? "Back" : "Menu"}
-          onClick={() =>
-            navigate(
-              back
-                ? hero
-                  ? "Home"
-                  : "Create Character"
-                : page === "Menu"
-                  ? hero
-                    ? "Home"
-                    : "Create Character"
-                  : "Settings",
-            )
-          }
+          onClick={() => (back ? previous() : navigate("Settings"))}
         >
           {back ? <ChevronLeft /> : <Menu />}
         </button>
@@ -122,6 +135,11 @@ function App() {
           <RefreshCw size={21} />
         </button>
       </header>
+      {warning && (
+        <div className="save-warning" role="alert">
+          {warning} <button onClick={() => location.reload()}>Refresh</button>
+        </div>
+      )}
       <main
         data-scene={
           creating || page === "Menu" || page === "Hero"
@@ -239,7 +257,7 @@ function App() {
                 <Skull color="#ff794e" />
                 <div>
                   Death Mark <em>(Hard Mode)</em>
-                  <small>Enemies hit 3× harder, bonus prestige</small>
+                  <small>Enemies hit 3× harder, double prestige</small>
                 </div>
                 <i />
               </button>
@@ -247,7 +265,7 @@ function App() {
             <button
               className="create"
               onClick={() => {
-                recruit(draft);
+                if (!recruit(draft)) return;
                 navigate("Home");
               }}
             >
@@ -263,7 +281,7 @@ function App() {
                 key={h.id}
                 className="row"
                 onClick={() => {
-                  select(h.id);
+                  if (!select(h.id)) return;
                   navigate("Home");
                 }}
               >

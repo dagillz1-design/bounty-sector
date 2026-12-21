@@ -13,7 +13,7 @@ try {
   p.setDefaultTimeout(4000);
   const tap = (s) => p.getByText(s, { exact: true }).first().tap();
   const read = () =>
-    p.evaluate(() => JSON.parse(localStorage["syndicate-account"]));
+    p.evaluate(() => JSON.parse(localStorage["syndicate-account-v7"]));
   await p.goto("http://127.0.0.1:3000/");
   await tap("Create Hero");
   const old = await read();
@@ -36,19 +36,22 @@ try {
     slot: 0,
     perks: Array([2, 2, 4, 6, 8][tier]).fill(["XP", tier + 1]),
   }));
-  await p.evaluate(
-    (s) => (localStorage["syndicate-account"] = JSON.stringify(s)),
-    old,
-  );
+  await p.evaluate((s) => {
+    localStorage.removeItem("syndicate-account-v7");
+    localStorage["syndicate-account"] = JSON.stringify(s);
+  }, old);
   await p.reload();
   await tap("Go to My Inventory");
-  assert.equal((await read()).version, 6);
+  assert.equal((await read()).version, 7);
   await tap("Farm");
   await p.getByText("Scrap All Green", { exact: false }).first().tap();
   await p.locator("summary").filter({ hasText: "Favorite" }).tap();
   await tap("2 · XP +3%");
   await tap("Reroll · 100 Cr + 2 parts");
-  await p.locator("details[open]").getByLabel("Infusion donor").selectOption("2");
+  await p
+    .locator("details[open]")
+    .getByLabel("Infusion donor")
+    .selectOption("2");
   await tap("Infuse · Power 12 → 40");
   await tap("Unequip");
   await tap("Boss DPS");

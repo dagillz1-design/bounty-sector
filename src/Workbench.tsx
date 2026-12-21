@@ -1,9 +1,20 @@
 import { useState } from "react";
 import { Check, Lock, Wrench } from "lucide-react";
 import { useAccount, type Hero } from "./store";
-import { bikes, colors, itemPower, slots, type Gear } from "./loot";
+import {
+  bikes,
+  colors,
+  power,
+  equipped,
+  rollBonus,
+  itemPower,
+  slots,
+  type Gear,
+} from "./loot";
 import type { Transaction } from "./economy";
 import {
+  undoCost,
+  undoScrap,
   cost,
   donorFor,
   expendable,
@@ -74,10 +85,21 @@ export function Loadouts({ h }: { h: Hero }) {
                       ? [
                           p.spec,
                           bikes[p.bike]?.name ?? "No bike",
-                          ...p.ids.map(
-                            (id, j) =>
-                              h.gear.find((g) => g.id === id)?.name ??
-                              "Standard " + slots[j],
+                          ...p.ids.map((id, j) =>
+                            id === null
+                              ? "Standard " + slots[j]
+                              : h.gear
+                                  .filter((g) => g.id === id)
+                                  .map(
+                                    (g) =>
+                                      g.name +
+                                      " #" +
+                                      id +
+                                      " (P" +
+                                      itemPower(g) +
+                                      ")",
+                                  )
+                                  .join(""),
                           ),
                         ].join(" · ")
                       : "Empty"}
@@ -120,6 +142,7 @@ export function Loadouts({ h }: { h: Hero }) {
 }
 
 export function Salvage({ h, run }: Props) {
+  const undo = undoCost(h);
   return (
     <div className="stock salvage">
       <strong>
@@ -127,8 +150,8 @@ export function Salvage({ h, run }: Props) {
       </strong>{" "}
       · {h.salvage} Salvage Parts
       <small>
-        Open an item to infuse or reroll. Scrapping skips equipped, locked and
-        preset gear across all slots.
+        Scrap covers all slots, even hidden items. Equipped, locked and preset
+        gear is protected.
       </small>
       <div className="actions">
         {([0, 1] as const).map((tier) => {
@@ -151,6 +174,17 @@ export function Salvage({ h, run }: Props) {
           );
         })}
       </div>
+      {!!h.scrapped.length && (
+        <>
+          <button disabled={!undo.available} onClick={() => run(undoScrap)}>
+            Undo last bulk scrap · {h.scrapped.length} items
+          </button>
+          <small>
+            Returns {undo.credits} Cr and {undo.salvage} parts. Available until
+            the next bulk scrap.
+          </small>
+        </>
+      )}
     </div>
   );
 }
@@ -161,6 +195,11 @@ export function Bench({ h, g, run }: Props & { g: Gear }) {
     d = donors.find((x) => x.id === source);
   const price = cost(g),
     slot = g.mod?.index ?? index;
+  const worn = equipped(h, g.slot);
+  const other = power(h) - (worn ? itemPower(worn) : 0);
+  const before = other + itemPower(g),
+    after = other + (d ? itemPower(d) : 0);
+  const capped = rollBonus(before) === 8;
   const protectedBy = presetNames(h, g.id);
   return (
     <div className="bench">
@@ -176,109 +215,131 @@ export function Bench({ h, g, run }: Props & { g: Gear }) {
       >
         Scrap · +{scrapCredits(g)} Cr · +{parts(g)} parts
       </button>
-      {g.tier >= 2 && (
+      {g.locked ? (
+        <small>Unlock to modify, scrap or sell.</small>
+      ) : (
         <>
-          <h3>Reroll 1 perk</h3>
-          <small>
-            {g.mod
-              ? "Only perk " +
-                (slot + 1) +
-                " can change · " +
-                g.mod.count +
-                " rerolled"
-              : "The first reroll permanently locks every other perk."}
-          </small>
-          {g.perks.map(([key, v], i) => (
-            <button
-              key={i}
-              aria-pressed={slot === i}
-              disabled={!!g.mod && slot !== i}
-              onClick={() => select(i)}
-            >
-              {i + 1} · {key} +{v}%{" "}
-              {slot === i ? (
-                <Check size={16} />
-              ) : g.mod ? (
-                <Lock size={14} />
-              ) : null}
-            </button>
-          ))}
-          <button
-            className="forge"
-            disabled={h.credits < price.credits || h.salvage < price.parts}
-            onClick={() => {
-              if (
-                g.mod ||
-                confirm(
-                  "Replace perk " +
-                    (slot + 1) +
-                    " and permanently lock all other perks?",
-                )
-              )
-                run(reroll(g.id, slot));
-            }}
-          >
-            Reroll · {price.credits} Cr + {price.parts} parts
-          </button>
-          <small>
-            Available · {h.credits} Cr · {h.salvage} parts
-          </small>
-        </>
-      )}
-      <h3>Power infusion</h3>
-      <small>
-        Keep your perks. Sacrifice a stronger {slots[g.slot]} to raise equipped
-        Power and improve future loot rolls.
-      </small>
-      {donors.length ? (
-        <>
-          <select
-            aria-label="Infusion donor"
-            value={d?.id ?? 0}
-            onChange={(e) => pick(Number(e.target.value))}
-          >
-            <option value={0}>Choose sacrifice</option>
-            {donors.map((x) => (
-              <option key={x.id} value={x.id}>
-                #{x.id} {x.name} · Power {itemPower(x)}
-              </option>
-            ))}
-          </select>
-          {d && (
+          {g.tier >= 2 && (
             <>
+              <h3>Reroll 1 perk</h3>
               <small>
-                {d.perks.map(([s, v]) => s + " +" + v + "%").join(" · ")}
+                {g.mod
+                  ? "Only perk " +
+                    (slot + 1) +
+                    " can change · " +
+                    g.mod.count +
+                    " rerolled"
+                  : "The first reroll permanently locks every other perk."}
               </small>
+              {g.perks.map(([key, v], i) => (
+                <button
+                  key={i}
+                  aria-pressed={slot === i}
+                  disabled={!!g.mod && slot !== i}
+                  onClick={() => select(i)}
+                >
+                  {i + 1} · {key} +{v}%{" "}
+                  {slot === i ? (
+                    <Check size={16} />
+                  ) : g.mod ? (
+                    <Lock size={14} />
+                  ) : null}
+                </button>
+              ))}
               <button
                 className="forge"
+                disabled={h.credits < price.credits || h.salvage < price.parts}
                 onClick={() => {
                   if (
+                    g.mod ||
                     confirm(
-                      "Destroy #" +
-                        d.id +
-                        " " +
-                        d.name +
-                        " to infuse #" +
-                        g.id +
-                        " " +
-                        g.name +
-                        "?",
+                      "Replace perk " +
+                        (slot + 1) +
+                        " and permanently lock all other perks?",
                     )
-                  ) {
-                    run(infuse(g.id, d.id));
-                    pick(0);
-                  }
+                  )
+                    run(reroll(g.id, slot));
                 }}
               >
-                Infuse · Power {itemPower(g)} → {itemPower(d)}
+                Reroll · {price.credits} Cr + {price.parts} parts
               </button>
+              <small>
+                Available · {h.credits} Cr · {h.salvage} parts
+              </small>
             </>
           )}
+          <h3>Power infusion</h3>
+          <small>
+            Sacrifice a stronger {slots[g.slot]}. Power affects future rolls
+            only. Your perks and combat stats stay the same.
+          </small>
+          {donors.length ? (
+            <>
+              <select
+                aria-label="Infusion donor"
+                value={d?.id ?? 0}
+                onChange={(e) => pick(Number(e.target.value))}
+              >
+                <option value={0}>Choose sacrifice</option>
+                {donors.map((x) => (
+                  <option key={x.id} value={x.id}>
+                    #{x.id} {x.name} · Power {itemPower(x)}
+                  </option>
+                ))}
+              </select>
+              {d && (
+                <>
+                  <small>
+                    Hero Power now {power(h)} · With this item {before} →{" "}
+                    {after}
+                    <br />
+                    Roll bonus +{rollBonus(before)} → +{rollBonus(after)} ·{" "}
+                    {capped
+                      ? "Maximum reached. No loot improvement."
+                      : rollBonus(after) === 8
+                        ? "Maximum reached"
+                        : "Next bonus at " +
+                          25 * (rollBonus(after) + 1) ** 2 +
+                          " Power"}
+                  </small>
+                  <small>
+                    {d.perks.map(([s, v]) => s + " +" + v + "%").join(" · ")}
+                  </small>
+                  <button
+                    className="forge"
+                    onClick={() => {
+                      if (
+                        confirm(
+                          (rollBonus(before) === rollBonus(after)
+                            ? "No immediate roll bonus. "
+                            : "") +
+                            "Destroy #" +
+                            d.id +
+                            " " +
+                            d.name +
+                            " to infuse #" +
+                            g.id +
+                            " " +
+                            g.name +
+                            "?",
+                        )
+                      ) {
+                        run(infuse(g.id, d.id));
+                        pick(0);
+                      }
+                    }}
+                  >
+                    Infuse · Power {itemPower(g)} → {itemPower(d)}
+                  </button>
+                </>
+              )}
+            </>
+          ) : (
+            <small>
+              No eligible donor. Equipped, locked and preset gear is protected.
+            </small>
+          )}
         </>
-      ) : (
-        <small>
-          No eligible donor. Equipped, locked and preset gear is protected.
-        </small>
       )}
     </div>
   );

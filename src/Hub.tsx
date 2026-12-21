@@ -74,7 +74,7 @@ function Line({
   );
 }
 export function Hub({ hero: h, go }: Props) {
-  const { heroes, read } = useAccount();
+  const { heroes } = useAccount();
   const ref = useRef<HTMLDialogElement>(null);
   const [info, set] = useState(["", ""]);
   function show(title: string, body: string) {
@@ -85,6 +85,51 @@ export function Hub({ hero: h, go }: Props) {
   const left = remaining(h.scans, h.place);
   const done = h.visited.some((v) => v.includes(" : Dune Sea : "));
   const summary = progress(h);
+  const objective = !done
+    ? [
+        "Travel to the Dune Sea",
+        "Choose a patrol sector on Tatooine.",
+        "Change Location",
+      ]
+    : h.wins < 3
+      ? [
+          "Recover the Sand-Filter",
+          h.wins + " / 3 kills · Patrol the Dune Sea",
+          "Change Location",
+        ]
+      : h.wins >= 5 * (h.missions + 1)
+        ? [
+            "Collect your guild reward",
+            "Claim your marks and cloak",
+            "Guild Handler",
+          ]
+        : h.level < 5
+          ? ["Reach level 5", "Unlock subclasses and the Shipwright", "Hero"]
+          : !h.inventory.some((x) =>
+                [
+                  "Starship",
+                  "Z-95",
+                  "YT-1300",
+                  "Firespray",
+                  "Mandalorian Fang",
+                ].includes(x),
+              )
+            ? [
+                "Buy a starship",
+                "Visit the Shipwright to unlock a new planet",
+                "Shipwright",
+              ]
+            : h.level < 20
+              ? [
+                  "Reach level 20",
+                  "Unlock daily bounties and rewards",
+                  "Change Location",
+                ]
+              : [
+                  "Hunt daily bounties",
+                  "Earn Guild Marks and legendary gear",
+                  "Bounty Board",
+                ];
   return (
     <div className="hub">
       <h3>
@@ -130,18 +175,10 @@ export function Hub({ hero: h, go }: Props) {
       )}
       <h3>Goal &amp; Mission</h3>
       <Line
-        icon={done ? <Check /> : <Crosshair />}
-        title={
-          <span className="text-amber-300">
-            {done ? "Dune Sea reached" : "Travel to the Dune Sea"}
-          </span>
-        }
-        sub={
-          done
-            ? "Starter mission complete"
-            : "Choose a patrol sector on Tatooine."
-        }
-        action={travel}
+        icon={<Crosshair />}
+        title={<span className="text-amber-300">{objective[0]}</span>}
+        sub={objective[1]}
+        action={() => go(objective[2])}
       />
       <h3>Available Vendors</h3>
       {vendors.map(([name, sub, Icon], i) => (
@@ -173,7 +210,6 @@ export function Hub({ hero: h, go }: Props) {
             ) : null
           }
           action={() => {
-            if (i === 1) read();
             go(name);
           }}
         />
@@ -204,6 +240,7 @@ export function Hub({ hero: h, go }: Props) {
       <h3>Game Stats</h3>
       {Object.entries({
         Generation: "Season 1",
+        Prestige: h.prestige,
         "Active Heroes": heroes.length,
         Credits: h.credits,
         Beskar: h.beskar,
@@ -290,7 +327,16 @@ export function Locations({ hero: h, go }: Props) {
               ) : null
             }
             action={() => {
-              travel(place);
+              if (address(place) !== address(h.place)) {
+                if (
+                  h.enemy &&
+                  !confirm(
+                    "Abandon combat? You will flee, block this enemy type for 10 seconds and reset Heat.",
+                  )
+                )
+                  return;
+                if (!travel(place)) return;
+              }
               go(planet || region ? "Patrol" : "Home");
             }}
           />

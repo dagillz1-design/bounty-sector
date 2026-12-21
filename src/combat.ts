@@ -27,6 +27,7 @@ export const weapons = ["Blaster Pistol", "Ion Rifle", "Wrist Rocket"] as const;
 export type Action =
   0 | 1 | 2 | "cover" | "flee" | "super" | "patrol" | { target: Enemy };
 export type Enemy = {
+  covers?: number;
   coverWait?: number;
   budget?: number;
   turn?: {
@@ -67,7 +68,7 @@ export const xpGoal = (level: number) => 100 + 6 * (level - 1);
 
 // Fixed threat bands preserve the advantage of returning to earlier zones.
 export function threat({ planet, region, site }: Hero["place"]) {
-  if (planet) return [0, 5, 6, 7, 8][planet];
+  if (planet) return [0, 5, 6, 9, 14][planet];
   if (region === 1) return [1, 1, 1, 1, 1, 4, 6, 7, 8, 11, 16, 23][site];
   return [1, 1, 2, 99, 105][region];
 }
@@ -90,7 +91,7 @@ export const names = [
   "Death Trooper",
   "Rival Guild Hunter",
 ];
-const pools = [
+export const pools = [
   [0, 1, 2, 4, 5, 6, 8],
   [2, 3, 4, 5, 8],
   [3, 4, 6, 7],
@@ -101,6 +102,8 @@ export function record(h: Hero, message: string) {
   h.log = [message, ...h.log].slice(0, 60);
   return h;
 }
+export const coverPercent = (h: Hero) =>
+  !h.enemy?.covers ? 30 : h.marked ? 25 : 6;
 export function combat(
   old: Hero,
   action: Action,
@@ -139,7 +142,9 @@ export function combat(
     const power = Math.round(
       (90 + level * 10) *
         (boss ? 0.026 : 0.036) *
-        (1 + 0.08 * (tier - 1) + h.heat * 0.002),
+        (1 +
+          (h.marked ? 0.06 : 0.08) * (tier - 1) +
+          h.heat * (h.marked ? 0.001 : 0.002)),
     );
     h.enemy = {
       name,
@@ -152,6 +157,16 @@ export function combat(
       power,
       budget: max + shield + guard,
     };
+    // Preserve the fraction already cleared on this fifth kill, even after
+    // changing sector or tier. Only the remaining fraction pays out.
+    if (boss && h.bossPaid > 0) {
+      let cleared = Math.floor((max + guard + shield) * h.bossPaid);
+      for (const key of ["guard", "shield", "hp"] as const) {
+        const loss = Math.min(h.enemy[key] - (key === "hp" ? 1 : 0), cleared);
+        h.enemy[key] -= loss;
+        cleared -= loss;
+      }
+    }
     h.burst = 0;
     return record(h, "Contact • " + title(h.enemy) + (boss ? " • Boss" : ""));
   }
@@ -179,11 +194,13 @@ export function combat(
   delete e.turn;
   if (action === "cover") {
     if (e.coverWait) return old;
-    e.coverWait = 2;
+    const percent = coverPercent(h);
+    e.coverWait = !e.covers || h.marked ? 2 : 6;
+    e.covers = (e.covers ?? 0) + 1;
     h.ready = now + 700;
     const heal =
       random() < 0.65
-        ? Math.min(maxHP(h) - h.hp, Math.ceil(maxHP(h) * 0.3))
+        ? Math.min(maxHP(h) - h.hp, Math.ceil((maxHP(h) * percent) / 100))
         : 0;
     h.hp += heal;
     return record(
@@ -226,8 +243,8 @@ export function combat(
     if (action === 2) h.ordnance--;
     label = equipped(h, action)?.name ?? weapons[action];
     damage = base * [1, 2, 6][action];
-    if (action === 1 && (e.shield || e.name.includes("Droid"))) damage *= 2;
-    if (h.burst) {
+    if (action === 1 && e.name.includes("Droid")) damage *= 2;
+    if (h.burst && h.spec === "Heavy Gunner") {
       damage *= 3;
       h.burst--;
     }
@@ -242,17 +259,26 @@ export function combat(
   for (let j = 0; j < hits && e.hp; j++) {
     let left = damage;
     for (const k of ["guard", "shield", "hp"] as const) {
-      const used = Math.min(e[k], left);
+      const ion = k === "shield" && action === 1 && !e.name.includes("Droid");
+      const used = Math.min(e[k], ion ? left * 2 : left);
       dealt += used;
       e[k] -= used;
       if (!(action === "super" && h.spec === "Demolitionist" && k === "guard"))
-        left -= used;
+        left -= ion ? Math.ceil(used / 2) : used;
     }
   }
   e.coverWait = Math.max(0, (e.coverWait ?? 0) - 1);
   const factor =
     (1 + 0.25 * (e.tier - 1)) * (1 + 0.025 * (threat(h.place) - 1));
-  const units = e.boss ? (120 * dealt) / (e.budget ?? e.max) : 10;
+  let units = 10;
+  if (e.boss) {
+    const budget =
+      e.budget ?? old.enemy!.hp + old.enemy!.guard + old.enemy!.shield;
+    e.budget = budget;
+    const done = 1 - (e.hp + e.guard + e.shield) / budget;
+    units = 120 * Math.max(0, Math.min(dealt / budget, done - h.bossPaid));
+    h.bossPaid = Math.max(h.bossPaid, done);
+  }
   const bonus = h.role === "Smuggler" ? 1.05 : 1;
   const dossier = (h.dossiers[e.name] ?? 0) * 0.5;
   const multiplier = (key: "XP" | "Credits") =>
@@ -281,6 +307,8 @@ export function combat(
   );
   if (!e.hp) {
     h.wins++;
+    h.bossPaid = 0;
+    h.prestige += h.marked ? 2 : 1;
     track(h, now, e.name);
     h.dossiers = {
       ...h.dossiers,
@@ -317,6 +345,8 @@ export function combat(
       h,
       title(e) +
         " down • +" +
+        (h.marked ? 2 : 1) +
+        " prestige • +" +
         lp +
         " LP • +1 Special Cell" +
         (heavy ? " • +1 Heavy Ordnance" : ""),

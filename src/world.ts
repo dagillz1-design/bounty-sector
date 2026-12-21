@@ -66,6 +66,7 @@ export function requirement(
   if (r.level && h.level < r.level) return "Requires Lv " + r.level;
   if (site !== undefined && r.sites === dunes && costs[site] > h.lp)
     return "Requires " + costs[site].toLocaleString("en-US") + " LP";
+  return undefined;
 }
 export function remaining(scans: Record<string, number>, place: Place) {
   return 6 - (scans[address(place)] ?? 0);

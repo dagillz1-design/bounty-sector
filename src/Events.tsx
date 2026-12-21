@@ -46,6 +46,7 @@ export function Banner({ h, go }: Props) {
 export function Raid({ h }: Pick<Props, "h">) {
   const now = useClock(),
     b = event(h, now),
+    capped = b.damage >= b.limit,
     r = payout(b.damage);
   const transact = useAccount((s) => s.transact);
   return (
@@ -59,21 +60,31 @@ export function Raid({ h }: Pick<Props, "h">) {
         <progress value={b.hp} max={bossHP} />
         {b.hp.toLocaleString()} / {bossHP.toLocaleString()} HP
         <small>Simulated hunters · {b.hunters.toLocaleString()} damage</small>
-        <small>Your damage · {b.damage.toLocaleString()}</small>
+        <small>
+          Your damage · {b.damage.toLocaleString()} / {b.limit.toLocaleString()}
+        </small>
       </div>
       <button
         className="create strike"
-        disabled={!b.hp}
-        onClick={() => transact((x) => strike(x))}
+        disabled={!b.hp || capped}
+        onClick={() => {
+          const at = Date.now();
+          if (at - h.raid.last >= 200) transact((x) => strike(x, at));
+        }}
       >
         <Crosshair />
-        {b.hp ? "Attack boss" : "Defeated"}
+        {!b.hp ? "Defeated" : capped ? "Contribution complete" : "Attack boss"}
       </button>
       <p>
         {b.damage
-          ? h.log.find((s) => s.startsWith(b.name + " •"))
+          ? (h.log.find((s) => s.startsWith(b.name + " •")) ??
+            "Rewards credited to this hero.")
           : "Join remotely from any sector. Tap to attack up to five times per second."}
       </p>
+      <small className="px-4">
+        First hit includes 20 Cr. Hourly damage limit rises to 10,000 at Lv 5
+        and 60,000 at Lv 20.
+      </small>
       <h2>Rewards earned this hour</h2>
       <div className="stock">
         {r.xp} XP · {r.credits} Cr · {r.beskar} Beskar
@@ -107,6 +118,15 @@ export function Board({ h }: Pick<Props, "h">) {
         <div className="deal stock" key={p.key}>
           <div>
             {i === 9 ? "Collect Nav-Data" : "Eliminate " + p.key + "s"}
+            <small>
+              {p.key === "LP"
+                ? "Patrol or scan sectors"
+                : p.key === "Pyke Enforcer"
+                  ? "Nar Shaddaa · Z-95"
+                  : p.key === "Death Trooper"
+                    ? "Corellia · YT-1300"
+                    : "Tatooine · Dune Sea"}
+            </small>
             <progress value={Math.min(p.done, p.goal)} max={p.goal} />
             <small>
               {Math.min(p.done, p.goal)} / {p.goal}

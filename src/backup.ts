@@ -1,8 +1,8 @@
 import { z } from "zod";
-import { roles, species, type Hero, useAccount } from "./store";
-import { planets } from "./world";
-import { specs, xpGoal, names } from "./combat";
-import { capacity } from "./loot";
+import { roles, species, type Hero, initial } from "./hero";
+import { planets, requirement } from "./world";
+import { maxHP, specs, xpGoal, names } from "./combat";
+import { grant, capacity } from "./loot";
 const n = z.int().nonnegative(),
   positive = z.int().positive(),
   str = z.string().max(512),
@@ -37,6 +37,7 @@ const enemy = z.object({
   guard: n,
   power: n,
   budget: positive.optional(),
+  covers: n.optional(),
   coverWait: n.optional(),
   turn: z
     .object({ label: str, dealt: n, incoming: n, xp: n, credits: n })
@@ -83,7 +84,9 @@ const hero = z
       "Gunslinger",
       "Slicer",
     ]),
-    log: z.array(str),
+    log: z.array(str).max(60),
+    prestige: n.default(0),
+    bossPaid: z.number().min(0).max(1).default(0),
     raid: z.object({ hour: z.int().min(-1), damage: n.max(60000), last: n }),
     streak: n,
     checkDay: str,
@@ -91,6 +94,7 @@ const hero = z
     counts: counters,
     paid: z.array(n.max(9)),
     salvage: n.default(0),
+    scrapped: z.array(gear).max(capacity).default([]),
     presets: z
       .array(
         z
@@ -108,7 +112,7 @@ const hero = z
       .length(3)
       .default(() => [null, null, null]),
     gear: z.array(gear).max(capacity),
-    mail: z.array(gear),
+    mail: z.array(gear).max(50000),
     serial: n,
     boxes: z.array(n).length(5),
     bike: z.int().min(-1).max(1),
@@ -126,7 +130,7 @@ const hero = z
   })
   .refine((h) => {
     const equipped = h.gear.filter((g) => g.equipped),
-      items = h.gear.concat(h.mail);
+      items = h.gear.concat(h.mail, h.scrapped);
     return (
       items.every(
         (g) => !g.mod || (g.tier >= 2 && g.mod.index < g.perks.length),
@@ -142,6 +146,17 @@ const hero = z
                 h.gear.some((g) => g.id === id && g.slot === slot),
             )),
       ) &&
+      !requirement(h, h.place.planet, h.place.region, h.place.site) &&
+      h.hp <= maxHP(h) &&
+      h.shield <= 25 &&
+      (h.bike === -1 || h.bikes.includes(h.bike)) &&
+      h.scrapped.every((g) => !g.equipped && !g.locked && g.tier <= 1) &&
+      h.mail.every((g) => !g.equipped) &&
+      (!h.enemy ||
+        ((h.place.planet !== 0 || h.place.region !== 0) &&
+          h.enemy.hp <= h.enemy.max &&
+          (!h.enemy.budget ||
+            h.enemy.budget >= h.enemy.hp + h.enemy.shield + h.enemy.guard))) &&
       h.xp < xpGoal(h.level) &&
       specs[h.role].some((s) => s === h.spec) &&
       h.boxes.reduce((a, b) => a + b, 0) === h.contraband &&
@@ -152,7 +167,7 @@ const hero = z
   });
 const schema = z
   .object({
-    version: z.literal([5, 6]),
+    version: z.literal([5, 6, 7]),
     state: z.object({ heroes: z.array(hero), active: positive.nullable() }),
   })
   .refine(
@@ -162,20 +177,40 @@ const schema = z
         ? s.heroes.some((h) => h.id === s.active)
         : s.active === null),
   );
-export function backup() {
-  const { heroes, active } = useAccount.getState();
-  return JSON.stringify({ version: 6, state: { heroes, active } });
+
+export type Save = { heroes: Hero[]; active: number | null };
+export function validate(raw: unknown): Save {
+  const parsed = schema.parse(raw).state;
+  for (const h of parsed.heroes) if (h.spec !== "Heavy Gunner") h.burst = 0;
+  return parsed;
 }
-export function parseBackup(text: string): {
-  heroes: Hero[];
-  active: number | null;
-} {
-  return schema.parse(JSON.parse(text)).state;
+export function parseBackup(text: string) {
+  const raw = JSON.parse(text);
+  if (
+    raw.pages?.some((page: unknown[]) => page.length) ||
+    ![5, 6, 7].includes(raw.version)
+  )
+    throw Error("Unsupported export");
+  return migrate(raw);
 }
-export function replaceSave(state: ReturnType<typeof parseBackup>) {
-  localStorage.setItem(
-    "syndicate-account",
-    JSON.stringify({ version: 6, state }),
-  );
-  useAccount.setState(state);
+export function migrate(raw: { version: number; state: Save }): Save {
+  if (!Number.isInteger(raw.version) || raw.version < 0 || raw.version > 7)
+    throw Error("Unsupported version");
+  if (raw.version < 5) {
+    raw.state.heroes = raw.state.heroes.map((h) => {
+      const next = { ...initial(h.role), ...h };
+      if (raw.version < 4) {
+        next.boxes = [next.contraband, 0, 0, 0, 0];
+        next.unread = next.contraband;
+        next.inventory = next.inventory.filter((x) => x !== "Training blaster");
+        if (h.inventory?.includes("Training blaster"))
+          grant(next, 0, 0, "Training Blaster", []);
+      }
+      return next;
+    });
+    raw.version = 5;
+  }
+  if (raw.version < 7)
+    for (const h of raw.state.heroes) h.prestige = h.wins * (h.marked ? 2 : 1);
+  return validate(raw);
 }

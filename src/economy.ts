@@ -171,7 +171,7 @@ export function decode(tier?: number): Transaction {
     const items = [];
     for (let i = 4; i >= 0; i--) {
       const amount = tier === undefined ? h.boxes[i] : Number(tier === i);
-      for (let j = 0; j < amount; j++) {
+      for (let j = 0; j < amount && items.length < 36; j++) {
         items.push(grant(h, i));
         h.boxes[i]--;
         h.contraband--;
@@ -213,7 +213,8 @@ export function manage(
 export const describe = (perks: Perk[]) =>
   perks.map(([k, v]) => (v > 0 ? "+" : "") + v + "% " + k).join(" · ");
 export const claimMail: Transaction = (h) => {
-  const items = h.mail.splice(0, capacity - h.gear.length);
+  const items = h.mail.slice(0, capacity - h.gear.length);
+  h.mail = h.mail.slice(items.length);
   if (!items.length) return false;
   h.gear.push(...items);
   return "Claimed " + items.length + " items";
@@ -280,10 +281,56 @@ export const stories = [
     "Download the charts",
     "You salvage navigation coordinates.",
   ],
+  [
+    "A patrol drone shadows a rooftop exchange.",
+    "Sell its flight log",
+    "A lookout pays for the patrol schedule.",
+    "Follow it home",
+    "You map the watch station’s blind spots.",
+  ],
+  [
+    "Two crews claim a freighter with forged papers.",
+    "Broker a split",
+    "Both captains pay your fee.",
+    "Open the hidden hold",
+    "An unlisted crate sits behind the fuel cells.",
+  ],
+  [
+    "A nav buoy broadcasts coordinates in reverse.",
+    "Correct the signal",
+    "You recover a shortcut through customs.",
+    "Trace its owner",
+    "An abandoned cargo pod answers your ping.",
+  ],
+  [
+    "An underground race needs one more pilot.",
+    "Run the course",
+    "You slip past the favorite on the last turn.",
+    "Inspect the pit lane",
+    "A mechanic trades you a sealed package for your silence.",
+  ],
+  [
+    "A dockworker offers you a stolen security pass.",
+    "Scout the checkpoint",
+    "You find an unguarded service tunnel.",
+    "Return it quietly",
+    "The shift captain pays a discreet reward.",
+  ],
+  [
+    "A failing shield generator hides a dead drop.",
+    "Divert the power",
+    "You lift a crate from the exposed cache.",
+    "Read the maintenance log",
+    "A second drop site appears on your map.",
+  ],
 ];
 export function story(h: Hero) {
   return (
-    (6 - remaining(h.scans, h.place) + h.place.site + h.place.planet) %
+    (6 -
+      remaining(h.scans, h.place) +
+      h.place.site +
+      3 * h.place.planet +
+      2 * h.place.region) %
     stories.length
   );
 }
@@ -292,7 +339,7 @@ export function explore(index: number, choice: number): Transaction {
     const key = address(h.place);
     if (!remaining(h.scans, h.place) || story(h) !== index) return false;
     h.scans[key] = (h.scans[key] ?? 0) + 1;
-    const reward = ["cl", "cb", "lb", "cb", "lc", "bl"][index][choice];
+    const reward = ["cl", "cb", "lb", "cb", "lc", "bl"][index % 6][choice];
     let result = "";
     if (reward === "c") {
       const n = h.role === "Smuggler" ? 63 : 60;

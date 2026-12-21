@@ -119,6 +119,11 @@ export function Market({
   const transact = useAccount((s) => s.transact);
   const [message, set] = useState("");
   const [slot, filter] = useState(-1);
+  const [mailPage, changePage] = useState(0);
+  const start = Math.min(
+    mailPage * 20,
+    Math.max(0, Math.floor((h.mail.length - 1) / 20) * 20),
+  );
   const [now, time] = useState(Date.now);
   useEffect(() => {
     const timer = setInterval(() => time(Date.now()), 1000);
@@ -241,7 +246,7 @@ export function Market({
             disabled={!h.contraband}
             onClick={() => run(decode())}
           >
-            Decode all
+            {h.contraband > 36 ? "Decode next 36" : "Decode all"}
           </button>
         </>
       )}
@@ -273,6 +278,11 @@ export function Market({
                 </button>
               ))}
             </>
+          )}
+          {message && left > 0 && (
+            <button className="row" onClick={() => set("")}>
+              Scan again · {left} left ›
+            </button>
           )}
           {!left && !message && <p>Sector fully scanned.</p>}
           <button className="create" onClick={() => go("Home")}>
@@ -315,7 +325,24 @@ export function Market({
           >
             Claim items · {capacity - h.gear.length} spaces free
           </button>
-          {h.mail.map((g) => (
+          {h.mail.length > 20 && (
+            <div className="stock actions">
+              <button
+                disabled={!start}
+                onClick={() => changePage(start / 20 - 1)}
+              >
+                Previous
+              </button>
+              {start / 20 + 1} / {Math.ceil(h.mail.length / 20)}
+              <button
+                disabled={start + 20 >= h.mail.length}
+                onClick={() => changePage(start / 20 + 1)}
+              >
+                Next
+              </button>
+            </div>
+          )}
+          {h.mail.slice(start, start + 20).map((g) => (
             <div key={g.id} className="stock" style={{ color: colors[g.tier] }}>
               {g.name}
               <small>{describe(g.perks)}</small>

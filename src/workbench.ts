@@ -1,6 +1,13 @@
 import type { Hero } from "./store";
 import type { Transaction } from "./economy";
-import { equipped, slots, itemPower, rollPerk, type Gear } from "./loot.ts";
+import {
+  capacity,
+  equipped,
+  slots,
+  itemPower,
+  rollPerk,
+  type Gear,
+} from "./loot.ts";
 
 export type Preset = {
   ids: (number | null)[];
@@ -64,6 +71,7 @@ export function scrap(filter: { id: number } | { tier: 0 | 1 }): Transaction {
     if (!items.length) return false;
     const credits = items.reduce((s, g) => s + scrapCredits(g), 0);
     const amount = items.reduce((s, g) => s + parts(g), 0);
+    if ("tier" in filter) h.scrapped = items;
     h.gear = h.gear.filter((g) => !items.includes(g));
     h.credits += credits;
     h.salvage += amount;
@@ -85,7 +93,13 @@ export const cost = (g: Gear) => ({
 export function reroll(id: number, index: number): Transaction {
   return (h) => {
     const g = h.gear.find((x) => x.id === id);
-    if (!g || g.tier < 2 || !g.perks[index] || (g.mod && g.mod.index !== index))
+    if (
+      !g ||
+      g.locked ||
+      g.tier < 2 ||
+      !g.perks[index] ||
+      (g.mod && g.mod.index !== index)
+    )
       return false;
     const price = cost(g);
     if (h.credits < price.credits || h.salvage < price.parts) return false;
@@ -105,9 +119,36 @@ export function infuse(id: number, donor: number): Transaction {
   return (h) => {
     const g = h.gear.find((x) => x.id === id),
       d = h.gear.find((x) => x.id === donor);
-    if (!g || !d || !donorFor(h, g, d)) return false;
+    if (!g || g.locked || !d || !donorFor(h, g, d)) return false;
     g.rating = itemPower(d);
     h.gear = h.gear.filter((x) => x !== d);
     return g.name + " infused • Power " + g.rating;
   };
 }
+
+export function undoCost(h: Hero) {
+  const credits = h.scrapped.reduce((s, g) => s + scrapCredits(g), 0);
+  const salvage = h.scrapped.reduce((s, g) => s + parts(g), 0);
+  return {
+    credits,
+    salvage,
+    available: credits <= h.credits && salvage <= h.salvage,
+  };
+}
+export const undoScrap: Transaction = (h) => {
+  const { credits, salvage, available } = undoCost(h);
+  if (!available || !h.scrapped.length) return false;
+  const count = h.scrapped.length;
+  h.credits -= credits;
+  h.salvage -= salvage;
+  const overflow = h.scrapped.splice(capacity - h.gear.length);
+  h.gear.push(...h.scrapped);
+  if (overflow.length) h.mail = [...overflow, ...h.mail];
+  h.scrapped = [];
+  return (
+    "Restored " +
+    count +
+    " items" +
+    (overflow.length ? " • " + overflow.length + " sent to Holo-Courier" : "")
+  );
+};

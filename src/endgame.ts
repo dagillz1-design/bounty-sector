@@ -10,6 +10,8 @@ const bosses = [
   ["Hutt Armored Gunship", "Nar Shaddaa"],
 ];
 export const bossHP = 60000;
+export const raidLimit = (level: number) =>
+  level < 5 ? 2500 : level < 20 ? 10000 : bossHP;
 export function event(h: Hero, now: number) {
   const hour = Math.floor(now / hourMs);
   const [name, planet] = bosses[hour % 3];
@@ -23,6 +25,7 @@ export function event(h: Hero, now: number) {
     planet,
     hour,
     damage,
+    limit: raidLimit(h.level),
     hunters,
     hp: bossHP - hunters - damage,
     seconds: Math.ceil((hourMs - (now % hourMs)) / 1000),
@@ -30,8 +33,8 @@ export function event(h: Hero, now: number) {
 }
 export function payout(d: number) {
   return {
-    xp: Math.floor(d / 50),
-    credits: Math.floor(d / 10),
+    xp: d ? Math.max(1, Math.floor(d / 50)) : 0,
+    credits: d ? 20 + Math.floor(d / 10) : 0,
     beskar: Math.floor(d / 5000),
     purple: Math.floor(d / 2500),
     red: Math.floor(d / 15000),
@@ -39,10 +42,16 @@ export function payout(d: number) {
 }
 export function strike(h: Hero, now = Date.now()) {
   const boss = event(h, now);
-  if (!boss.hp || now - h.raid.last < 200 || boss.hour < h.raid.hour)
+  if (
+    boss.damage >= boss.limit ||
+    !boss.hp ||
+    now - h.raid.last < 200 ||
+    boss.hour < h.raid.hour
+  )
     return false;
   const hit = Math.min(
     boss.hp,
+    boss.limit - boss.damage,
     Math.round((50 + 4 * h.level) * (1 + stats(h).Attack / 100)),
   );
   const damage = boss.damage + hit;

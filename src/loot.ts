@@ -24,7 +24,7 @@ const bases = [
   "Visor",
   "Field Cloak",
 ];
-const traits = [
+export const traits = [
   "HP",
   "Attack",
   "Defense",
@@ -66,6 +66,8 @@ export const bikes = [
 ];
 export function kit() {
   return {
+    bossPaid: 0,
+    prestige: 0,
     raid: { hour: -1, damage: 0, last: 0 },
     streak: 0,
     checkDay: "",
@@ -75,6 +77,7 @@ export function kit() {
     gear: [] as Gear[],
     mail: [] as Gear[],
     salvage: 0,
+    scrapped: [] as Gear[],
     presets: Array<import("./workbench").Preset | null>(3).fill(null),
     serial: 0,
     boxes: [0, 0, 0, 0, 0],
@@ -92,16 +95,15 @@ export function kit() {
     emblem: false,
   };
 }
+export const rollBonus = (rating: number) =>
+  Math.min(8, Math.floor(Math.sqrt(rating / 25)));
 export const itemPower = (g: Gear) =>
   g.rating ?? g.perks.reduce((sum, [, v]) => sum + v, 0);
 export function rollPerk(tier: number, h: Hero, except?: Stat): Perk {
   const pool = traits.filter((t) => t !== except);
   return [
     pool[Math.floor(Math.random() * pool.length)],
-    1 +
-      tier +
-      Math.floor(Math.random() * 3) +
-      Math.min(8, Math.floor(Math.sqrt(power(h) / 25))),
+    1 + tier + Math.floor(Math.random() * 3) + rollBonus(power(h)),
   ];
 }
 export const power = (h: Hero) =>
@@ -157,7 +159,8 @@ export function grant(
     value: name ? 5 : [20, 40, 90, 220, 600][tier],
     training: name === "Training Blaster",
   };
-  (mail || h.gear.length >= capacity ? h.mail : h.gear).push(item);
+  if (mail || h.gear.length >= capacity) h.mail = [...h.mail, item];
+  else h.gear.push(item);
   return item;
 }
 export function box(h: Hero, tier: number) {
