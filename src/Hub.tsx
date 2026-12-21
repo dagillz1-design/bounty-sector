@@ -1,0 +1,301 @@
+import { Banner } from "./Events";
+import { progress } from "./endgame";
+import { useState, useRef, type ReactNode } from "react";
+import {
+  Star,
+  CalendarDays,
+  Globe,
+  BookOpen,
+  Navigation,
+  Backpack,
+  Layers,
+  ChevronRight,
+  Check,
+  Package,
+  Cpu,
+  ShieldCheck,
+  Award,
+  Syringe,
+  Mail,
+  Truck,
+  Crosshair,
+  UserRoundPlus,
+} from "lucide-react";
+import { useAccount, type Hero, roles } from "./store";
+import { Helmet } from "./Helmet";
+import { address, remaining, requirement, planets, dunes } from "./world";
+import "./hub.css";
+type Props = { hero: Hero; go: (page: string) => void };
+const vendors = [
+  ["Hutt Black Market", "Special Gear + Speeder Bikes for Beskar", Package],
+  ["The Slicer", "Decode Sealed Contraband for Gear", Cpu],
+  ["Guild Handler", "Hey! Buy some gear here first.", ShieldCheck],
+  ["Limited Emblems", "Special Emblems for Beskar", Award],
+  ["Stim / Booster Shop", "Powerful Boosters for Beskar", Syringe],
+  ["Holo-Courier", "Items you have received", Mail],
+  ["Shipwright", "Docking Bay • Starships from level 5", Navigation],
+  ["Jawa Sandcrawler", "Basic blasters to get you started", Truck],
+] as const;
+function Line({
+  icon,
+  title,
+  sub,
+  value,
+  action,
+  locked,
+  current,
+}: {
+  icon?: ReactNode;
+  title: ReactNode;
+  sub?: ReactNode;
+  value?: ReactNode;
+  action?: () => void;
+  locked?: string;
+  current?: boolean;
+}) {
+  const Tag = action ? "button" : "div";
+  return (
+    <Tag
+      className="entry"
+      disabled={!!locked}
+      aria-current={current ? "location" : undefined}
+      onClick={action}
+    >
+      <span className="symbol">{current ? <Check /> : icon}</span>
+      <span className="copy">
+        <span>{title}</span>
+        {sub && <small>{sub}</small>}
+      </span>
+      {(locked || value != null) && (
+        <span className="value">{locked || value}</span>
+      )}
+      {action && <ChevronRight size={18} />}
+    </Tag>
+  );
+}
+export function Hub({ hero: h, go }: Props) {
+  const { heroes, read } = useAccount();
+  const ref = useRef<HTMLDialogElement>(null);
+  const [info, set] = useState(["", ""]);
+  function show(title: string, body: string) {
+    set([title, body]);
+    ref.current?.showModal();
+  }
+  const travel = () => go("Change Location");
+  const left = remaining(h.scans, h.place);
+  const done = h.visited.some((v) => v.includes(" : Dune Sea : "));
+  const summary = progress(h);
+  return (
+    <div className="hub">
+      <h3>
+        Welcome <span>Player {h.id}</span> - Active Hero
+      </h3>
+      <Line
+        icon={<Helmet i={roles.indexOf(h.role)} />}
+        title={
+          (h.emblem ? "☀ " : "") + h.species + " " + h.role + " " + h.level
+        }
+        value={h.hp + " HP"}
+        action={() => go("Hero")}
+      />
+      <Line
+        icon={<Star fill="currentColor" />}
+        title="Game Progress"
+        value={summary.percent}
+        action={() => show("Game Progress", summary.text)}
+      />
+      <Banner h={h} go={go} />
+      <Line
+        icon={<Crosshair />}
+        title="Bounty Board"
+        locked={h.level < 20 ? "Unlocks at Lv 20" : undefined}
+        action={() => go("Bounty Board")}
+      />
+      <Line
+        icon={<CalendarDays />}
+        title="Daily Rewards"
+        locked={h.level < 20 ? "Unlocks at Lv 20" : undefined}
+        action={() => go("Daily Rewards")}
+      />
+      <Line
+        icon={<UserRoundPlus />}
+        title="Create a Hero"
+        action={() => go("Create Character")}
+      />
+      <Line icon={<Globe />} title={address(h.place)} action={travel} />
+      {!!(h.place.planet || h.place.region) && (
+        <button className="create" onClick={() => go("Patrol")}>
+          {h.enemy ? "Resume combat" : "Patrol Sector"} · {h.heat}% heat
+        </button>
+      )}
+      <h3>Goal &amp; Mission</h3>
+      <Line
+        icon={done ? <Check /> : <Crosshair />}
+        title={
+          <span className="text-amber-300">
+            {done ? "Dune Sea reached" : "Travel to the Dune Sea"}
+          </span>
+        }
+        sub={
+          done
+            ? "Starter mission complete"
+            : "Choose a patrol sector on Tatooine."
+        }
+        action={travel}
+      />
+      <h3>Available Vendors</h3>
+      {vendors.map(([name, sub, Icon], i) => (
+        <Line
+          key={name}
+          icon={
+            <span className="diamond">
+              <Icon />
+            </span>
+          }
+          title={
+            <span style={{ color: ["#ff842d", "", "#ffc732"][i] }}>{name}</span>
+          }
+          sub={
+            <>
+              {i === 7 && (
+                <span className="block text-yellow-300">
+                  Sale! All inventory 15% off.
+                </span>
+              )}
+              {sub}
+            </>
+          }
+          value={
+            i === 1 && h.contraband ? (
+              <b className="badge">{h.contraband}</b>
+            ) : i === 5 && h.mail.length ? (
+              <b className="badge">{h.mail.length}</b>
+            ) : null
+          }
+          action={() => {
+            if (i === 1) read();
+            go(name);
+          }}
+        />
+      ))}
+      <h3>What do you want to do?</h3>
+      <Line
+        icon={<Navigation />}
+        title="Go somewhere else & Patrol"
+        sub="Patrol and kill enemies to advance"
+        action={travel}
+      />
+      <Line
+        icon={<BookOpen />}
+        title={"Scan this sector (" + left + " Left)"}
+        action={() => go("Sector scan")}
+      />
+      <Line
+        icon={<Backpack />}
+        title="Go to My Inventory"
+        value={h.gear.length}
+        action={() => go("My Inventory")}
+      />
+      <Line
+        icon={<Layers />}
+        title="Go to Dossiers"
+        action={() => go("Dossiers")}
+      />
+      <h3>Game Stats</h3>
+      {Object.entries({
+        Generation: "Season 1",
+        "Active Heroes": heroes.length,
+        Credits: h.credits,
+        Beskar: h.beskar,
+        "Guild Marks": h.marks,
+      }).map(([title, value]) => (
+        <Line key={title} title={title} value={value} />
+      ))}
+      <dialog ref={ref}>
+        <h2>{info[0]}</h2>
+        <p>{info[1]}</p>
+        <button className="create" onClick={() => ref.current?.close()}>
+          Close
+        </button>
+      </dialog>
+    </div>
+  );
+}
+export function Locations({ hero: h, go }: Props) {
+  const travel = useAccount((s) => s.travel);
+  const [planet, P] = useState(h.place.planet);
+  const [region, R] = useState(h.place.region);
+  const p = planets[planet],
+    r = p.regions[region];
+  return (
+    <div className="map">
+      <Line title={address(h.place)} icon={<Globe />} />
+      <Line title="Nav-Data (LP)" value={h.lp} icon={<Navigation />} />
+      <p>
+        Visit the Shipwright at Level 5 to travel to new planets! Earn Nav-Data
+        by killing enemies to unlock new areas!
+      </p>
+      <p className="text-green-400">
+        Select a planet, region and destination to travel.
+      </p>
+      <h3>Planets</h3>
+      {planets.map(({ name }, i) => (
+        <Line
+          key={name}
+          current={i === h.place.planet}
+          title={name}
+          locked={requirement(h, i)}
+          action={() => {
+            P(i);
+            R(i === h.place.planet ? h.place.region : 0);
+            document.getElementById("regions")?.scrollIntoView();
+          }}
+        />
+      ))}
+      <h3 id="regions">{p.name}</h3>
+      {p.regions.map(({ name, sites }, i) => (
+        <Line
+          key={name}
+          current={planet === h.place.planet && i === h.place.region}
+          title={name}
+          sub={
+            sites === dunes
+              ? "Starter Patrol"
+              : name === "Mos Eisley"
+                ? "Hub"
+                : null
+          }
+          locked={requirement(h, planet, i)}
+          action={() => {
+            R(i);
+            requestAnimationFrame(() =>
+              document.getElementById("sites")?.scrollIntoView(),
+            );
+          }}
+        />
+      ))}
+      <h3 id="sites">{r.name}</h3>
+      {r.sites.map((name, site) => {
+        const place = { planet, region, site };
+        const locked = requirement(h, planet, region, site);
+        return (
+          <Line
+            key={name}
+            current={address(place) === address(h.place)}
+            title={name}
+            locked={locked}
+            value={
+              !locked && remaining(h.scans, place) > 0 ? (
+                <BookOpen aria-label="Scans available" size={20} />
+              ) : null
+            }
+            action={() => {
+              travel(place);
+              go(planet || region ? "Patrol" : "Home");
+            }}
+          />
+        );
+      })}
+    </div>
+  );
+}

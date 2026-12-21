@@ -1,0 +1,309 @@
+import { Settings } from "./Settings";
+import { Board, Raid, Banner } from "./Events";
+import { Market, pages } from "./Market";
+import { xpGoal } from "./combat";
+import { Portrait, PortraitViewer } from "./Portrait";
+import { names, title } from "./combat";
+import { scenery, address } from "./world";
+import { Patrol, Comms, Profile } from "./Patrol";
+import { Hub, Locations } from "./Hub";
+import { useState, type CSSProperties } from "react";
+import { createRoot } from "react-dom/client";
+import {
+  Menu,
+  ChevronLeft,
+  RefreshCw,
+  ChevronRight,
+  Check,
+  Skull,
+  House,
+  MessagesSquare,
+  ScanFace,
+  Shield,
+  UserRoundPlus,
+} from "lucide-react";
+import { roles, species, useAccount, type Draft } from "./store";
+import { Helmet, colors } from "./Helmet";
+import "@fontsource/rajdhani/latin-700.css";
+import "@fontsource/roboto/latin-400.css";
+import "@fontsource/roboto/latin-700.css";
+import "./style.css";
+
+const bonuses = [
+  "Attack and bonus Nav-Data (LP)*",
+  "HP and Defense",
+  "XP and Credits",
+];
+const requested = new URL(location.href);
+const openCodex =
+  requested.searchParams.has("codex") ||
+  requested.pathname === "/portraits.html";
+if ("serviceWorker" in navigator && navigator.serviceWorker.controller) {
+  // Switch to a newly installed offline bundle without waiting for another visit.
+  navigator.serviceWorker.addEventListener(
+    "controllerchange",
+    () => location.reload(),
+    { once: true },
+  );
+  navigator.serviceWorker
+    .getRegistration()
+    .then((reg) => reg?.update())
+    .catch(() => {
+      // Offline play continues on the installed version.
+    });
+}
+if (openCodex) {
+  requested.pathname = "/";
+  requested.searchParams.delete("codex");
+  history.replaceState(null, "", requested);
+}
+function App() {
+  const { heroes, active, recruit, select } = useAccount();
+  const hero = heroes.find((h) => h.id === active);
+  const [drawer, open] = useState(false);
+  const [page, set] = useState(
+    openCodex
+      ? "Dossiers"
+      : hero?.enemy
+        ? "Patrol"
+        : hero
+          ? "Home"
+          : "Create Character",
+  );
+  const [draft, update] = useState<Draft>({
+    role: roles[0],
+    species: species[0],
+    marked: false,
+  });
+  const creating = page === "Create Character";
+  const back =
+    ["Settings", "World Boss", "Bounty Board"].includes(page) ||
+    pages.includes(page) ||
+    page === "Change Location" ||
+    page === "Menu" ||
+    page === "Hero" ||
+    page === "Patrol" ||
+    (creating && hero);
+  const navigate = (target: string) => set(target);
+  return (
+    <div className="shell mx-auto flex flex-col max-w-[480px]">
+      <header className="flex items-center justify-between">
+        <button
+          aria-label={back ? "Back" : "Menu"}
+          onClick={() =>
+            navigate(
+              back
+                ? hero
+                  ? "Home"
+                  : "Create Character"
+                : page === "Menu"
+                  ? hero
+                    ? "Home"
+                    : "Create Character"
+                  : "Settings",
+            )
+          }
+        >
+          {back ? <ChevronLeft /> : <Menu />}
+        </button>
+        {page === "Patrol" && hero ? (
+          <strong className="text-center">
+            {hero.enemy
+              ? title(hero.enemy)
+              : "Patrolling " + address(hero.place).split(" : ").pop()}
+          </strong>
+        ) : (
+          <div className="brand flex items-center">
+            <img src="/syndicate.svg" width="36" height="36" alt="" />
+            OUTER RIM:<span>SYNDICATE</span>
+          </div>
+        )}
+        <button aria-label="Refresh" onClick={() => location.reload()}>
+          <RefreshCw size={21} />
+        </button>
+      </header>
+      <main
+        data-scene={
+          creating || page === "Menu" || page === "Hero"
+            ? "city"
+            : page === "Change Location"
+              ? "refinery"
+              : scenery(hero?.place)
+        }
+        key={page + (hero?.enemy ? "fight" : "")}
+        className="flex-1 overflow-y-auto"
+      >
+        {page !== "Patrol" && page !== "Home" && <h1>{page}</h1>}
+        {hero && page === "Patrol" && !hero.enemy && (
+          <Banner h={hero} go={navigate} />
+        )}
+        {!hero && page === "Dossiers" ? (
+          <section className="market">
+            <p>12 portraits · Tap a dossier to inspect</p>
+            {names.map((name) => (
+              <PortraitViewer key={name} name={name} level={0} />
+            ))}
+            <button
+              className="row"
+              onClick={() => navigate("Create Character")}
+            >
+              Create Character <ChevronRight />
+            </button>
+          </section>
+        ) : page === "Settings" ? (
+          <Settings go={navigate} />
+        ) : hero && page === "World Boss" ? (
+          <Raid h={hero} />
+        ) : hero && page === "Bounty Board" ? (
+          <Board h={hero} />
+        ) : hero && page === "Patrol" ? (
+          <Patrol h={hero} go={navigate} />
+        ) : hero && page === "Hero" ? (
+          <Profile h={hero} go={navigate} />
+        ) : hero && page === "Home" ? (
+          <Hub hero={hero} go={navigate} />
+        ) : hero && page === "Change Location" ? (
+          <Locations hero={hero} go={navigate} />
+        ) : hero && pages.includes(page) ? (
+          <Market h={hero} page={page} go={navigate} />
+        ) : creating ? (
+          <>
+            {!hero && (
+              <button className="row" onClick={() => navigate("Dossiers")}>
+                <span className="flex gap-1 h-9">
+                  {[
+                    "Tusken Raider",
+                    "Imperial Scout",
+                    "Rival Guild Hunter",
+                  ].map((name) => (
+                    <span className="w-7" key={name}>
+                      <Portrait name={name} />
+                    </span>
+                  ))}
+                </span>
+                Enemy Dossiers <ChevronRight />
+              </button>
+            )}
+            <section className="intro">
+              <div className="grid grid-cols-3 gap-3">
+                {roles.map((role, i) => (
+                  <button
+                    key={role}
+                    style={{ "--accent": colors[i] } as CSSProperties}
+                    className="card flex flex-col items-center"
+                    aria-pressed={draft.role === role}
+                    onClick={() => update({ ...draft, role })}
+                  >
+                    <div className="art">
+                      <Helmet i={i} />
+                      {draft.role === role && (
+                        <Check size={16} strokeWidth={4} />
+                      )}
+                    </div>
+                    <strong>{role}</strong>
+                    <span>
+                      <b>+5%</b> more {bonuses[i]}
+                    </span>
+                  </button>
+                ))}
+              </div>
+              <p>
+                <b className="text-teal-300">*</b> Nav-Data (LP) unlocks new
+                locations. Subclasses unlock at Level 5. Species is cosmetic.
+              </p>
+            </section>
+            <h2>Select your options below</h2>
+            <div className="options">
+              {(["role", "species"] as const).map((k) => (
+                <label key={k} className="row">
+                  {k === "role" ? <Shield /> : <ScanFace />}
+                  {k === "role" ? "Class" : "Species"}
+                  <select
+                    aria-label={k === "role" ? "Class" : "Species"}
+                    value={draft[k]}
+                    onChange={(e) => update({ ...draft, [k]: e.target.value })}
+                  >
+                    {(k === "role" ? roles : species).map((v) => (
+                      <option key={v}>{v}</option>
+                    ))}
+                  </select>
+                  <ChevronRight />
+                </label>
+              ))}
+              <button
+                className="row"
+                role="switch"
+                aria-checked={draft.marked}
+                onClick={() => update({ ...draft, marked: !draft.marked })}
+              >
+                <Skull color="#ff794e" />
+                <div>
+                  Death Mark <em>(Hard Mode)</em>
+                  <small>Enemies hit 3× harder, bonus prestige</small>
+                </div>
+                <i />
+              </button>
+            </div>
+            <button
+              className="create"
+              onClick={() => {
+                recruit(draft);
+                navigate("Home");
+              }}
+            >
+              <UserRoundPlus size={20} />
+              Create Hero
+            </button>
+          </>
+        ) : (
+          <>
+            <h2>Hero roster</h2>
+            {heroes.map((h) => (
+              <button
+                key={h.id}
+                className="row"
+                onClick={() => {
+                  select(h.id);
+                  navigate("Home");
+                }}
+              >
+                #{h.id}{" "}
+                <div>
+                  {h.species} {h.role}
+                  <small>
+                    Level {h.level} · {h.marked ? "Death Mark" : "Standard"}
+                  </small>
+                </div>
+                {h.id === active && (
+                  <Check className="ml-auto text-green-400" />
+                )}
+              </button>
+            ))}
+            <button
+              className="create"
+              onClick={() => navigate("Create Character")}
+            >
+              Create Character
+            </button>
+          </>
+        )}
+      </main>
+      <footer className="flex items-center gap-2">
+        <span className="mr-auto">
+          XP to Lv {(hero?.level ?? 1) + 1}:{" "}
+          {xpGoal(hero?.level ?? 1) - (hero?.xp ?? 0)}
+        </span>
+        <button onClick={() => navigate(hero ? "Home" : "Create Character")}>
+          <House />
+          Home
+        </button>
+        <button onClick={() => open(true)}>
+          <MessagesSquare />
+          Comms
+        </button>
+      </footer>
+      {drawer && <Comms h={hero} close={() => open(false)} />}
+    </div>
+  );
+}
+createRoot(document.getElementById("root")!).render(<App />);

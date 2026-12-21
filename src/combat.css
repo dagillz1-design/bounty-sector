@@ -1,0 +1,246 @@
+.drawer {
+  margin: auto auto 0;
+  width: min(100%, 480px);
+  max-width: 100%;
+  max-height: 70dvh;
+  padding: 0 0 env(safe-area-inset-bottom);
+  overscroll-behavior: contain;
+}
+.drawer .pair {
+  padding: 0 12px;
+  background: #101318;
+  position: sticky;
+  top: 0;
+  z-index: 2;
+  color: #ffcd40;
+  font-weight: bold;
+}
+.drawer button {
+  padding: 12px;
+}
+.drawer .row {
+  font-size: 14px;
+  min-height: 42px;
+}
+.drawer .pair,
+.wallet,
+.wallet span,
+.armor,
+.near,
+.near span,
+.brief,
+.line,
+.target,
+.target span {
+  display: flex;
+  align-items: center;
+  gap: 6px;
+}
+.drawer button,
+.near span,
+.line small,
+.line svg:last-child:not(:first-child),
+.target > span:last-child {
+  margin-left: auto;
+}
+.field {
+  min-height: 100%;
+  font-size: clamp(16px, 4.65cqw, 21px);
+}
+.field button {
+  touch-action: manipulation;
+}
+.brief,
+.progress,
+.arena {
+  font-size: clamp(14px, 3.9cqw, 18px);
+  color: #c7cdd1;
+  background: #14181f8c;
+  padding: 8px 10px;
+}
+.brief button {
+  width: 14%;
+  margin-right: 6px;
+}
+.wallet {
+  margin-top: 4px;
+  flex-wrap: wrap;
+}
+.wallet span {
+  padding: 1px 6px;
+  border-radius: 5px;
+  background: #41454b;
+  color: white;
+}
+.wallet svg,
+.armor svg,
+.target span svg,
+.arena :is(.mine, .theirs) svg {
+  width: 16px;
+  height: 16px;
+  vertical-align: middle;
+  display: inline;
+  color: #75caff;
+}
+.target span svg.lucide-plus,
+.arena svg.lucide-plus {
+  color: red;
+  stroke-width: 5;
+}
+.armor {
+  display: inline-flex;
+  color: #7ec4ff;
+}
+.armor svg {
+  fill: currentColor;
+}
+.progress {
+  background: #162127b8;
+  padding: 4px 6px;
+}
+.meter {
+  height: 4px;
+  margin: 3px 0;
+  background: #ffffff40;
+}
+.near {
+  padding: 12px 14px;
+  font-weight: bold;
+  text-transform: uppercase;
+  font-size: 14px;
+}
+.near span {
+  color: #ffa05b;
+}
+.target,
+.line {
+  position: relative;
+  width: 100%;
+  text-align: left;
+  min-height: 44px;
+  padding: 6px 14px 6px 22px;
+  border-bottom: 1px solid #ffffff21;
+  background: #151f2778;
+  gap: 12px;
+}
+.line {
+  padding-left: 12px;
+}
+.target .rank,
+.rank {
+  position: absolute;
+  left: 0;
+  top: 0;
+  width: 30px;
+  height: 30px;
+  background: #0be083;
+  clip-path: polygon(0 0, 100% 0, 0 100%);
+  color: #090f14;
+}
+.rank b {
+  position: absolute;
+  top: 1px;
+  left: 1px;
+  font-size: 11px;
+  transform: rotate(-45deg);
+  width: 16px;
+  text-align: center;
+}
+.rank.t3 {
+  background: #36acff;
+}
+.rank.t4 {
+  background: #ffb932;
+}
+.rank.t5 {
+  background: #ff4242;
+}
+.notice,
+.field > small {
+  padding: 6px 14px;
+  color: #89edc4;
+  font-size: 14px;
+}
+.arena {
+  position: relative;
+  background: #10192385;
+  padding: 6px;
+}
+.portrait {
+  position: absolute;
+  width: 19%;
+  aspect-ratio: 120/148;
+  border: 1px solid #127869;
+  background: #080e11;
+}
+.foe {
+  right: 6px;
+  bottom: 44px;
+  display: grid;
+  place-items: center;
+  border-color: #85362b;
+  background: radial-gradient(#783229, #110e0f 68%);
+}
+.foe > svg {
+  width: 80%;
+  height: auto;
+  color: #ffe0c4;
+}
+.mine {
+  margin-left: 21%;
+  min-height: 18cqw;
+}
+.theirs {
+  margin-right: 21%;
+  text-align: right;
+  min-height: 18cqw;
+  display: flex;
+  flex-direction: column;
+  justify-content: end;
+}
+.mine .meter,
+.theirs .meter {
+  height: 5px;
+  background: #600a06;
+}
+.arena .wallet {
+  justify-content: center;
+  height: 32px;
+}
+.controls .line {
+  min-height: 54px;
+}
+.controls .line:first-child {
+  min-height: 68px;
+}
+.controls .line svg {
+  width: 28px;
+  height: 28px;
+  flex: none;
+}
+.controls .line small {
+  font-size: min(3.4cqw, 15px);
+}
+.controls .ultimate {
+  color: #ffcc51;
+}
+.field button:disabled {
+  opacity: 0.55;
+}
+.controls .flee {
+  margin-top: 24px;
+  background: #060677;
+}
+@media (max-height: 670px) {
+  .controls .line,
+  .controls .line:first-child {
+    min-height: 44px;
+  }
+  .controls .flee {
+    margin-top: 6px;
+  }
+}
+.meter > div {
+  height: 100%;
+  transition: width 120ms ease-out;
+}

@@ -1,0 +1,174 @@
+import type { Hero } from "./store";
+export const rarity = [
+  "Common",
+  "Uncommon",
+  "Rare",
+  "Legendary",
+  "Beskar / Triumphant",
+];
+export const colors = ["#fff", "#56ec91", "#6ebaff", "#ce91ff", "#ff6367"];
+export const rolls = [2, 2, 4, 6, 8];
+export const slots = [
+  "Primary Weapon",
+  "Special Weapon",
+  "Heavy Weapon",
+  "Armor",
+  "Helmet",
+  "Cloak/Utility",
+];
+const bases = [
+  "Carbine",
+  "Disruptor",
+  "Thermal Detonator",
+  "Battle Plate",
+  "Visor",
+  "Field Cloak",
+];
+const traits = [
+  "HP",
+  "Attack",
+  "Defense",
+  "Credits",
+  "XP",
+  "Crit",
+  "Evade",
+] as const;
+export type Stat = (typeof traits)[number];
+export type Perk = [Stat, number];
+export type Gear = {
+  id: number;
+  name: string;
+  slot: number;
+  tier: number;
+  perks: Perk[];
+  locked: boolean;
+  equipped: boolean;
+  value: number;
+  training?: boolean;
+};
+export const bikes = [
+  {
+    name: "Dustrunner",
+    perks: [
+      ["Evade", 4],
+      ["Credits", 10],
+    ] as Perk[],
+  },
+  {
+    name: "Viper Swoop",
+    perks: [
+      ["XP", 15],
+      ["Defense", -5],
+    ] as Perk[],
+  },
+];
+export function kit() {
+  return {
+    raid: { hour: -1, damage: 0, last: 0 },
+    streak: 0,
+    checkDay: "",
+    puckDay: "",
+    counts: {} as Record<string, number>,
+    paid: [] as number[],
+    gear: [] as Gear[],
+    mail: [] as Gear[],
+    serial: 0,
+    boxes: [0, 0, 0, 0, 0],
+    bike: -1,
+    bikes: [] as number[],
+    deaths: 0,
+    xpCarry: 0,
+    creditCarry: 0,
+    dossiers: {} as Record<string, number>,
+    boosts: { XP: 0, Credits: 0 },
+    day: "",
+    dailyKills: 0,
+    claimed: false,
+    missions: 0,
+    emblem: false,
+  };
+}
+export const power = (h: Hero) =>
+  Math.round(
+    h.level * 10 +
+      Math.min(100, (5 * h.wins) / Math.max(1, h.deaths)) +
+      h.gear
+        .filter((g) => g.equipped)
+        .flatMap((g) => g.perks)
+        .reduce((n, [, v]) => n + v, 0),
+  );
+export function stats(h: Hero) {
+  const s = {
+    HP: 0,
+    Attack: 0,
+    Defense: 0,
+    Credits: 0,
+    XP: 0,
+    Crit: 0,
+    Evade: 0,
+  };
+  for (const g of h.gear)
+    if (g.equipped) for (const [k, v] of g.perks) s[k] += v;
+  for (const [k, v] of bikes[h.bike]?.perks ?? []) s[k] += v;
+  s.Defense = Math.min(50, s.Defense);
+  s.Crit = Math.min(40, s.Crit);
+  s.Evade = Math.min(30, s.Evade);
+  return s;
+}
+export const equipped = (h: Hero, slot: number) =>
+  h.gear.find((g) => g.slot === slot && g.equipped);
+export const capacity = 36;
+export function grant(
+  h: Hero,
+  tier: number,
+  slot = Math.floor(Math.random() * 6),
+  name = "",
+  fixed?: Perk[],
+  mail = false,
+) {
+  const perks =
+    fixed ??
+    Array.from({ length: rolls[tier] }, (): Perk => [
+      traits[Math.floor(Math.random() * traits.length)],
+      1 +
+        tier +
+        Math.floor(Math.random() * 3) +
+        Math.min(8, Math.floor(Math.sqrt(power(h) / 25))),
+    ]);
+  const item: Gear = {
+    id: ++h.serial,
+    name:
+      name ||
+      ["Frontier", "Scout", "Guild", "Vanguard", "Beskar"][tier] +
+        " " +
+        bases[slot],
+    tier,
+    slot,
+    perks,
+    equipped: false,
+    locked: false,
+    value: name ? 5 : [20, 40, 90, 220, 600][tier],
+    training: name === "Training Blaster",
+  };
+  (mail || h.gear.length >= capacity ? h.mail : h.gear).push(item);
+  return item;
+}
+export function box(h: Hero, tier: number) {
+  h.boxes = [...h.boxes];
+  h.boxes[tier]++;
+  h.contraband++;
+  h.unread++;
+}
+export function roll(r: number) {
+  return r < 0.01 ? 4 : r < 0.06 ? 3 : r < 0.23 ? 2 : r < 0.55 ? 1 : 0;
+}
+export const today = (now: number) => new Date(now).toISOString().slice(0, 10);
+
+export function track(h: Hero, now: number, key: string, count = 1) {
+  if (h.level < 20) return;
+  const stamp = today(now);
+  const counts = h.puckDay === stamp ? h.counts : {};
+  if (h.puckDay !== stamp) h.paid = [];
+  h.puckDay = stamp;
+  h.counts = { ...counts, [key]: (counts[key] ?? 0) + count };
+}

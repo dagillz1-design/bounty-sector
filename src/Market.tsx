@@ -1,0 +1,371 @@
+import { PortraitViewer } from "./Portrait";
+import { CheckIn } from "./Events";
+import { useEffect, useState } from "react";
+import { useAccount, type Hero } from "./store";
+import { names, maxHP } from "./combat";
+import {
+  bikes,
+  capacity,
+  colors,
+  equipped,
+  power,
+  rarity,
+  rolls,
+  slots,
+  stats,
+  today,
+  type Gear,
+} from "./loot";
+import {
+  buy,
+  claimMail,
+  daily,
+  decode,
+  describe,
+  explore,
+  manage,
+  mission,
+  offers,
+  stories,
+  story,
+  vendors,
+  type Transaction,
+} from "./economy";
+import { remaining } from "./world";
+import "./market.css";
+export const pages = [
+  ...vendors,
+  "My Inventory",
+  "Dossiers",
+  "Sector scan",
+  "Daily Rewards",
+];
+function Item({
+  g,
+  h,
+  run,
+}: {
+  g: Gear;
+  h: Hero;
+  run: (t: Transaction) => void;
+}) {
+  const current = equipped(h, g.slot);
+  const before = stats(h);
+  const after = stats({
+    ...h,
+    gear: h.gear.map((x) =>
+      x.slot === g.slot ? { ...x, equipped: x.id === g.id } : x,
+    ),
+  });
+  const changes = (Object.keys(after) as (keyof typeof after)[]).flatMap(
+    (k) => {
+      const delta = after[k] - before[k];
+      return delta ? [k + " " + (delta > 0 ? "+" : "") + delta + "%"] : [];
+    },
+  );
+  return (
+    <details className="stock">
+      <summary style={{ color: colors[g.tier] }}>
+        {g.name} {g.equipped ? "✓ Equipped" : ""} {g.locked ? "• Locked" : ""}
+        <small>
+          {slots[g.slot]} · {rarity[g.tier]} · {g.perks.length} perks
+        </small>
+      </summary>
+      <p>{g.training ? "1 Attack • fixed damage" : describe(g.perks)}</p>
+      {!g.equipped && (
+        <p>
+          <small className="text-teal-300">
+            {changes.length
+              ? "Change · " + changes.join(" · ")
+              : "No percentage change"}
+          </small>
+          Equipped · {current?.name ?? "Standard issue"}
+          <small>
+            {current?.training ? "1 Attack" : describe(current?.perks ?? [])}
+          </small>
+        </p>
+      )}
+      <div className="actions">
+        <button onClick={() => run(manage(g.id, "equip"))}>
+          {g.equipped ? "Unequip" : "Equip"}
+        </button>
+        <button onClick={() => run(manage(g.id, "lock"))}>
+          {g.locked ? "Unlock" : "Lock"}
+        </button>
+        <button
+          disabled={g.locked || g.equipped}
+          onClick={() => run(manage(g.id, "sell"))}
+        >
+          Sell {g.value} Cr
+        </button>
+      </div>
+    </details>
+  );
+}
+export function Market({
+  h,
+  page,
+  go,
+}: {
+  h: Hero;
+  page: string;
+  go: (s: string) => void;
+}) {
+  const transact = useAccount((s) => s.transact);
+  const [message, set] = useState("");
+  const [slot, filter] = useState(-1);
+  const [now, time] = useState(Date.now);
+  useEffect(() => {
+    const timer = setInterval(() => time(Date.now()), 1000);
+    return () => clearInterval(timer);
+  }, []);
+  function run(t: Transaction) {
+    transact(t);
+    const next = useAccount.getState().heroes.find((x) => x.id === h.id);
+    set(next === h ? "Action unavailable" : (next?.log[0] ?? ""));
+  }
+  const idx = story(h),
+    event = stories[idx],
+    left = remaining(h.scans, h.place);
+  const todayKills = h.day === today(now) ? h.dailyKills : 0;
+  return (
+    <section className="market">
+      <div className="funds">
+        {h.credits.toLocaleString()} Cr · {h.marks} Guild Marks · {h.beskar}{" "}
+        Beskar Ingots
+      </div>
+      {message && <div role="status">{message}</div>}
+      {page === "My Inventory" && (
+        <>
+          <h2>
+            Power {power(h)} · K/D {h.wins}/{h.deaths}
+          </h2>
+          <div className="stock">
+            {h.hp}/{maxHP(h)} HP · {h.cells} Special Cells · {h.ordnance} Heavy
+            Ordnance
+            <small>
+              {Object.entries(stats(h))
+                .map(([k, v]) => k + " " + v + "%")
+                .join(" · ")}
+            </small>
+            <small>Caps · Defense 50% · Crit 40% · Evade 30%</small>
+            <small>{h.inventory.join(" · ")}</small>
+          </div>
+          <button className="row" onClick={() => go("The Slicer")}>
+            Sealed Contraband · {h.contraband} ›
+          </button>
+          <h2>
+            Equipment · {h.gear.length}/{capacity}
+          </h2>
+          <select
+            aria-label="Gear slot"
+            value={slot}
+            onChange={(e) => filter(Number(e.target.value))}
+          >
+            <option value={-1}>All slots</option>
+            {slots.map((s, i) => (
+              <option key={s} value={i}>
+                {s}
+              </option>
+            ))}
+          </select>
+          {!h.gear.length && (
+            <p>
+              Decode contraband or visit the Guild Handler to replace standard
+              issue gear.
+            </p>
+          )}
+          {[...h.gear]
+            .reverse()
+            .filter((g) => slot < 0 || g.slot === slot)
+            .map((g) => (
+              <Item key={g.id} g={g} h={h} run={run} />
+            ))}
+          <h2>Speeder bay</h2>
+          {!h.bikes.length && (
+            <button className="row" onClick={() => go(vendors[0])}>
+              Browse Hutt Black Market ›
+            </button>
+          )}
+          {h.bikes.map((i) => (
+            <button
+              key={i}
+              className="row"
+              onClick={() =>
+                run((x) => {
+                  x.bike = x.bike === i ? -1 : i;
+                  return x.bike === -1 ? "Parked" : bikes[i].name + " equipped";
+                })
+              }
+            >
+              <span>
+                {bikes[i].name} · {h.bike === i ? "Park" : "Equip"}
+                <small>{describe(bikes[i].perks)}</small>
+              </span>
+            </button>
+          ))}
+        </>
+      )}
+      {page === "The Slicer" && (
+        <>
+          <h2>
+            Power {power(h)} · {h.contraband} sealed
+          </h2>
+          <p>
+            Level, equipped perks and K/D increase Power and improve perk rolls.
+            Extra gear goes to the Holo-Courier.
+          </p>
+          {rarity.map((name, i) => (
+            <div className="stock deal" key={name}>
+              <div style={{ color: colors[i] }}>
+                {name} × {h.boxes[i]}
+                <small>{rolls[i]} perks</small>
+              </div>
+              <button disabled={!h.boxes[i]} onClick={() => run(decode(i))}>
+                Decode
+              </button>
+            </div>
+          ))}
+          <button
+            className="create"
+            disabled={!h.contraband}
+            onClick={() => run(decode())}
+          >
+            Decode all
+          </button>
+        </>
+      )}
+      {page === "Dossiers" && (
+        <>
+          <p>
+            <strong>12 portraits · Tap a dossier to inspect</strong>
+            <br />
+            Each level adds 0.5% XP and Credits against that enemy.
+          </p>
+          {names.map((n) => (
+            <PortraitViewer key={n} name={n} level={h.dossiers[n] ?? 0} />
+          ))}
+        </>
+      )}
+      {page === "Sector scan" && (
+        <>
+          {!message && left > 0 && (
+            <>
+              <h2>{left} signals left</h2>
+              <p>{event[0]}</p>
+              {[0, 1].map((i) => (
+                <button
+                  className="row"
+                  key={i}
+                  onClick={() => run(explore(idx, i))}
+                >
+                  {event[1 + 2 * i]} ›
+                </button>
+              ))}
+            </>
+          )}
+          {!left && !message && <p>Sector fully scanned.</p>}
+          <button className="create" onClick={() => go("Home")}>
+            Close
+          </button>
+        </>
+      )}
+      {page === "Daily Rewards" && <CheckIn h={h} now={now} />}
+      {page === "Daily Rewards" && (
+        <div className="stock">
+          Defeat five enemies · {Math.min(5, todayKills)}/5
+          <small>Resets at midnight UTC</small>
+          <button
+            disabled={todayKills < 5 || h.claimed}
+            onClick={() => run(daily)}
+          >
+            {todayKills >= 5 && h.claimed ? "Claimed" : "Claim 1 Beskar Ingot"}
+          </button>
+        </div>
+      )}
+      {page === vendors[2] && (
+        <div className="stock">
+          Guild mission · {h.wins}/{5 * (h.missions + 1)} kills
+          <small>2 Guild Marks and a rare cloak every five kills</small>
+          <button
+            disabled={h.wins < 5 * (h.missions + 1)}
+            onClick={() => run(mission)}
+          >
+            Claim mission
+          </button>
+        </div>
+      )}
+      {page === vendors[5] && (
+        <>
+          <h2>{h.mail.length} deliveries</h2>
+          <button
+            className="row"
+            disabled={!h.mail.length || h.gear.length >= capacity}
+            onClick={() => run(claimMail)}
+          >
+            Claim items · {capacity - h.gear.length} spaces free
+          </button>
+          {h.mail.map((g) => (
+            <div key={g.id} className="stock" style={{ color: colors[g.tier] }}>
+              {g.name}
+              <small>{describe(g.perks)}</small>
+            </div>
+          ))}
+        </>
+      )}
+      {page === vendors[6] && <h2>Sale · 15% off included</h2>}
+      {page === vendors[7] && (
+        <p>
+          Docking Bay · Each ship permanently unlocks its route from level 5.
+        </p>
+      )}
+      {page === vendors[4] &&
+        Object.entries(h.boosts).map(
+          ([k, v]) =>
+            v > now && (
+              <p key={k}>
+                {k} boost · {Math.ceil((v - now) / 60000)} min left
+              </p>
+            ),
+        )}
+      {offers(h)
+        .filter((o) => o.vendor === page)
+        .map((o) => (
+          <div className="stock deal" key={o.name}>
+            <div>
+              {o.name}
+              <small>{o.detail}</small>
+            </div>
+            <button
+              disabled={
+                o.owned ||
+                h[o.currency] < o.cost ||
+                (page === vendors[7] && h.level < 5)
+              }
+              onClick={() => run(buy(o.name))}
+            >
+              {o.owned
+                ? "Owned"
+                : page === vendors[7] && h.level < 5
+                  ? "Lv 5"
+                  : o.cost +
+                    " " +
+                    { credits: "Cr", marks: "Marks", beskar: "Beskar" }[
+                      o.currency
+                    ]}
+            </button>
+          </div>
+        ))}
+      {vendors.includes(page) && (
+        <button className="create" onClick={() => go("My Inventory")}>
+          My Inventory
+        </button>
+      )}
+      {page === vendors[7] && (
+        <button className="row" onClick={() => go("Change Location")}>
+          Change Location ›
+        </button>
+      )}
+    </section>
+  );
+}

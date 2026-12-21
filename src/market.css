@@ -1,0 +1,190 @@
+.market {
+  padding-bottom: 24px;
+}
+.market .funds,
+.market [role="status"] {
+  position: sticky;
+  top: 0;
+  background: #11161f;
+  padding: 12px 4%;
+  font-size: 14px;
+  color: #ffd675;
+  z-index: 2;
+  border-block: 1px solid #293342;
+}
+.market [role="status"] {
+  top: 46px;
+  color: #6dfab6;
+  background: #11291f;
+}
+.market p {
+  margin: 12px 4%;
+}
+.stock,
+.market select {
+  display: block;
+  width: 100%;
+  background: #131922e3;
+  border-bottom: 1px solid #303946;
+  padding: 14px 4%;
+  margin: 0;
+  text-align: left;
+}
+.stock summary {
+  cursor: pointer;
+}
+.stock p {
+  margin: 10px 0;
+  color: #dce4ec;
+}
+.stock button {
+  min-height: 44px;
+  background: #1a5276;
+  border: 1px solid #337091;
+  padding: 6px 11px;
+  border-radius: 4px;
+  font-size: 14px;
+}
+.stock > button {
+  margin-top: 8px;
+}
+.market button:disabled {
+  opacity: 0.5;
+  cursor: default;
+}
+.market select {
+  appearance: auto;
+  position: static;
+}
+.deal,
+.actions {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  justify-content: space-between;
+}
+.actions {
+  flex-wrap: wrap;
+}
+.deal button {
+  flex: none;
+  margin: 0;
+}
+.stock progress {
+  display: block;
+  width: 100%;
+  height: 9px;
+  margin: 8px 0;
+  accent-color: #40dab7;
+}
+.market summary,
+.market button {
+  scroll-margin-top: 120px;
+  touch-action: manipulation;
+}
+.market .deal > div {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+.market .actions button {
+  flex: auto;
+}
+.dossier-button {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 3%;
+  width: 100%;
+  text-align: left;
+  background: #121820d9;
+  border-bottom: 1px solid #373c46;
+}
+.dossier-summary {
+  flex: 1;
+  min-width: 0;
+}
+.dossier-summary progress {
+  display: block;
+  width: 100%;
+  height: 9px;
+  margin-top: 5px;
+  accent-color: #3addbb;
+}
+.dossier-summary small {
+  font-size: 13px;
+  color: #c0c9d5;
+}
+.dossier-button svg {
+  color: #bac4cd;
+  flex: none;
+}
+.codex-frame,
+.elite {
+  display: block;
+  flex: none;
+  width: 60px;
+}
+.elite {
+  width: 46px;
+  text-align: center;
+  font-size: 12px;
+  color: #ffab83;
+}
+.codex-art {
+  display: block;
+  width: 100%;
+  aspect-ratio: 3/4;
+  object-fit: contain;
+  border: 2px solid #af1e21;
+  background: #100909;
+}
+.foe.portrait {
+  padding: 0;
+  border: 0;
+  z-index: 1;
+  overflow: hidden;
+}
+.foe .codex-art {
+  height: 100%;
+  object-fit: cover;
+}
+.portrait-viewer {
+  padding: 0;
+  text-align: center;
+  width: min(90vw, 360px);
+  max-height: 92dvh;
+  color: #fff;
+}
+.portrait-viewer > div {
+  padding: 16px;
+}
+.portrait-viewer .codex-art {
+  width: auto;
+  height: min(50dvh, 96vw, 400px);
+  max-width: 100%;
+  margin: 14px auto;
+}
+.portrait-viewer .close-art {
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  position: absolute;
+  right: 0;
+  top: 4px;
+}
+.variants {
+  display: flex;
+  gap: 8px;
+  margin-bottom: 10px;
+}
+.variants button {
+  flex: 1;
+  min-height: 44px;
+  background: #252e3a;
+  border-radius: 4px;
+}
+.variants button[aria-pressed="true"] {
+  background: #12624f;
+  color: white;
+}

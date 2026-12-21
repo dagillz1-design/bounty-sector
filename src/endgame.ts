@@ -1,0 +1,145 @@
+import type { Hero } from "./store";
+import { names, levelUp } from "./combat.ts";
+import { today, box, stats } from "./loot.ts";
+import { planets, address, requirement } from "./world.ts";
+
+export const hourMs = 3600000;
+const bosses = [
+  ["Krayt Dragon", "Tatooine"],
+  ["Rogue AT-AT Walker", "Corellia"],
+  ["Hutt Armored Gunship", "Nar Shaddaa"],
+];
+export const bossHP = 60000;
+export function event(h: Hero, now: number) {
+  const hour = Math.floor(now / hourMs);
+  const [name, planet] = bosses[hour % 3];
+  const damage = h.raid.hour === hour ? h.raid.damage : 0;
+  const hunters = Math.min(
+    bossHP - damage,
+    Math.floor(((now % hourMs) * bossHP) / hourMs),
+  );
+  return {
+    name,
+    planet,
+    hour,
+    damage,
+    hunters,
+    hp: bossHP - hunters - damage,
+    seconds: Math.ceil((hourMs - (now % hourMs)) / 1000),
+  };
+}
+export function payout(d: number) {
+  return {
+    xp: Math.floor(d / 50),
+    credits: Math.floor(d / 10),
+    beskar: Math.floor(d / 5000),
+    purple: Math.floor(d / 2500),
+    red: Math.floor(d / 15000),
+  };
+}
+export function strike(h: Hero, now = Date.now()) {
+  const boss = event(h, now);
+  if (!boss.hp || now - h.raid.last < 200 || boss.hour < h.raid.hour)
+    return false;
+  const hit = Math.min(
+    boss.hp,
+    Math.round((50 + 4 * h.level) * (1 + stats(h).Attack / 100)),
+  );
+  const damage = boss.damage + hit;
+  h.raid = { hour: boss.hour, damage, last: now };
+  const a = payout(boss.damage),
+    b = payout(damage);
+  h.xp += b.xp - a.xp;
+  h.credits += b.credits - a.credits;
+  h.beskar += b.beskar - a.beskar;
+  for (let i = a.purple; i < b.purple; i++) box(h, 3);
+  for (let i = a.red; i < b.red; i++) box(h, 4);
+  levelUp(h);
+  return (
+    boss.name +
+    " • " +
+    hit +
+    " damage • +" +
+    (b.xp - a.xp) +
+    " XP • +" +
+    (b.credits - a.credits) +
+    " Cr" +
+    (b.beskar > a.beskar ? " • +1 Beskar" : "") +
+    (b.purple > a.purple ? " • Legendary" : "") +
+    (b.red > a.red ? " • Triumphant" : "")
+  );
+}
+export function pucks(h: Hero, now: number) {
+  const active = h.puckDay === today(now);
+  return [...names, "LP"].map((key, i) => ({
+    key,
+    goal: [15, 12, 10, 8, 10, 10, 10, 8, 10, 50][i],
+    done: active ? (h.counts[key] ?? 0) : 0,
+    paid: active && h.paid.includes(i),
+  }));
+}
+export function redeem(h: Hero, i: number, now = Date.now()) {
+  const p = pucks(h, now)[i];
+  if (h.level < 20 || !p || p.done < p.goal || p.paid) return false;
+  h.paid = [...h.paid, i];
+  h.marks += 3;
+  box(h, 3);
+  return p.key + " • +3 Guild Marks • Legendary Contraband";
+}
+export function streak(h: Hero, now: number) {
+  return h.checkDay === today(now) || h.checkDay === today(now - 86400000)
+    ? h.streak
+    : 0;
+}
+export function checkIn(h: Hero, now = Date.now()) {
+  if (h.level < 20 || h.checkDay >= today(now)) return false;
+  h.streak = streak(h, now) + 1;
+  h.checkDay = today(now);
+  const credits = 100 * Math.min(h.streak, 7);
+  h.credits += credits;
+  if (h.streak % 7 === 0) h.beskar++;
+  return (
+    "Day " +
+    h.streak +
+    " • +" +
+    credits +
+    " Cr" +
+    (h.streak % 7 === 0 ? " • +1 Beskar" : "")
+  );
+}
+export function progress(h: Hero) {
+  let zones = 0,
+    total = 0,
+    scans = 0;
+  planets.forEach((p, i) =>
+    p.regions.forEach((r, j) =>
+      r.sites.forEach((_, k) => {
+        total++;
+        if (!requirement(h, i, j, k)) zones++;
+        scans += h.scans[address({ planet: i, region: j, site: k })] ?? 0;
+      }),
+    ),
+  );
+  const levels = names.reduce((sum, key) => sum + (h.dossiers[key] ?? 0), 0);
+  return {
+    percent:
+      (
+        ((zones / total + levels / (names.length * 99) + scans / (total * 6)) *
+          100) /
+        3
+      ).toFixed(2) + "%",
+    text:
+      zones +
+      " / " +
+      total +
+      " zones unlocked\n" +
+      levels +
+      " / " +
+      names.length * 99 +
+      " Dossier levels\n" +
+      scans +
+      " / " +
+      total * 6 +
+      " sector scans\n\nEach category contributes one third.",
+  };
+}
