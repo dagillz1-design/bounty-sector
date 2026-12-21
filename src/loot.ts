@@ -44,6 +44,8 @@ export type Gear = {
   locked: boolean;
   equipped: boolean;
   value: number;
+  rating?: number;
+  mod?: { index: number; count: number };
   training?: boolean;
 };
 export const bikes = [
@@ -72,6 +74,8 @@ export function kit() {
     paid: [] as number[],
     gear: [] as Gear[],
     mail: [] as Gear[],
+    salvage: 0,
+    presets: Array<import("./workbench").Preset | null>(3).fill(null),
     serial: 0,
     boxes: [0, 0, 0, 0, 0],
     bike: -1,
@@ -88,14 +92,23 @@ export function kit() {
     emblem: false,
   };
 }
+export const itemPower = (g: Gear) =>
+  g.rating ?? g.perks.reduce((sum, [, v]) => sum + v, 0);
+export function rollPerk(tier: number, h: Hero, except?: Stat): Perk {
+  const pool = traits.filter((t) => t !== except);
+  return [
+    pool[Math.floor(Math.random() * pool.length)],
+    1 +
+      tier +
+      Math.floor(Math.random() * 3) +
+      Math.min(8, Math.floor(Math.sqrt(power(h) / 25))),
+  ];
+}
 export const power = (h: Hero) =>
   Math.round(
     h.level * 10 +
       Math.min(100, (5 * h.wins) / Math.max(1, h.deaths)) +
-      h.gear
-        .filter((g) => g.equipped)
-        .flatMap((g) => g.perks)
-        .reduce((n, [, v]) => n + v, 0),
+      h.gear.filter((g) => g.equipped).reduce((n, g) => n + itemPower(g), 0),
   );
 export function stats(h: Hero) {
   const s = {
@@ -127,14 +140,7 @@ export function grant(
   mail = false,
 ) {
   const perks =
-    fixed ??
-    Array.from({ length: rolls[tier] }, (): Perk => [
-      traits[Math.floor(Math.random() * traits.length)],
-      1 +
-        tier +
-        Math.floor(Math.random() * 3) +
-        Math.min(8, Math.floor(Math.sqrt(power(h) / 25))),
-    ]);
+    fixed ?? Array.from({ length: rolls[tier] }, () => rollPerk(tier, h));
   const item: Gear = {
     id: ++h.serial,
     name:
@@ -145,6 +151,7 @@ export function grant(
     tier,
     slot,
     perks,
+    rating: perks.reduce((sum, [, v]) => sum + v, 0),
     equipped: false,
     locked: false,
     value: name ? 5 : [20, 40, 90, 220, 600][tier],

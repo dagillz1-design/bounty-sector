@@ -1,3 +1,4 @@
+import { expendable } from "./workbench.ts";
 import type { Hero } from "./store";
 import {
   box,
@@ -195,7 +196,7 @@ export function manage(
     const g = h.gear.find((x) => x.id === id);
     if (!g) return false;
     if (action === "sell") {
-      if (g.locked || g.equipped) return false;
+      if (!expendable(h, g)) return false;
       h.gear = h.gear.filter((x) => x.id !== id);
       h.credits += g.value;
       return "Sold " + g.name + " • +" + g.value + " Cr";

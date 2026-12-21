@@ -114,13 +114,13 @@ export const useAccount = create<Account>()(
     },
     {
       name: "syndicate-account",
-      version: 5,
+      version: 6,
       migrate: (state, version) => {
         const saved = state as Pick<Account, "heroes" | "active">;
         return {
           ...saved,
           heroes: saved.heroes.map((h) => {
-            if (version === 4) return { ...initial(h.role), ...h };
+            if (version >= 4) return { ...initial(h.role), ...h };
             const migrated = {
               ...initial(h.role),
               ...h,

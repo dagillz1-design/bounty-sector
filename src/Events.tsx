@@ -1,3 +1,4 @@
+import { Loadouts } from "./Workbench";
 import { useEffect, useState } from "react";
 import { ChevronRight, Crosshair, Skull } from "lucide-react";
 import {
@@ -49,6 +50,7 @@ export function Raid({ h }: Pick<Props, "h">) {
   const transact = useAccount((s) => s.transact);
   return (
     <section className="market">
+      <Loadouts h={h} />
       <div className="funds">
         {b.planet} · Next boss in {clock(b.seconds)}
       </div>

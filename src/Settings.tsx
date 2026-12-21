@@ -35,7 +35,7 @@ export function Settings({ go }: { go: (s: string) => void }) {
       say(
         e instanceof DOMException
           ? "Storage unavailable or full."
-          : "Invalid save. Paste a complete Phase 5 export. Your heroes are unchanged.",
+          : "Invalid save. Paste a complete Phase 5 or 6 export. Your heroes are unchanged.",
       );
     }
   }

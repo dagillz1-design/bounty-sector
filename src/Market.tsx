@@ -1,3 +1,6 @@
+import { Bench, Loadouts, Salvage } from "./Workbench";
+import { expendable, presetNames } from "./workbench";
+import { itemPower } from "./loot";
 import { PortraitViewer } from "./Portrait";
 import { CheckIn } from "./Events";
 import { useEffect, useState } from "react";
@@ -68,7 +71,8 @@ function Item({
       <summary style={{ color: colors[g.tier] }}>
         {g.name} {g.equipped ? "✓ Equipped" : ""} {g.locked ? "• Locked" : ""}
         <small>
-          {slots[g.slot]} · {rarity[g.tier]} · {g.perks.length} perks
+          {slots[g.slot]} · {rarity[g.tier]} · Power {itemPower(g)} · #{g.id}{" "}
+          {presetNames(h, g.id).length ? "· Preset" : ""}
         </small>
       </summary>
       <p>{g.training ? "1 Attack • fixed damage" : describe(g.perks)}</p>
@@ -93,12 +97,13 @@ function Item({
           {g.locked ? "Unlock" : "Lock"}
         </button>
         <button
-          disabled={g.locked || g.equipped}
+          disabled={!expendable(h, g)}
           onClick={() => run(manage(g.id, "sell"))}
         >
           Sell {g.value} Cr
         </button>
       </div>
+      <Bench h={h} g={g} run={run} />
     </details>
   );
 }
@@ -137,6 +142,8 @@ export function Market({
       {message && <div role="status">{message}</div>}
       {page === "My Inventory" && (
         <>
+          <Loadouts h={h} />
+          <Salvage h={h} run={run} />
           <h2>
             Power {power(h)} · K/D {h.wins}/{h.deaths}
           </h2>
@@ -212,9 +219,12 @@ export function Market({
             Power {power(h)} · {h.contraband} sealed
           </h2>
           <p>
-            Level, equipped perks and K/D increase Power and improve perk rolls.
-            Extra gear goes to the Holo-Courier.
+            Level, equipped gear Power and K/D increase Power and improve perk
+            rolls. Extra gear goes to the Holo-Courier.
           </p>
+          <button className="row" onClick={() => go("My Inventory")}>
+            Gear Workbench · {h.salvage} parts ›
+          </button>
           {rarity.map((name, i) => (
             <div className="stock deal" key={name}>
               <div style={{ color: colors[i] }}>
