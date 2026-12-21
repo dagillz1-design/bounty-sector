@@ -1,3 +1,4 @@
+import { factions, rank, medals } from "./syndicates";
 import { Banner } from "./Events";
 import { progress } from "./endgame";
 import { useState, useRef, type ReactNode } from "react";
@@ -23,7 +24,14 @@ import {
 } from "lucide-react";
 import { useAccount, type Hero, roles } from "./store";
 import { Helmet } from "./Helmet";
-import { address, remaining, requirement, planets, dunes } from "./world";
+import {
+  clearText,
+  address,
+  remaining,
+  requirement,
+  planets,
+  dunes,
+} from "./world";
 import "./hub.css";
 type Props = { hero: Hero; go: (page: string) => void };
 const vendors = [
@@ -140,6 +148,7 @@ export function Hub({ hero: h, go }: Props) {
         title={
           (h.emblem ? "☀ " : "") + h.species + " " + h.role + " " + h.level
         }
+        sub={medals[h.titleId]?.title}
         value={h.hp + " HP"}
         action={() => go("Hero")}
       />
@@ -150,6 +159,22 @@ export function Hub({ hero: h, go }: Props) {
         action={() => show("Game Progress", summary.text)}
       />
       <Banner h={h} go={go} />
+      <Line
+        icon={<ShieldCheck />}
+        title="Syndicates"
+        sub={
+          h.faction < 0
+            ? "Pledge allegiance"
+            : factions[h.faction].name + " · Rank " + rank(h.rep[h.faction])
+        }
+        action={() => go("Syndicates")}
+      />
+      <Line
+        icon={<Award />}
+        title="Triumphs"
+        value={h.badges.length + " / 4"}
+        action={() => go("Triumphs")}
+      />
       <Line
         icon={<Crosshair />}
         title="Bounty Board"
@@ -320,6 +345,7 @@ export function Locations({ hero: h, go }: Props) {
             key={name}
             current={address(place) === address(h.place)}
             title={name}
+            sub={planet >= 5 ? clearText(h, place) : undefined}
             locked={locked}
             value={
               !locked && remaining(h.scans, place) > 0 ? (

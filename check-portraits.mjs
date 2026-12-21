@@ -58,7 +58,7 @@ try {
   await p.context().setOffline(true);
   await p.reload();
   await p.getByText("Go to Dossiers").tap();
-  assert.equal(await p.locator(".dossier-button img").count(), 12);
+  assert.equal(await p.locator(".dossier-button img").count(), 16);
   for (const btn of await p.locator(".dossier-button").all()) {
     await btn.tap();
     const img = p.locator("dialog[open] img");

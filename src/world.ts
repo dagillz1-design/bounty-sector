@@ -37,6 +37,24 @@ export const planets: { name: string; regions: Region[] }[] = [
     name,
     regions: [{ name: "Landing Zone", sites: ["Spaceport"] }],
   })),
+  {
+    name: "Coruscant Level 1313",
+    regions: [
+      {
+        name: "Lower City",
+        sites: ["Freight Descent", "Neon Warrens", "Syndicate Vault"],
+      },
+    ],
+  },
+  {
+    name: "The Maw",
+    regions: [
+      {
+        name: "Gravity Rift",
+        sites: ["Debris Belt", "Hollow Station", "Singularity Keep"],
+      },
+    ],
+  },
 ];
 export type Place = { planet: number; region: number; site: number };
 export function address({ planet, region, site }: Place) {
@@ -52,6 +70,7 @@ export function requirement(
   region?: number,
   site?: number,
 ) {
+  if (planet >= 5) return h.level < 99 ? "Requires Lv 99" : undefined;
   if (
     planet &&
     (h.level < 5 ||
@@ -75,7 +94,10 @@ export function remaining(scans: Record<string, number>, place: Place) {
 export function scenery(place?: Place) {
   if (!place) return "city";
   const { planet, region, site } = place;
-  if (planet) return ["", "city", "docks", "refinery", "ruins"][planet];
+  if (planet)
+    return ["", "city", "docks", "refinery", "ruins", "city", "refinery"][
+      planet
+    ];
   if (!region) return "settlement";
   if (region === 3) return "city";
   const name = planets[planet].regions[region].sites[site];
@@ -84,4 +106,8 @@ export function scenery(place?: Place) {
   if (["Moisture Farms", "Anchorhead Outskirts"].includes(name))
     return "settlement";
   return "ruins";
+}
+export function clearText(h: { clears: Record<string, number> }, place: Place) {
+  const n = h.clears[address(place)] ?? 0;
+  return n === 5 ? "Sector cleared ✓" : n + " / 5 wins to clear";
 }

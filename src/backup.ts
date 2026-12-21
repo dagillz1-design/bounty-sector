@@ -85,9 +85,24 @@ const hero = z
       "Slicer",
     ]),
     log: z.array(str).max(60),
+    faction: z.int().min(-1).max(2).default(-1),
+    pledgeUntil: n.default(0),
+    rep: z.array(n.max(900)).length(3).default([0, 0, 0]),
+    rewards: z.array(n.max(8)).default([]),
+    badges: z.array(n.max(3)).default([]),
+    titleId: z.int().min(-1).max(3).default(-1),
+    victories: z.array(n).max(10).default([]),
+    lpTenths: n.max(9).default(0),
+    clears: z.record(str, n.max(5)).default({}),
     prestige: n.default(0),
     bossPaid: z.number().min(0).max(1).default(0),
-    raid: z.object({ hour: z.int().min(-1), damage: n.max(60000), last: n }),
+    raid: z.object({
+      hour: z.int().min(-1),
+      damage: n.max(60000),
+      last: n,
+      xp: n.optional(),
+      credits: n.optional(),
+    }),
     streak: n,
     checkDay: str,
     puckDay: str,
@@ -100,7 +115,7 @@ const hero = z
         z
           .object({
             ids: z.array(positive.nullable()).length(6),
-            bike: z.int().min(-1).max(1),
+            bike: z.int().min(-1).max(3),
             spec: z.enum([
               ...specs.Enforcer,
               ...specs.Smuggler,
@@ -115,8 +130,8 @@ const hero = z
     mail: z.array(gear).max(50000),
     serial: n,
     boxes: z.array(n).length(5),
-    bike: z.int().min(-1).max(1),
-    bikes: z.array(n.max(1)),
+    bike: z.int().min(-1).max(3),
+    bikes: z.array(n.max(3)),
     deaths: n,
     xpCarry: z.number().min(-1).max(1),
     creditCarry: z.number().min(-1).max(1),
@@ -182,6 +197,11 @@ export type Save = { heroes: Hero[]; active: number | null };
 export function validate(raw: unknown): Save {
   const parsed = schema.parse(raw).state;
   for (const h of parsed.heroes) if (h.spec !== "Heavy Gunner") h.burst = 0;
+  const badges = [...new Set(parsed.heroes.flatMap((h) => h.badges))];
+  for (const h of parsed.heroes) {
+    h.badges = badges;
+    if (!badges.includes(h.titleId)) h.titleId = -1;
+  }
   return parsed;
 }
 export function parseBackup(text: string) {

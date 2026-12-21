@@ -1,3 +1,4 @@
+import { clearText } from "./world";
 import { Loadouts } from "./Workbench";
 import { PortraitViewer } from "./Portrait";
 import { equipped, power } from "./loot";
@@ -65,6 +66,11 @@ function Nearby({ h, go }: Props) {
   return (
     <section className="field">
       <Loadouts h={h} />
+      {h.place.planet >= 5 && (
+        <p className="px-4 py-2 text-amber-300">
+          {clearText(h, h.place)} · 8% Red per drop
+        </p>
+      )}
       <div className="brief">
         <button aria-label="Hero" onClick={() => go("Hero")}>
           <Helmet i={roles.indexOf(h.role)} />

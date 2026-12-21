@@ -63,12 +63,45 @@ export const bikes = [
       ["Defense", -5],
     ] as Perk[],
   },
+  {
+    name: "Pyke Slipstream",
+    perks: [
+      ["XP", 18],
+      ["Evade", 5],
+    ] as Perk[],
+  },
+  {
+    name: "Obsidian Swoop",
+    perks: [
+      ["Attack", 20],
+      ["Credits", 15],
+    ] as Perk[],
+  },
 ];
 export function kit() {
   return {
+    faction: -1,
+    pledgeUntil: 0,
+    rep: [0, 0, 0],
+    rewards: [] as number[],
+    badges: [] as number[],
+    titleId: -1,
+    victories: [] as number[],
+    lpTenths: 0,
+    clears: {} as Record<string, number>,
     bossPaid: 0,
     prestige: 0,
-    raid: { hour: -1, damage: 0, last: 0 },
+    raid: {
+      hour: -1,
+      damage: 0,
+      last: 0,
+    } as {
+      hour: number;
+      damage: number;
+      last: number;
+      xp?: number;
+      credits?: number;
+    },
     streak: 0,
     checkDay: "",
     puckDay: "",
@@ -126,7 +159,9 @@ export function stats(h: Hero) {
     if (g.equipped) for (const [k, v] of g.perks) s[k] += v;
   for (const [k, v] of bikes[h.bike]?.perks ?? []) s[k] += v;
   s.Defense = Math.min(50, s.Defense);
-  s.Crit = Math.min(40, s.Crit);
+  s.Crit = Math.min(40, s.Crit) + (h.faction === 2 ? 10 : 0);
+  s.XP += boost(h, "XP");
+  s.Credits += boost(h, "Credits");
   s.Evade = Math.min(30, s.Evade);
   return s;
 }
@@ -169,7 +204,22 @@ export function box(h: Hero, tier: number) {
   h.contraband++;
   h.unread++;
 }
-export function roll(r: number) {
+export function boost(h: Hero, key: "XP" | "Credits") {
+  return key === "XP"
+    ? (h.faction === 2 ? 10 : 0) +
+        Number(h.badges.includes(0)) +
+        Number(h.badges.includes(3))
+    : (h.faction === 0 ? 10 : 0) + Number(h.badges.includes(1));
+}
+export function nav(h: Hero, amount: number) {
+  const tenths = h.lpTenths + (h.faction === 1 ? amount : 0);
+  h.lpTenths = tenths % 10;
+  return amount + Math.floor(tenths / 10);
+}
+export function roll(r: number, end = false, rare = false) {
+  if (end && r < 0.08) return 4;
+  if (end) r -= 0.07;
+  if (rare && r >= 0.23 && r < 0.24) return 2;
   return r < 0.01 ? 4 : r < 0.06 ? 3 : r < 0.23 ? 2 : r < 0.55 ? 1 : 0;
 }
 export const today = (now: number) => new Date(now).toISOString().slice(0, 10);

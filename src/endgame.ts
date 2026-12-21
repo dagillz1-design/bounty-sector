@@ -1,6 +1,7 @@
 import type { Hero } from "./store";
 import { names, levelUp } from "./combat.ts";
-import { today, box, stats } from "./loot.ts";
+import { rank, reputation } from "./syndicates.ts";
+import { boost, today, box, stats } from "./loot.ts";
 import { planets, address, requirement } from "./world.ts";
 
 export const hourMs = 3600000;
@@ -55,11 +56,27 @@ export function strike(h: Hero, now = Date.now()) {
     Math.round((50 + 4 * h.level) * (1 + stats(h).Attack / 100)),
   );
   const damage = boss.damage + hit;
-  h.raid = { hour: boss.hour, damage, last: now };
+  if (h.raid.damage && h.raid.hour < boss.hour)
+    h.victories = [...new Set([...h.victories, h.raid.hour])].slice(-10);
+  const prev = h.raid.hour === boss.hour ? h.raid : undefined;
   const a = payout(boss.damage),
     b = payout(damage);
-  h.xp += b.xp - a.xp;
-  h.credits += b.credits - a.credits;
+  const xpRaw = (b.xp - a.xp) * (1 + boost(h, "XP") / 100) + h.xpCarry;
+  const crRaw =
+    (b.credits - a.credits) * (1 + boost(h, "Credits") / 100) + h.creditCarry;
+  const xp = Math.round(xpRaw),
+    credits = Math.round(crRaw);
+  h.xpCarry = xpRaw - xp;
+  h.creditCarry = crRaw - credits;
+  h.raid = {
+    hour: boss.hour,
+    damage,
+    last: now,
+    xp: (prev?.xp ?? a.xp) + xp,
+    credits: (prev?.credits ?? a.credits) + credits,
+  };
+  h.xp += xp;
+  h.credits += credits;
   h.beskar += b.beskar - a.beskar;
   for (let i = a.purple; i < b.purple; i++) box(h, 3);
   for (let i = a.red; i < b.red; i++) box(h, 4);
@@ -69,9 +86,9 @@ export function strike(h: Hero, now = Date.now()) {
     " • " +
     hit +
     " damage • +" +
-    (b.xp - a.xp) +
+    xp +
     " XP • +" +
-    (b.credits - a.credits) +
+    credits +
     " Cr" +
     (b.beskar > a.beskar ? " • +1 Beskar" : "") +
     (b.purple > a.purple ? " • Legendary" : "") +
@@ -80,7 +97,7 @@ export function strike(h: Hero, now = Date.now()) {
 }
 export function pucks(h: Hero, now: number) {
   const active = h.puckDay === today(now);
-  return [...names, "LP"].map((key, i) => ({
+  return [...names.slice(0, 9), "LP"].map((key, i) => ({
     key,
     goal: [15, 12, 10, 8, 10, 10, 10, 8, 10, 50][i],
     done: active ? (h.counts[key] ?? 0) : 0,
@@ -93,7 +110,9 @@ export function redeem(h: Hero, i: number, now = Date.now()) {
   h.paid = [...h.paid, i];
   h.marks += 3;
   box(h, 3);
-  return p.key + " • +3 Guild Marks • Legendary Contraband";
+  return [p.key, "+3 Guild Marks", "Legendary Contraband", reputation(h, 25)]
+    .filter(Boolean)
+    .join(" • ");
 }
 export function streak(h: Hero, now: number) {
   return h.checkDay === today(now) || h.checkDay === today(now - 86400000)
@@ -104,7 +123,7 @@ export function checkIn(h: Hero, now = Date.now()) {
   if (h.level < 20 || h.checkDay >= today(now)) return false;
   h.streak = streak(h, now) + 1;
   h.checkDay = today(now);
-  const credits = 100 * Math.min(h.streak, 7);
+  const credits = (100 + boost(h, "Credits")) * Math.min(h.streak, 7);
   h.credits += credits;
   if (h.streak % 7 === 0) h.beskar++;
   return (
@@ -117,38 +136,46 @@ export function checkIn(h: Hero, now = Date.now()) {
   );
 }
 export function progress(h: Hero) {
-  let zones = 0,
+  let cleared = 0,
+    sites = 0,
+    zones = 0,
     total = 0,
     scans = 0;
   planets.forEach((p, i) =>
     p.regions.forEach((r, j) =>
       r.sites.forEach((_, k) => {
         total++;
+        if (i >= 5) {
+          sites++;
+          if (h.clears[address({ planet: i, region: j, site: k })] === 5)
+            cleared++;
+        }
         if (!requirement(h, i, j, k)) zones++;
         scans += h.scans[address({ planet: i, region: j, site: k })] ?? 0;
       }),
     ),
   );
   const levels = names.reduce((sum, key) => sum + (h.dossiers[key] ?? 0), 0);
+  const categories = [
+    [zones, total, "zones unlocked"],
+    [levels, names.length * 99, "Dossier levels"],
+    [scans, total * 6, "sector scans"],
+    [
+      h.rep.reduce((sum, n) => sum + rank(n) - 1, 0),
+      27,
+      "Syndicate rank advances",
+    ],
+    [h.badges.length, 4, "Triumphs claimed"],
+    [cleared, sites, "Lv 99 sectors cleared"],
+  ] as const;
+  const fraction =
+    categories.reduce((sum, [v, max]) => sum + v / max, 0) / categories.length;
   return {
-    percent:
-      (
-        ((zones / total + levels / (names.length * 99) + scans / (total * 6)) *
-          100) /
-        3
-      ).toFixed(2) + "%",
+    percent: (100 * fraction).toFixed(2) + "%",
     text:
-      zones +
-      " / " +
-      total +
-      " zones unlocked\n" +
-      levels +
-      " / " +
-      names.length * 99 +
-      " Dossier levels\n" +
-      scans +
-      " / " +
-      total * 6 +
-      " sector scans\n\nEach category contributes one third.",
+      categories
+        .map(([v, max, label]) => v + " / " + max + " " + label)
+        .join("\n") +
+      "\n\nEach category weighs equally. Win five patrols per endgame sector to clear it.",
   };
 }

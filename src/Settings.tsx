@@ -46,7 +46,7 @@ export function Settings({ go }: { go: (s: string) => void }) {
       say(
         e instanceof DOMException
           ? "Storage unavailable or full."
-          : "Invalid save. Paste a complete Phase 5, 6 or 6.5 export. Your heroes are unchanged.",
+          : "Invalid save. Paste a complete Phase 5, 6, 6.5 or 7 export. Your heroes are unchanged.",
       );
     }
   }
@@ -58,7 +58,7 @@ export function Settings({ go }: { go: (s: string) => void }) {
           Export the raw save before restoring or importing.
         </p>
       ) : (
-        <p>Phase 6.5 · Auto-save · {heroes.length} heroes</p>
+        <p>Phase 7 · Auto-save · {heroes.length} heroes</p>
       )}
       {hasBackup() && (
         <button className="row" onClick={() => choose("Restore")}>

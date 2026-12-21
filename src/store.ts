@@ -14,7 +14,9 @@ import {
 import type { Save } from "./backup";
 export { roles, species, type Hero, type Draft } from "./hero";
 
+import { claim } from "./syndicates";
 interface Account extends Save {
+  claimBadge: (i: number) => boolean;
   fight: (action: Action) => void;
   specialize: (spec: Spec) => void;
   travel: (place: Place) => boolean;
@@ -50,6 +52,12 @@ export const useAccount = create<Account>()((set, get) => {
   return {
     ...boot.save,
     blocked: boot.blocked,
+    claimBadge: (i) => {
+      const { heroes, active } = get();
+      if (!active) return false;
+      const updated = claim(heroes, active, i);
+      return !!updated && commit({ heroes: updated, active });
+    },
     warning: staleMessage,
     replace: (save, reset) => commit(save, true, reset),
     fight: (a) => change((h) => combat(h, a)),
@@ -93,7 +101,14 @@ export const useAccount = create<Account>()((set, get) => {
         active: id,
         heroes: [
           ...heroes,
-          { ...initial(draft.role), ...draft, id, level: 1, xp: 0 },
+          {
+            ...initial(draft.role),
+            ...draft,
+            badges: heroes[0]?.badges ?? [],
+            id,
+            level: 1,
+            xp: 0,
+          },
         ],
       });
     },

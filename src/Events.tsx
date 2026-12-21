@@ -18,7 +18,7 @@ function clock(n: number) {
     .map((v) => String(v).padStart(2, "0"))
     .join(":");
 }
-function useClock() {
+export function useClock() {
   const [now, set] = useState(Date.now);
   useEffect(() => {
     const id = setInterval(() => set(Date.now()), 1000);
@@ -87,7 +87,8 @@ export function Raid({ h }: Pick<Props, "h">) {
       </small>
       <h2>Rewards earned this hour</h2>
       <div className="stock">
-        {r.xp} XP · {r.credits} Cr · {r.beskar} Beskar
+        {b.damage ? (h.raid.xp ?? r.xp) : 0} XP ·{" "}
+        {b.damage ? (h.raid.credits ?? r.credits) : 0} Cr · {r.beskar} Beskar
         <small className="text-purple-300">
           {r.purple} Legendary · every 2,500 damage
         </small>
@@ -111,8 +112,8 @@ export function Board({ h }: Pick<Props, "h">) {
         {all.filter((p) => p.paid).length}/10 claimed · {h.marks} Guild Marks
       </div>
       <p>
-        Each puck pays 3 Guild Marks and one Legendary Contraband. Resets at
-        midnight UTC.
+        Each puck pays 3 Guild Marks and one Legendary Contraband. A pledge adds
+        up to 25 reputation. Resets at midnight UTC.
       </p>
       {all.map((p, i) => (
         <div className="deal stock" key={p.key}>

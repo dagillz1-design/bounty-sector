@@ -4,6 +4,8 @@ import {
   box,
   grant,
   bikes,
+  nav,
+  boost,
   capacity,
   rarity,
   today,
@@ -103,17 +105,19 @@ export function offers(h: Hero) {
     ["Evade", 3],
     ["Crit", 3],
   ]);
-  bikes.forEach((b, i) =>
-    add(
-      0,
-      b.name,
-      describe(b.perks),
-      i + 2,
-      "beskar",
-      (x) => x.bikes.push(i),
-      h.bikes.includes(i),
-    ),
-  );
+  bikes
+    .slice(0, 2)
+    .forEach((b, i) =>
+      add(
+        0,
+        b.name,
+        describe(b.perks),
+        i + 2,
+        "beskar",
+        (x) => x.bikes.push(i),
+        h.bikes.includes(i),
+      ),
+    );
   add(
     3,
     "Twin Suns",
@@ -342,15 +346,18 @@ export function explore(index: number, choice: number): Transaction {
     const reward = ["cl", "cb", "lb", "cb", "lc", "bl"][index % 6][choice];
     let result = "";
     if (reward === "c") {
-      const n = h.role === "Smuggler" ? 63 : 60;
+      const n = Math.round(
+        (h.role === "Smuggler" ? 63 : 60) * (1 + boost(h, "Credits") / 100),
+      );
       h.credits += n;
       result = n + " Credits";
     } else if (reward === "l") {
-      h.lp += 8;
-      track(h, Date.now(), "LP", 8);
-      result = "8 LP";
+      const lp = nav(h, 8);
+      h.lp += lp;
+      track(h, Date.now(), "LP", lp);
+      result = lp + " LP";
     } else {
-      const tier = Math.random() < 0.25 ? 2 : 1;
+      const tier = Math.random() < (h.badges.includes(2) ? 0.26 : 0.25) ? 2 : 1;
       box(h, tier);
       result = rarity[tier] + " Sealed Contraband";
     }

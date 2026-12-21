@@ -1,5 +1,7 @@
 import {
   kit,
+  boost,
+  nav,
   stats,
   equipped,
   roll,
@@ -8,6 +10,8 @@ import {
   today,
   track,
 } from "./loot.ts";
+import { address } from "./world.ts";
+import { reputation } from "./syndicates.ts";
 import type { Hero, Draft } from "./store";
 export const specs = {
   "Bounty Hunter": ["Tracker", "Demolitionist"],
@@ -68,6 +72,7 @@ export const xpGoal = (level: number) => 100 + 6 * (level - 1);
 
 // Fixed threat bands preserve the advantage of returning to earlier zones.
 export function threat({ planet, region, site }: Hero["place"]) {
+  if (planet >= 5) return (planet === 5 ? 99 : 108) + site * 4;
   if (planet) return [0, 5, 6, 9, 14][planet];
   if (region === 1) return [1, 1, 1, 1, 1, 4, 6, 7, 8, 11, 16, 23][site];
   return [1, 1, 2, 99, 105][region];
@@ -90,6 +95,10 @@ export const names = [
   "Imperial Scout",
   "Death Trooper",
   "Rival Guild Hunter",
+  "Syndicate Enforcer",
+  "Shadow Droid",
+  "Maw Horror",
+  "Rogue Bounty King",
 ];
 export const pools = [
   [0, 1, 2, 4, 5, 6, 8],
@@ -97,6 +106,8 @@ export const pools = [
   [3, 4, 6, 7],
   [2, 3, 6, 7],
   [4, 7, 8],
+  [9, 10, 12],
+  [10, 11, 12],
 ];
 export function record(h: Hero, message: string) {
   h.log = [message, ...h.log].slice(0, 60);
@@ -111,6 +122,8 @@ export function combat(
   random = Math.random,
 ): Hero {
   const h = { ...old };
+  const end = h.place.planet >= 5;
+  if (end && h.level < 99) return old;
   if (!h.place.planet && !h.place.region) return old;
   if (typeof action === "object") {
     if (h.enemy || h.locks[action.target.name] > now) return old;
@@ -125,8 +138,11 @@ export function combat(
       .filter((n) => !(h.locks[n] > now));
     if (!pool.length) return old;
     const name = pool[Math.floor(random() * pool.length)];
-    const tier =
-      random() < 0.1 + 0.008 * h.heat ? 2 + Math.floor(random() * 4) : 1;
+    const tier = end
+      ? Math.min(5, 3 + Math.floor(random() * 3 + h.heat / 100))
+      : random() < 0.1 + 0.008 * h.heat
+        ? 2 + Math.floor(random() * 4)
+        : 1;
     const boss = h.wins % 5 === 4;
     const level = threat(h.place);
     const starter = h.place.region === 1 && h.place.site < 5;
@@ -232,7 +248,7 @@ export function combat(
         break;
       case "Slicer":
         damage = base * 4;
-        extra = 50 * e.tier;
+        extra = Math.round(50 * e.tier * (1 + boost(h, "Credits") / 100));
         loot++;
         break;
     }
@@ -307,6 +323,16 @@ export function combat(
   );
   if (!e.hp) {
     h.wins++;
+    const rep = reputation(h, 10);
+    if (rep) record(h, rep);
+    if (end) {
+      const key = address(h.place),
+        count = h.clears[key] ?? 0;
+      if (count < 5) {
+        h.clears = { ...h.clears, [key]: count + 1 };
+        if (count === 4) record(h, key + " cleared");
+      }
+    }
     h.bossPaid = 0;
     h.prestige += h.marked ? 2 : 1;
     track(h, now, e.name);
@@ -329,15 +355,18 @@ export function combat(
     }
     h.enemy = null;
     h.burst = 0;
-    const lp =
+    const lp = nav(
+      h,
       e.tier *
-      (5 + Math.floor(h.heat / 10) + (h.role === "Bounty Hunter" ? 1 : 0));
+        (5 + Math.floor(h.heat / 10) + (h.role === "Bounty Hunter" ? 1 : 0)),
+    );
     h.lp += lp;
     track(h, now, "LP", lp);
     h.cells++;
     const heavy = e.boss || random() < 0.3;
     if (heavy) h.ordnance++;
-    if (random() < 0.08 + h.heat * 0.005) loot++;
+    if (random() < (0.08 + h.heat * 0.005) * (h.faction === 1 ? 1.1 : 1))
+      loot++;
     h.heat = Math.min(100, h.heat + 10);
     h.hp = Math.min(maxHP(h), h.hp + Math.ceil(maxHP(h) * 0.14));
     h.shield = Math.min(25, h.shield + 12);
@@ -380,7 +409,7 @@ export function combat(
       record(h, title(e) + " returned fire • −" + incoming + " HP / shield");
   }
   for (let i = 0; i < loot; i++) {
-    const tier = roll(random());
+    const tier = roll(random(), end, h.badges.includes(2));
     box(h, tier);
     record(h, "+1 " + rarity[tier] + " Sealed Contraband");
   }

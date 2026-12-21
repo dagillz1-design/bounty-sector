@@ -19,6 +19,10 @@ export const elitePortraits: Record<string, string> = {
   "Rival Guild Hunter": hunterElite,
 };
 const portraits: Record<string, string> = {
+  "Syndicate Enforcer": pyke,
+  "Shadow Droid": droid,
+  "Maw Horror": guard,
+  "Rogue Bounty King": hunterElite,
   "Tusken Raider": tusken,
   "Jawa Scavenger": jawa,
   "Rodian Thug": rodian,
@@ -34,7 +38,21 @@ export function Portrait({ name, tier = 1 }: { name: string; tier?: number }) {
   const src =
     tier >= 4 ? (elitePortraits[name] ?? portraits[name]) : portraits[name];
   return src ? (
-    <img className="codex-art" src={src} alt="" />
+    <img
+      className="codex-art"
+      style={{
+        filter: (
+          {
+            "Syndicate Enforcer": "hue-rotate(290deg)",
+            "Shadow Droid": "hue-rotate(195deg)",
+            "Maw Horror": "hue-rotate(105deg)",
+            "Rogue Bounty King": "hue-rotate(35deg) brightness(1.3)",
+          } as Record<string, string>
+        )[name],
+      }}
+      src={src}
+      alt=""
+    />
   ) : (
     <Skull strokeWidth={1.3} aria-hidden="true" />
   );

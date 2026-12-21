@@ -45,7 +45,7 @@ try {
     await tap("Tatooine : Mos Eisley : Spaceport");
     await tap("Dune Sea");
     await fit();
-    assert.equal(await p.locator(".map button:disabled").count(), 14);
+    assert.equal(await p.locator(".map button:disabled").count(), 16);
     await p.getByLabel("Back").tap();
   }
   await p.setViewportSize({ width: 360, height: 740 });
@@ -211,7 +211,7 @@ try {
   });
   await tap("Tatooine : Mos Eisley : Spaceport");
   await tap("Dune Sea");
-  assert.equal(await p.locator(".map button:disabled").count(), 8);
+  assert.equal(await p.locator(".map button:disabled").count(), 10);
   await tap("Tusken Camp");
   await tap("Home");
   await tap("Tatooine : Dune Sea : Tusken Camp");

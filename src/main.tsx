@@ -3,6 +3,7 @@ import { Board, Raid, Banner } from "./Events";
 import { Market, pages } from "./Market";
 import { xpGoal } from "./combat";
 import { Portrait, PortraitViewer } from "./Portrait";
+import { Affiliations } from "./Affiliations";
 import { names, title } from "./combat";
 import { scenery, address } from "./world";
 import { Patrol, Comms, Profile } from "./Patrol";
@@ -77,7 +78,13 @@ function App() {
   });
   const creating = page === "Create Character";
   const back =
-    ["Settings", "World Boss", "Bounty Board"].includes(page) ||
+    [
+      "Syndicates",
+      "Triumphs",
+      "Settings",
+      "World Boss",
+      "Bounty Board",
+    ].includes(page) ||
     pages.includes(page) ||
     page === "Change Location" ||
     page === "Menu" ||
@@ -157,7 +164,7 @@ function App() {
         )}
         {!hero && page === "Dossiers" ? (
           <section className="market">
-            <p>12 portraits · Tap a dossier to inspect</p>
+            <p>16 portraits · Tap a dossier to inspect</p>
             {names.map((name) => (
               <PortraitViewer key={name} name={name} level={0} />
             ))}
@@ -170,6 +177,8 @@ function App() {
           </section>
         ) : page === "Settings" ? (
           <Settings go={navigate} />
+        ) : hero && (page === "Syndicates" || page === "Triumphs") ? (
+          <Affiliations h={hero} triumphs={page === "Triumphs"} />
         ) : hero && page === "World Boss" ? (
           <Raid h={hero} />
         ) : hero && page === "Bounty Board" ? (

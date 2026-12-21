@@ -253,7 +253,7 @@ export function Market({
       {page === "Dossiers" && (
         <>
           <p>
-            <strong>12 portraits · Tap a dossier to inspect</strong>
+            <strong>16 portraits · Tap a dossier to inspect</strong>
             <br />
             Each level adds 0.5% XP and Credits against that enemy.
           </p>
