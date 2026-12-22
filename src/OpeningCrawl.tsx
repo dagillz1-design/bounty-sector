@@ -40,6 +40,19 @@ export function IntroSettings({ replay }: { replay: () => void }) {
   );
 }
 
+// Only a natural finish transfers the playing source beyond the crawl.
+let stopBackground: (() => void) | undefined;
+function fadeOut(audio: AudioContext, volume: GainNode | null) {
+  const now = audio.currentTime;
+  if (volume) {
+    const level = volume.gain.value;
+    volume.gain.cancelScheduledValues(now);
+    volume.gain.setValueAtTime(level, now);
+    volume.gain.linearRampToValueAtTime(0, now + 0.14);
+  }
+  setTimeout(() => void audio.close().catch(() => {}), 180);
+}
+
 // Preload while waiting. Only the start gesture opens the audio device.
 function useStart(leaving: boolean) {
   const [phase, setPhase] = useState<"waiting" | "loading" | "playing">(
@@ -51,8 +64,11 @@ function useStart(leaving: boolean) {
   const volume = useRef<GainNode | null>(null);
   const started = useRef(false);
   useEffect(() => {
+    stopBackground?.();
     const abort = new AbortController();
-    bytes.current = fetch("/under-a-copper-sky.mp3", { signal: abort.signal })
+    bytes.current = fetch("/under-a-copper-sky-extended.mp3", {
+      signal: abort.signal,
+    })
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .catch(() => null);
     return () => abort.abort();
@@ -63,8 +79,7 @@ function useStart(leaving: boolean) {
       const audio = context.current;
       context.current = null;
       if (!audio) return;
-      volume.current?.gain.setTargetAtTime(0, audio.currentTime, 0.035);
-      setTimeout(() => void audio.close().catch(() => {}), 180);
+      fadeOut(audio, volume.current);
     };
   }, [leaving]);
   async function start() {
@@ -102,9 +117,34 @@ function useStart(leaving: boolean) {
   }
   // Unpause all three CSS animations and start the decoded track in the same frame.
   useLayoutEffect(() => {
-    if (phase === "playing" && !leaving) track.current?.start(0, 0);
+    if (phase !== "playing" || leaving || !track.current || !volume.current)
+      return;
+    const now = track.current.context.currentTime;
+    const level = volume.current.gain;
+    // Ease under the last lines, then fade through the first 20 seconds of play.
+    level.setValueAtTime(0.68, now + 45);
+    level.linearRampToValueAtTime(0.3, now + 50.5);
+    level.linearRampToValueAtTime(0, now + 70.5);
+    track.current.start(0, 0);
   }, [phase, leaving]);
-  return { phase, start };
+  function continueMusic() {
+    const audio = context.current,
+      source = track.current,
+      gain = volume.current;
+    if (!audio || !source || audio.currentTime >= source.buffer!.duration)
+      return;
+    context.current = null;
+    source.onended = () => {
+      stopBackground = undefined;
+      void audio.close().catch(() => {});
+    };
+    stopBackground = () => {
+      stopBackground = undefined;
+      source.onended = null;
+      fadeOut(audio, gain);
+    };
+  }
+  return { phase, start, continueMusic };
 }
 
 function stars(canvas: HTMLCanvasElement) {
@@ -131,7 +171,7 @@ export function OpeningCrawl({ finish }: { finish: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const [leaving, leave] = useState(false);
-  const { phase, start } = useStart(leaving);
+  const { phase, start, continueMusic } = useStart(leaving);
   useEffect(() => {
     if (leaving) {
       const t = setTimeout(finish, 280);
@@ -209,7 +249,14 @@ export function OpeningCrawl({ finish }: { finish: () => void }) {
       </svg>
       <div className="horizon">
         <div className="incline">
-          <div className="story" ref={copy} onAnimationEnd={() => leave(true)}>
+          <div
+            className="story"
+            ref={copy}
+            onAnimationEnd={() => {
+              continueMusic();
+              leave(true);
+            }}
+          >
             <div>CHAPTER I</div>
             <div>SHADOWS OF THE RIM</div>
             <p>
