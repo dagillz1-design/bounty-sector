@@ -19,7 +19,7 @@ function FeedbackSettings() {
             {k === "sound" ? "Sound" : "Haptic Feedback"}
             <small>
               {k === "sound"
-                ? "Combat, loot and level-ups"
+                ? "Menus, combat, loot and level-ups"
                 : typeof navigator.vibrate === "function"
                   ? "Vibrate on critical hits and kills"
                   : "Vibration unavailable in this browser"}
@@ -111,6 +111,7 @@ export function Settings({
         <p>Phase 9 · Auto-save · {heroes.length} heroes</p>
       )}
       {!blocked && <FeedbackSettings />}
+      <small>UI sounds by JDSherbert · Sci Fi UI SFX Pack</small>
       {replay && <IntroSettings replay={replay} />}
       {hasBackup() && (
         <button className="row" onClick={() => choose("Restore")}>

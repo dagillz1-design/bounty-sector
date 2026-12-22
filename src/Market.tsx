@@ -1,3 +1,4 @@
+import { uiSound } from "./soundEngine";
 import { Bench, Loadouts, Salvage } from "./Workbench";
 import { expendable, presetNames } from "./workbench";
 import { itemPower } from "./loot";
@@ -297,7 +298,13 @@ export function Market({
             </>
           )}
           {message && left > 0 && (
-            <button className="row" onClick={() => set("")}>
+            <button
+              className="row"
+              onClick={() => {
+                uiSound("scan");
+                set("");
+              }}
+            >
               Scan again · {left} left ›
             </button>
           )}

@@ -79,7 +79,7 @@ export function Raid({ h, go }: Props) {
         {h.enemy ? (
           <button onClick={() => go("Patrol")}>Resolve patrol first</button>
         ) : (
-          <div className="actions">
+          <div data-quiet className="actions">
             <button disabled={!b.hp || capped} onClick={() => fire("primary")}>
               <Crosshair size={16} className="inline" />{" "}
               {!b.hp

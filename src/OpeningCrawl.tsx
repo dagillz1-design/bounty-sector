@@ -33,7 +33,7 @@ export function IntroSettings({ replay }: { replay: () => void }) {
         />
       </label>
       {failed && <p role="alert">Could not save intro preferences.</p>}
-      <button className="row" onClick={replay}>
+      <button data-quiet className="row" onClick={replay}>
         Replay Opening Crawl
       </button>
     </>

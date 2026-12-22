@@ -1,3 +1,4 @@
+import { uiSound } from "./soundEngine";
 import { OpeningCrawl, preference } from "./OpeningCrawl";
 import { useCallback } from "react";
 import { Settings } from "./Settings";
@@ -98,6 +99,8 @@ function App() {
   const [trail, remember] = useState<string[]>([]);
   const navigate = (target: string) => {
     if (target === page) return;
+    if (target === "Sector scan") uiSound("scan");
+    if (target === "My Inventory") uiSound("gear");
     remember(
       target === "Home" || target === "Create Character"
         ? []
@@ -110,6 +113,7 @@ function App() {
     set(target);
   };
   const previous = () => {
+    uiSound("back");
     set(trail.at(-1) ?? (hero ? "Home" : "Create Character"));
     remember(trail.slice(0, -1));
   };
@@ -125,7 +129,16 @@ function App() {
     <>
       {" "}
       {intro && <OpeningCrawl finish={finish} />}
-      <div inert={intro} className="shell mx-auto flex flex-col max-w-[480px]">
+      <div
+        inert={intro}
+        onClick={(e) => {
+          const button = (e.target as Element).closest("button, summary");
+          if (!button || button.closest(".controls, [data-quiet], :disabled"))
+            return;
+          uiSound("tap");
+        }}
+        className="shell mx-auto flex flex-col max-w-[480px]"
+      >
         <header className="flex items-center justify-between">
           <button
             aria-label={back ? "Back" : "Menu"}
@@ -339,7 +352,12 @@ function App() {
             <House />
             Home
           </button>
-          <button onClick={() => open(true)}>
+          <button
+            onClick={() => {
+              uiSound("comms");
+              open(true);
+            }}
+          >
             <MessagesSquare />
             Comms
           </button>

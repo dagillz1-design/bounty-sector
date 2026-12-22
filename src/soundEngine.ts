@@ -24,6 +24,64 @@ export function configure(key: Preference, on: boolean) {
     }
   }
 }
+// Short mono edits from JDSherbert's Sci Fi UI SFX Pack (FREE).
+// Cursor 2, Cancel 1, Select 1, Glitching, Select 2, Popup Open and Swipe 1.
+const gains = {
+  tap: 0.26,
+  back: 0.11,
+  gear: 0.075,
+  decode: 0.08,
+  mission: 0.12,
+  comms: 0.13,
+  scan: 0.1,
+};
+type UI = keyof typeof gains;
+const clips = new Map<UI, Promise<AudioBuffer>>();
+let sequence = 0;
+let lastUI = -Infinity;
+export function uiSound(cue: UI) {
+  if (!enabled("sound") || !window.AudioContext) return;
+  // The shell handles ordinary taps after specific action handlers run.
+  const now = performance.now();
+  if (cue === "tap" && now - lastUI < 60) return;
+  lastUI = now;
+  const request = ++sequence;
+  try {
+    const ctx = (context ??= new AudioContext({ latencyHint: "interactive" }));
+    if (ctx.state === "suspended") void ctx.resume().catch(() => {});
+    let clip = clips.get(cue);
+    if (!clip) {
+      clip = fetch("/ui/" + cue + ".mp3")
+        .then((r) => {
+          if (!r.ok) throw new Error("Missing UI sound");
+          return r.arrayBuffer();
+        })
+        .then((data) => ctx.decodeAudioData(data));
+      clips.set(cue, clip);
+    }
+    void clip
+      .then((buffer) => {
+        if (
+          request !== sequence ||
+          context !== ctx ||
+          performance.now() - now > 400 ||
+          !enabled("sound")
+        )
+          return;
+        const voice = ctx.createBufferSource(),
+          volume = ctx.createGain();
+        voice.buffer = buffer;
+        volume.gain.value = gains[cue];
+        voice.connect(volume).connect(ctx.destination);
+        voice.start();
+      })
+      .catch(() => {
+        if (clips.get(cue) === clip) clips.delete(cue);
+      });
+  } catch {
+    /* Sound is optional on restricted devices. */
+  }
+}
 type Cue =
   "primary" | "ion" | "heavy" | "crit" | "break" | "drop" | "decode" | "level";
 // Only called from player actions. A denied context must never interrupt play.
@@ -119,6 +177,33 @@ export function feedback(old: Hero, next: Hero, hit?: Impact) {
     }
   }
   if (next.contraband > old.contraband) play("drop");
-  if (next.contraband < old.contraband) play("decode");
+  if (next.contraband < old.contraband) {
+    uiSound("decode");
+    play("decode");
+  } else if (
+    next.missions > old.missions ||
+    next.paid.length > old.paid.length ||
+    (old.place !== next.place &&
+      next.place.planet === 0 &&
+      next.place.region === 1 &&
+      !old.visited.some((v) => v.includes(" : Dune Sea : ")))
+  ) {
+    uiSound("mission");
+  } else if (next.mail.length > old.mail.length) {
+    uiSound("comms");
+  } else if (
+    next.bike !== old.bike ||
+    (next.gear !== old.gear &&
+      (next.gear.length !== old.gear.length ||
+        next.gear.some(
+          (g, i) =>
+            g.id !== old.gear[i].id ||
+            g.equipped !== old.gear[i].equipped ||
+            g.locked !== old.gear[i].locked ||
+            g.rating !== old.gear[i].rating,
+        )))
+  ) {
+    uiSound("gear");
+  }
   if (next.level > old.level) play("level");
 }

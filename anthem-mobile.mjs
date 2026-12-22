@@ -18,6 +18,7 @@ try {
     localStorage.setItem("outer-rim-intro-sound", "off");
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (t, offset) {
+      if (this.buffer.duration < 2) return start.call(this, t, offset);
       const a = document.querySelector(".story").getAnimations()[0];
       starts.push([
         this.buffer.duration,
