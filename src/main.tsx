@@ -154,8 +154,8 @@ function App() {
             </strong>
           ) : (
             <div className="brand flex items-center">
-              <img src="/syndicate.svg" width="36" height="36" alt="" />
-              OUTER RIM:<span>SYNDICATE</span>
+              <img src="/bounty-sector.svg" width="36" height="36" alt="" />
+              Star Wars: <span>Bounty Sector</span>
             </div>
           )}
           <button aria-label="Refresh" onClick={() => location.reload()}>

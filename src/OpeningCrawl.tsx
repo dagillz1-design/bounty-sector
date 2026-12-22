@@ -235,39 +235,7 @@ export function OpeningCrawl({ finish }: { finish: () => void }) {
       <div className="prologue">
         A long time ago, on the lawless edge of the galaxy....
       </div>
-      <div className="recede" role="img" aria-label="Star Wars: Bounty Sector">
-        <svg viewBox="103 24 492 268" aria-hidden="true">
-          <g
-            fill="#000"
-            stroke="currentColor"
-            strokeWidth="5.5"
-            strokeLinejoin="round"
-            fillRule="evenodd"
-          >
-            {/* The long terminals connect the two rows of the wordmark. */}
-            <path d="M116 100 H190 Q198 100 191 93 L180 81 C162 63 179 37 197 37 H331 L322 65 H297 V128 H262 V65 H217 Q210 65 216 72 L227 85 C243 104 233 128 209 128 H116 Z" />
-            <path d="M309 128 L341 37 H385 L416 128 H381 L376 114 H349 L344 128 Z M355 92 H371 L363 63 Z" />
-            <path d="M425 128 V37 H498 C536 37 543 81 511 92 L519 99 Q521 101 526 101 H582 V128 H507 Q497 128 490 120 L459 89 V128 Z M459 62 V78 H486 C497 78 497 62 486 62 Z" />
-            <path d="M116 140 H151 L161 180 L172 140 H204 L215 180 L225 140 H260 L229 232 H199 L187 190 L175 232 H142 Z" />
-            <path d="M239 232 L270 140 H314 L345 232 H310 L305 218 H278 L273 232 Z M284 196 H300 L292 167 Z" />
-            <path d="M354 232 V140 H427 C465 140 472 184 440 195 L448 202 Q450 204 455 204 H493 Q501 204 494 197 L483 184 C466 166 481 140 502 140 H582 V168 H520 Q513 168 519 175 L530 188 C547 207 536 232 512 232 H436 Q426 232 419 224 L388 193 V232 Z M388 165 V181 H415 C426 181 426 165 415 165 Z" />
-          </g>
-          <path
-            fill="currentColor"
-            d="M113 260 H145 V264 H113 Z M553 260 H585 V264 H553 Z"
-          />
-          <text
-            x="349"
-            y="274"
-            textAnchor="middle"
-            textLength="373"
-            lengthAdjust="spacingAndGlyphs"
-            fill="currentColor"
-          >
-            BOUNTY SECTOR
-          </text>
-        </svg>
-      </div>
+      <GameLogo className="recede" />
       <div className="horizon">
         <div className="incline">
           <div
@@ -311,15 +279,55 @@ export function OpeningCrawl({ finish }: { finish: () => void }) {
           disabled={phase === "loading"}
           aria-label="Tap to Start"
         >
-          <img src="/syndicate.svg" alt="" />
-          <span className="launch-name">
-            OUTER RIM<em>SYNDICATE</em>
-          </span>
+          <img src="/bounty-sector.svg" alt="" />
+          <GameLogo className="launch-name" />
           <span className="launch-action" aria-live="polite">
             {phase === "waiting" ? "Tap to Start" : "Loading…"}
           </span>
         </button>
       )}
     </div>
+  );
+}
+
+function GameLogo({ className }: { className: "recede" | "launch-name" }) {
+  return (
+    <span
+      className={className}
+      role="img"
+      aria-label="Star Wars: Bounty Sector"
+    >
+      <svg viewBox="103 24 492 268" aria-hidden="true">
+        <g
+          fill="#000"
+          stroke="currentColor"
+          strokeWidth="5.5"
+          strokeLinejoin="round"
+          fillRule="evenodd"
+        >
+          {/* The long terminals connect the two rows of the wordmark. */}
+          <path d="M116 100 H190 Q198 100 191 93 L180 81 C162 63 179 37 197 37 H331 L322 65 H297 V128 H262 V65 H217 Q210 65 216 72 L227 85 C243 104 233 128 209 128 H116 Z" />
+          <path d="M309 128 L341 37 H385 L416 128 H381 L376 114 H349 L344 128 Z M355 92 H371 L363 63 Z" />
+          <path d="M425 128 V37 H498 C536 37 543 81 511 92 L519 99 Q521 101 526 101 H582 V128 H507 Q497 128 490 120 L459 89 V128 Z M459 62 V78 H486 C497 78 497 62 486 62 Z" />
+          <path d="M116 140 H151 L161 180 L172 140 H204 L215 180 L225 140 H260 L229 232 H199 L187 190 L175 232 H142 Z" />
+          <path d="M239 232 L270 140 H314 L345 232 H310 L305 218 H278 L273 232 Z M284 196 H300 L292 167 Z" />
+          <path d="M354 232 V140 H427 C465 140 472 184 440 195 L448 202 Q450 204 455 204 H493 Q501 204 494 197 L483 184 C466 166 481 140 502 140 H582 V168 H520 Q513 168 519 175 L530 188 C547 207 536 232 512 232 H436 Q426 232 419 224 L388 193 V232 Z M388 165 V181 H415 C426 181 426 165 415 165 Z" />
+        </g>
+        <path
+          fill="currentColor"
+          d="M113 260 H145 V264 H113 Z M553 260 H585 V264 H553 Z"
+        />
+        <text
+          x="349"
+          y="274"
+          textAnchor="middle"
+          textLength="373"
+          lengthAdjust="spacingAndGlyphs"
+          fill="currentColor"
+        >
+          BOUNTY SECTOR
+        </text>
+      </svg>
+    </span>
   );
 }

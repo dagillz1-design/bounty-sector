@@ -43,7 +43,8 @@ h2,
   letter-spacing: 0.5px;
 }
 .brand {
-  gap: 5px;
+  font-size: min(4.25cqw, 20px);
+  gap: 4px;
   white-space: nowrap;
 }
 .brand span {
@@ -258,7 +259,7 @@ footer button:last-child {
     gap: 6px;
   }
   .brand {
-    font-size: 15px;
+    font-size: 4cqw;
   }
 }
 

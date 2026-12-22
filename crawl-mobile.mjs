@@ -17,7 +17,30 @@ try {
   const skip = () => tap("Skip Intro >>");
   const menu = () => p.getByLabel("Menu", { exact: true }).tap();
   const goto = () => p.goto(process.env.TEST_URL || "http://127.0.0.1:3000/");
+  const title = "Star Wars: Bounty Sector";
+  const checkStart = async () => {
+    await p.locator(".launch-name").waitFor();
+    assert.equal(await p.title(), title);
+    assert.equal(
+      await p.locator(".launch-name").getAttribute("aria-label"),
+      title,
+    );
+    assert.equal(
+      await p.locator(".launch-name text").textContent(),
+      "BOUNTY SECTOR",
+    );
+  };
+  const checkHeader = async () => {
+    const brand = p.locator(".brand");
+    assert.equal((await brand.textContent()).trim(), title);
+    assert(
+      await brand.evaluate(
+        (el) => el.parentElement.scrollWidth <= el.parentElement.clientWidth,
+      ),
+    );
+  };
   await goto();
+  await checkStart();
   await tap("Tap to Start");
   await skip();
   await menu();
@@ -30,7 +53,11 @@ try {
   assert(!(await toggle.isChecked()));
   await toggle.check();
   assert.equal(await p.getByLabel("Opening Crawl Sound").count(), 0);
+  await p.getByLabel("Back", { exact: true }).tap();
+  await checkHeader();
+  await menu();
   await tap("Replay Opening Crawl");
+  await checkStart();
   await tap("Tap to Start");
   await skip();
   await p.getByText("Syndicates", { exact: true }).waitFor();
@@ -40,6 +67,7 @@ try {
       height: width === 360 ? 740 : width === 390 ? 844 : 932,
     });
     await p.reload();
+    await checkStart();
     await tap("Tap to Start");
     await p.locator(".opening[data-phase=playing]").waitFor();
     await p.evaluate(() => document.fonts.ready.then(() => true));
@@ -85,6 +113,7 @@ try {
     );
     await p.locator(".opening").waitFor({ state: "detached" });
     await p.getByText("Syndicates", { exact: true }).waitFor();
+    await checkHeader();
   }
   assert.deepEqual(errors, []);
   console.log(
@@ -100,7 +129,9 @@ try {
     await p.locator(".opening").waitFor({ state: "detached", timeout: 95000 });
     console.log("Offline playback completed in", (Date.now() - start) / 1000);
     await p.getByText("Syndicates", { exact: true }).waitFor();
+    await checkHeader();
     await p.reload();
+    await checkStart();
     await tap("Tap to Start");
     await p.locator(".opening[data-phase=playing]").waitFor();
   }
