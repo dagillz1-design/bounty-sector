@@ -30,7 +30,7 @@ export default defineConfig({
       manifest: false,
       workbox: {
         importScripts: ["/codex-update.js"],
-        globPatterns: ["**/*.{html,css,js,woff2,svg,webp}"],
+        globPatterns: ["**/*.{html,css,js,woff2,svg,webp,mp3}"],
       },
     }),
   ],

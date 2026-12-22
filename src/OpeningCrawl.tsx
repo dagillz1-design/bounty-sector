@@ -5,7 +5,7 @@ const key = "outer-rim-intro";
 export function preference(sound = false) {
   try {
     return sound
-      ? localStorage.getItem(key + "-sound") === "on"
+      ? localStorage.getItem(key + "-sound") !== "off"
       : localStorage.getItem(key) !== "off";
   } catch {
     return !sound;
@@ -56,37 +56,86 @@ export function IntroSettings({ replay }: { replay: () => void }) {
   );
 }
 
-function swell() {
-  if (!preference(true) || !window.AudioContext) return;
-  let ctx: AudioContext | undefined;
-  try {
-    const audio = (ctx = new AudioContext());
-    if (audio.state !== "running") {
-      void audio.close();
+// Voyager’s Anthem, 1:58.48–2:48.98. The accent at 2:02 lands on the logo.
+function useAnthem(
+  copy: React.RefObject<HTMLDivElement | null>,
+  leaving: boolean,
+) {
+  const [playing, setPlaying] = useState(false);
+  const [available, setAvailable] = useState(true);
+  const toggle = useRef<() => void>(() => {});
+  useEffect(() => {
+    if (leaving || !window.AudioContext) {
+      setAvailable(false);
       return;
     }
-    const gain = audio.createGain(),
-      t = audio.currentTime;
-    gain.connect(audio.destination);
-    gain.gain.setValueAtTime(0, t);
-    gain.gain.linearRampToValueAtTime(0.042, t + 3.5);
-    gain.gain.exponentialRampToValueAtTime(0.0001, t + 8);
-    for (const hz of [65.41, 98, 130.9]) {
-      const voice = audio.createOscillator();
-      voice.frequency.setValueAtTime(hz * 0.975, t);
-      voice.frequency.linearRampToValueAtTime(hz, t + 3.5);
-      voice.connect(gain);
-      voice.start(t);
-      voice.stop(t + 8);
+    let ctx: AudioContext | undefined,
+      buffer: Promise<AudioBuffer> | undefined,
+      voice: AudioBufferSourceNode | undefined;
+    let gain: GainNode | undefined,
+      disposed = false,
+      request = 0;
+    const abort = new AbortController();
+    function silence() {
+      request++;
+      if (voice && gain && ctx) {
+        const now = ctx.currentTime;
+        gain.gain.cancelScheduledValues(now);
+        gain.gain.setTargetAtTime(0, now, 0.035);
+        voice.stop(now + 0.18);
+        voice = undefined;
+      }
+      if (!disposed) setPlaying(false);
     }
-    return () => {
-      gain.gain.cancelScheduledValues(audio.currentTime);
-      gain.gain.setTargetAtTime(0, audio.currentTime, 0.02);
-      setTimeout(() => void audio.close(), 120);
+    async function play() {
+      const id = ++request;
+      try {
+        const audio = (ctx ??= new AudioContext());
+        if (audio.state !== "running") await audio.resume();
+        if (disposed || request !== id || audio.state !== "running") return;
+        buffer ??= fetch("/voyagers-anthem.mp3", { signal: abort.signal })
+          .then((r) => r.arrayBuffer())
+          .then((bytes) => audio.decodeAudioData(bytes));
+        const data = await buffer;
+        if (disposed || request !== id) return;
+        const elapsed =
+          Number(copy.current?.getAnimations()[0]?.currentTime ?? 0) / 1000;
+        if (elapsed >= data.duration) return;
+        voice = audio.createBufferSource();
+        voice.buffer = data;
+        gain = audio.createGain();
+        voice.connect(gain).connect(audio.destination);
+        gain.gain.setValueAtTime(0, audio.currentTime);
+        gain.gain.linearRampToValueAtTime(0.68, audio.currentTime + 0.09);
+        voice.start(0, Math.max(0, elapsed));
+        setPlaying(true);
+      } catch {
+        if (!disposed) setPlaying(false);
+      }
+    }
+    toggle.current = () => {
+      if (voice) silence();
+      else void play();
     };
-  } catch {
-    void ctx?.close();
-  }
+    if (preference(true)) void play();
+    return () => {
+      disposed = true;
+      abort.abort();
+      silence();
+      if (ctx) setTimeout(() => void ctx?.close().catch(() => {}), 200);
+    };
+  }, [leaving, copy]);
+  return (
+    available && (
+      <button
+        className="music"
+        aria-pressed={playing}
+        onClick={() => toggle.current()}
+      >
+        {playing ? "Mute Music" : "Play Music"}
+      </button>
+    )
+  );
 }
 
 function stars(canvas: HTMLCanvasElement) {
@@ -113,13 +162,13 @@ export function OpeningCrawl({ finish }: { finish: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const [leaving, leave] = useState(false);
+  const music = useAnthem(copy, leaving);
   useEffect(() => {
     if (leaving) {
       const t = setTimeout(finish, 280);
       return () => clearTimeout(t);
     }
-    const stop = swell(),
-      el = copy.current!;
+    const el = copy.current!;
     const draw = () => stars(canvas.current!);
     draw();
     window.addEventListener("resize", draw);
@@ -127,13 +176,11 @@ export function OpeningCrawl({ finish }: { finish: () => void }) {
       if (e.key === "Escape") leave(true);
     };
     window.addEventListener("keydown", escape);
-    // Measure after font loading. Move at roughly one line per second through the reading area.
+    // Reflow changes the travel distance, never the soundtrack duration.
     const size = () => {
       const distance =
         el.offsetHeight + el.parentElement!.clientHeight * 0.26 + 440;
       el.style.setProperty("--travel", -distance + "px");
-      el.style.animationDuration =
-        distance / (parseFloat(getComputedStyle(el).lineHeight) * 1.14) + "s";
     };
     size();
     window.addEventListener("resize", size);
@@ -141,7 +188,6 @@ export function OpeningCrawl({ finish }: { finish: () => void }) {
       if (copy.current === el) size();
     });
     return () => {
-      stop?.();
       window.removeEventListener("resize", draw);
       window.removeEventListener("resize", size);
       window.removeEventListener("keydown", escape);
@@ -218,6 +264,7 @@ export function OpeningCrawl({ finish }: { finish: () => void }) {
           </div>
         </div>
       </div>
+      {music}
       <button onClick={() => leave(true)}>Skip Intro &gt;&gt;</button>
     </div>
   );

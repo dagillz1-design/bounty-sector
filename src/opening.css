@@ -165,7 +165,7 @@
     sans-serif;
   -webkit-text-stroke: 0.027em currentColor;
   text-align: justify;
-  animation: drift 45s linear 7.5s both;
+  animation: drift 43s linear 7.5s both;
   will-change: transform;
 }
 .story div {
@@ -192,4 +192,13 @@
   to {
     transform: translate3d(-50%, var(--travel, -2000px), 0);
   }
+}
+
+.opening .music {
+  left: max(16px, env(safe-area-inset-left));
+  right: auto;
+  color: #c7e7f3;
+  border-color: #7895a2;
+  font-size: 14px;
+  padding-inline: 14px;
 }
