@@ -23,6 +23,7 @@ try {
     window.sounds = [];
     window.pews = 0;
     window.specialShots = 0;
+    window.heavyShots = 0;
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
       const result = start.apply(this, args);
@@ -30,6 +31,12 @@ try {
         pews++;
       if (this.buffer && Math.abs(this.buffer.duration - 1.9) < 0.06)
         specialShots++;
+      if (
+        this.buffer &&
+        Math.abs(this.buffer.duration - 1.584) < 0.002 &&
+        args[1] === 0.09
+      )
+        heavyShots++;
       return result;
     };
     window.tones = [];
@@ -216,7 +223,11 @@ try {
   await p.getByLabel("Close Comms").tap();
   await seed(1);
   await p.evaluate(() => (Math.random = () => 0.01));
+  const laser = p.waitForResponse((r) =>
+    r.url().endsWith("/ui/laser-shot-04.mp3"),
+  );
   await p.locator(".slot2").tap();
+  assert((await laser).ok());
   assert.deepEqual(await p.evaluate(() => pulses), [15]);
   await p.locator(".impact .dealt").waitFor();
   await p.locator(".target").first().waitFor();
@@ -225,7 +236,13 @@ try {
   await tap("The Slicer");
   await tap("Decode all");
   const tones = await p.evaluate(() => window.tones);
-  for (const cue of [235, 1319, 988, 392]) assert(tones.includes(cue), cue);
+  assert.equal(await p.evaluate(() => heavyShots), 1);
+  assert(!tones.includes(235));
+  for (const cue of [1319, 988, 392]) assert(tones.includes(cue), cue);
+  await tap("Home");
+  await p.locator(".event").first().tap();
+  await p.getByRole("button", { name: /Heavy ·/ }).tap();
+  await p.waitForFunction(() => heavyShots === 2);
   assert.deepEqual(errors, []);
   console.log("Audio, haptic calls, channels, final-hit feedback passed");
 } finally {

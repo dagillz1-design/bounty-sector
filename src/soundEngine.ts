@@ -36,6 +36,7 @@ const gains = {
   scan: 0.1,
   "clone-blaster": 0.075,
   "gaster-blaster-v3": 0.105,
+  "laser-shot-04": 0.11,
 };
 type Sample = keyof typeof gains;
 const clips = new Map<Sample, Promise<AudioBuffer>>();
@@ -43,19 +44,25 @@ let specialTail: GainNode | undefined;
 let sequence = 0;
 let lastUI = -Infinity;
 export function uiSound(
-  cue: Exclude<Sample, "clone-blaster" | "gaster-blaster-v3">,
+  cue: Exclude<Sample, "clone-blaster" | "gaster-blaster-v3" | "laser-shot-04">,
 ) {
   playSample(cue);
 }
 export function primaryShot() {
   playSample("clone-blaster");
 }
+export function heavyShot() {
+  playSample("laser-shot-04");
+}
 function playSample(cue: Sample) {
   if (!enabled("sound") || !window.AudioContext) return;
   // The shell handles ordinary taps after specific action handlers run.
   const now = performance.now();
   if (cue === "tap" && now - lastUI < 60) return;
-  const shot = cue === "clone-blaster" || cue === "gaster-blaster-v3";
+  const shot =
+    cue === "clone-blaster" ||
+    cue === "gaster-blaster-v3" ||
+    cue === "laser-shot-04";
   if (!shot) lastUI = now;
   const request = shot ? null : ++sequence;
   try {
@@ -98,7 +105,9 @@ function playSample(cue: Sample) {
             if (specialTail === volume) specialTail = undefined;
           };
         }
-        voice.start();
+        // Skip the laser recording's silent lead-in and trailing padding.
+        if (cue === "laser-shot-04") voice.start(0, 0.09, 1);
+        else voice.start();
       })
       .catch(() => {
         if (clips.get(cue) === clip) clips.delete(cue);
@@ -107,7 +116,7 @@ function playSample(cue: Sample) {
     /* Sound is optional on restricted devices. */
   }
 }
-type Cue = "heavy" | "crit" | "break" | "drop" | "decode" | "level";
+type Cue = "super" | "crit" | "break" | "drop" | "decode" | "level";
 // Only called from player actions. A denied context must never interrupt play.
 function play(cue: Cue) {
   if (!enabled("sound") || !window.AudioContext) return;
@@ -140,7 +149,7 @@ function play(cue: Cue) {
       hz.forEach((n, i) => tone(n, n, 0.32, 0.032, delay + i * step));
     }
     switch (cue) {
-      case "heavy":
+      case "super":
         tone(235, 39, 0.44, 0.09);
         tone(590, 90, 0.16, 0.032, 0, "triangle");
         break;
@@ -184,7 +193,8 @@ export function feedback(old: Hero, next: Hero, hit?: Impact) {
   if (hit) {
     if (hit.weapon === 0) primaryShot();
     else if (hit.weapon === 1) playSample("gaster-blaster-v3");
-    else play("heavy");
+    else if (hit.weapon === 2) heavyShot();
+    else play("super");
     if (hit.crit) play("crit");
     if (hit.broke) play("break");
     if ((hit.crit || next.wins > old.wins) && enabled("haptics")) {
