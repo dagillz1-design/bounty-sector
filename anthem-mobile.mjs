@@ -31,7 +31,9 @@ try {
       return start.call(this, t, offset);
     };
   });
+  const track = p.waitForResponse(r => r.url().endsWith("/under-a-copper-sky.mp3"));
   await p.goto(process.env.TEST_URL || "http://127.0.0.1:3000/");
+  assert((await track).ok());
   const tap = (s) => p.getByText(s, { exact: true }).tap();
   await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));
   await p.waitForTimeout(4000);

@@ -52,7 +52,7 @@ function useStart(leaving: boolean) {
   const started = useRef(false);
   useEffect(() => {
     const abort = new AbortController();
-    bytes.current = fetch("/voyagers-anthem.mp3", { signal: abort.signal })
+    bytes.current = fetch("/under-a-copper-sky.mp3", { signal: abort.signal })
       .then((r) => (r.ok ? r.arrayBuffer() : null))
       .catch(() => null);
     return () => abort.abort();
