@@ -247,7 +247,7 @@ export function OpeningCrawl({ finish }: { finish: () => void }) {
             }}
           >
             <div>CHAPTER I</div>
-            <div>SHADOWS OF THE RIM</div>
+            <div>THE FIRST CONTRACT</div>
             <p>
               The Core Worlds burn with distant wars, leaving the forgotten
               frontier of the Outer Rim to rot. Without law or mercy, the
