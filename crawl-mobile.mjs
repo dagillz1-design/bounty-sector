@@ -18,6 +18,7 @@ try {
   const menu = () => p.getByLabel("Menu", { exact: true }).tap();
   const goto = () => p.goto(process.env.TEST_URL || "http://127.0.0.1:3000/");
   await goto();
+  await tap("Tap to Start");
   await skip();
   await menu();
   const toggle = p.getByLabel("Show Opening Crawl on Launch");
@@ -28,8 +29,9 @@ try {
   await menu();
   assert(!(await toggle.isChecked()));
   await toggle.check();
-  await p.getByLabel("Opening Crawl Sound").check();
+  assert.equal(await p.getByLabel("Opening Crawl Sound").count(), 0);
   await tap("Replay Opening Crawl");
+  await tap("Tap to Start");
   await skip();
   await p.getByText("Syndicates", { exact: true }).waitFor();
   for (const width of [360, 390, 430]) {
@@ -38,7 +40,8 @@ try {
       height: width === 360 ? 740 : width === 390 ? 844 : 932,
     });
     await p.reload();
-    await p.locator(".opening").waitFor();
+    await tap("Tap to Start");
+    await p.locator(".opening[data-phase=playing]").waitFor();
     await p.evaluate(() => document.fonts.ready.then(() => true));
     assert.equal(
       await p
@@ -83,14 +86,16 @@ try {
   await p.setViewportSize({ width: 390, height: 844 });
   await p.context().setOffline(true);
   await p.reload();
-  await p.locator(".story").waitFor();
+  await tap("Tap to Start");
+  await p.locator(".opening[data-phase=playing]").waitFor();
   if (process.env.FULL_CRAWL) {
     const start = Date.now();
     await p.locator(".opening").waitFor({ state: "detached", timeout: 95000 });
     console.log("Offline playback completed in", (Date.now() - start) / 1000);
     await p.getByText("Syndicates", { exact: true }).waitFor();
     await p.reload();
-    await p.locator(".story").waitFor();
+    await tap("Tap to Start");
+    await p.locator(".opening[data-phase=playing]").waitFor();
   }
 
   await p.evaluate(() =>

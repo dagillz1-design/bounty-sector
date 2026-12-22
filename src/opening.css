@@ -194,11 +194,52 @@
   }
 }
 
-.opening .music {
-  left: max(16px, env(safe-area-inset-left));
-  right: auto;
-  color: #c7e7f3;
-  border-color: #7895a2;
-  font-size: 14px;
-  padding-inline: 14px;
+.opening:not([data-phase="playing"]) :is(.story, .recede, .prologue) {
+  animation-play-state: paused;
+  visibility: hidden;
+}
+.opening .launch {
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  background: radial-gradient(ellipse closest-side, #0a1426aa, transparent);
+  border: none;
+  border-radius: 0;
+  padding: 0;
+}
+.launch img {
+  width: min(36vw, 21dvh, 176px);
+  filter: drop-shadow(0 0 22px #7ba7ed55);
+}
+.launch-name {
+  margin-top: 2.8dvh;
+  color: #fff;
+  font:
+    900 min(8.4vw, 6.5dvh, 49px)/1.2 Orbitron,
+    sans-serif;
+  letter-spacing: 0.04em;
+  text-shadow: 0 3px 12px #000;
+}
+.launch-name em {
+  display: block;
+  font-style: normal;
+  color: #ffe81f;
+  letter-spacing: 0.07em;
+  font-size: 0.87em;
+}
+.launch-action {
+  margin-top: 10dvh;
+  padding: 14px 35px;
+  border: 1px solid #ffe81f;
+  border-radius: 32px;
+  background: #080a10cc;
+  text-transform: uppercase;
+  font:
+    700 18px Rajdhani,
+    sans-serif;
+  letter-spacing: 0.14em;
 }

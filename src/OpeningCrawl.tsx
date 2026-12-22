@@ -1,28 +1,21 @@
-import { useEffect, useRef, useState } from "react";
+import { useLayoutEffect, useEffect, useRef, useState } from "react";
 import "./opening.css";
 
 const key = "outer-rim-intro";
-export function preference(sound = false) {
+export function preference() {
   try {
-    return sound
-      ? localStorage.getItem(key + "-sound") !== "off"
-      : localStorage.getItem(key) !== "off";
+    return localStorage.getItem(key) !== "off";
   } catch {
-    return !sound;
+    return true;
   }
 }
 export function IntroSettings({ replay }: { replay: () => void }) {
-  const [show, setShow] = useState(() => preference()),
-    [sound, setSound] = useState(() => preference(true)),
+  const [show, setShow] = useState(preference),
     [failed, warn] = useState(false);
-  function toggle(audio: boolean) {
-    const enabled = audio ? !sound : !show;
+  function toggle() {
     try {
-      localStorage.setItem(
-        key + (audio ? "-sound" : ""),
-        enabled ? "on" : "off",
-      );
-      (audio ? setSound : setShow)(enabled);
+      localStorage.setItem(key, show ? "off" : "on");
+      setShow(!show);
       warn(false);
     } catch {
       warn(true);
@@ -36,16 +29,7 @@ export function IntroSettings({ replay }: { replay: () => void }) {
           type="checkbox"
           className="ml-auto size-5"
           checked={show}
-          onChange={() => toggle(false)}
-        />
-      </label>
-      <label className="row">
-        Opening Crawl Sound
-        <input
-          type="checkbox"
-          className="ml-auto size-5"
-          checked={sound}
-          onChange={() => toggle(true)}
+          onChange={toggle}
         />
       </label>
       {failed && <p role="alert">Could not save intro preferences.</p>}
@@ -56,86 +40,71 @@ export function IntroSettings({ replay }: { replay: () => void }) {
   );
 }
 
-// Voyager’s Anthem, 1:58.48–2:48.98. The accent at 2:02 lands on the logo.
-function useAnthem(
-  copy: React.RefObject<HTMLDivElement | null>,
-  leaving: boolean,
-) {
-  const [playing, setPlaying] = useState(false);
-  const [available, setAvailable] = useState(true);
-  const toggle = useRef<() => void>(() => {});
-  useEffect(() => {
-    if (leaving || !window.AudioContext) {
-      setAvailable(false);
-      return;
-    }
-    let ctx: AudioContext | undefined,
-      buffer: Promise<AudioBuffer> | undefined,
-      voice: AudioBufferSourceNode | undefined;
-    let gain: GainNode | undefined,
-      disposed = false,
-      request = 0;
-    const abort = new AbortController();
-    function silence() {
-      request++;
-      if (voice && gain && ctx) {
-        const now = ctx.currentTime;
-        gain.gain.cancelScheduledValues(now);
-        gain.gain.setTargetAtTime(0, now, 0.035);
-        voice.stop(now + 0.18);
-        voice = undefined;
-      }
-      if (!disposed) setPlaying(false);
-    }
-    async function play() {
-      const id = ++request;
-      try {
-        const audio = (ctx ??= new AudioContext());
-        if (audio.state !== "running") await audio.resume();
-        if (disposed || request !== id || audio.state !== "running") return;
-        buffer ??= fetch("/voyagers-anthem.mp3", { signal: abort.signal })
-          .then((r) => r.arrayBuffer())
-          .then((bytes) => audio.decodeAudioData(bytes));
-        const data = await buffer;
-        if (disposed || request !== id) return;
-        const elapsed =
-          Number(copy.current?.getAnimations()[0]?.currentTime ?? 0) / 1000;
-        if (elapsed >= data.duration) return;
-        voice = audio.createBufferSource();
-        voice.buffer = data;
-        gain = audio.createGain();
-        voice.connect(gain).connect(audio.destination);
-        gain.gain.setValueAtTime(0, audio.currentTime);
-        gain.gain.linearRampToValueAtTime(0.68, audio.currentTime + 0.09);
-        voice.start(0, Math.max(0, elapsed));
-        setPlaying(true);
-      } catch {
-        if (!disposed) setPlaying(false);
-      }
-    }
-    toggle.current = () => {
-      if (voice) silence();
-      else void play();
-    };
-    if (preference(true)) void play();
-    return () => {
-      disposed = true;
-      abort.abort();
-      silence();
-      if (ctx) setTimeout(() => void ctx?.close().catch(() => {}), 200);
-    };
-  }, [leaving, copy]);
-  return (
-    available && (
-      <button
-        className="music"
-        aria-pressed={playing}
-        onClick={() => toggle.current()}
-      >
-        {playing ? "Mute Music" : "Play Music"}
-      </button>
-    )
+// Preload while waiting. Only the start gesture opens the audio device.
+function useStart(leaving: boolean) {
+  const [phase, setPhase] = useState<"waiting" | "loading" | "playing">(
+    "waiting",
   );
+  const bytes = useRef<Promise<ArrayBuffer | null> | null>(null);
+  const context = useRef<AudioContext | null>(null);
+  const track = useRef<AudioBufferSourceNode | null>(null);
+  const volume = useRef<GainNode | null>(null);
+  const started = useRef(false);
+  useEffect(() => {
+    const abort = new AbortController();
+    bytes.current = fetch("/voyagers-anthem.mp3", { signal: abort.signal })
+      .then((r) => (r.ok ? r.arrayBuffer() : null))
+      .catch(() => null);
+    return () => abort.abort();
+  }, []);
+  useLayoutEffect(() => {
+    if (leaving) return;
+    return () => {
+      const audio = context.current;
+      context.current = null;
+      if (!audio) return;
+      volume.current?.gain.setTargetAtTime(0, audio.currentTime, 0.035);
+      setTimeout(() => void audio.close().catch(() => {}), 180);
+    };
+  }, [leaving]);
+  async function start() {
+    if (started.current || leaving) return;
+    started.current = true;
+    setPhase("loading");
+    let timer: number | undefined;
+    try {
+      const audio = (context.current = new AudioContext());
+      const unlocked = audio.resume();
+      const prepare = async () => {
+        const file = await bytes.current;
+        if (!file) throw Error("Music unavailable");
+        return audio.decodeAudioData(file);
+      };
+      const [data] = await Promise.race([
+        Promise.all([prepare(), unlocked, document.fonts.ready]),
+        new Promise<never>((_, reject) => {
+          timer = window.setTimeout(reject, 12000);
+        }),
+      ]);
+      if (context.current !== audio) return;
+      const source = (track.current = audio.createBufferSource());
+      source.buffer = data;
+      const gain = (volume.current = audio.createGain());
+      gain.gain.value = 0.68;
+      source.connect(gain).connect(audio.destination);
+    } catch {
+      // A failed audio device or network must not lock the player out.
+      track.current = null;
+    } finally {
+      clearTimeout(timer);
+    }
+    setPhase("playing");
+  }
+  // Unpause all three CSS animations and start the decoded track in the same frame.
+  useLayoutEffect(() => {
+    if (phase === "playing" && !leaving) track.current?.start(0, 0);
+  }, [phase, leaving]);
+  return { phase, start };
 }
 
 function stars(canvas: HTMLCanvasElement) {
@@ -162,7 +131,7 @@ export function OpeningCrawl({ finish }: { finish: () => void }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const copy = useRef<HTMLDivElement>(null);
   const [leaving, leave] = useState(false);
-  const music = useAnthem(copy, leaving);
+  const { phase, start } = useStart(leaving);
   useEffect(() => {
     if (leaving) {
       const t = setTimeout(finish, 280);
@@ -195,6 +164,7 @@ export function OpeningCrawl({ finish }: { finish: () => void }) {
   }, [leaving, finish]);
   return (
     <div
+      data-phase={phase}
       className={"opening" + (leaving ? " leaving" : "")}
       role="dialog"
       aria-label="Outer Rim: Syndicate opening crawl"
@@ -264,8 +234,24 @@ export function OpeningCrawl({ finish }: { finish: () => void }) {
           </div>
         </div>
       </div>
-      {music}
-      <button onClick={() => leave(true)}>Skip Intro &gt;&gt;</button>
+      {phase === "playing" ? (
+        <button onClick={() => leave(true)}>Skip Intro &gt;&gt;</button>
+      ) : (
+        <button
+          className="launch"
+          onClick={start}
+          disabled={phase === "loading"}
+          aria-label="Tap to Start"
+        >
+          <img src="/syndicate.svg" alt="" />
+          <span className="launch-name">
+            OUTER RIM<em>SYNDICATE</em>
+          </span>
+          <span className="launch-action" aria-live="polite">
+            {phase === "waiting" ? "Tap to Start" : "Loading…"}
+          </span>
+        </button>
+      )}
     </div>
   );
 }
