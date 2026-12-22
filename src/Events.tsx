@@ -1,3 +1,4 @@
+import { primaryShot } from "./soundEngine";
 import { maxHP } from "./combat";
 import { Loadouts } from "./Workbench";
 import { useEffect, useState } from "react";
@@ -47,6 +48,7 @@ export function Banner({ h, go }: Props) {
 export function Raid({ h, go }: Props) {
   function fire(action: "primary" | "heavy" | "super") {
     const ok = transact((x) => strike(x, Date.now(), action));
+    if (ok && action === "primary") primaryShot();
     if (
       ok &&
       useAccount.getState().heroes.find((x) => x.id === h.id)!.deaths > h.deaths

@@ -34,18 +34,26 @@ const gains = {
   mission: 0.12,
   comms: 0.13,
   scan: 0.1,
+  "clone-blaster": 0.075,
 };
-type UI = keyof typeof gains;
-const clips = new Map<UI, Promise<AudioBuffer>>();
+type Sample = keyof typeof gains;
+const clips = new Map<Sample, Promise<AudioBuffer>>();
 let sequence = 0;
 let lastUI = -Infinity;
-export function uiSound(cue: UI) {
+export function uiSound(cue: Exclude<Sample, "clone-blaster">) {
+  playSample(cue);
+}
+export function primaryShot() {
+  playSample("clone-blaster");
+}
+function playSample(cue: Sample) {
   if (!enabled("sound") || !window.AudioContext) return;
   // The shell handles ordinary taps after specific action handlers run.
   const now = performance.now();
   if (cue === "tap" && now - lastUI < 60) return;
-  lastUI = now;
-  const request = ++sequence;
+  const shot = cue === "clone-blaster";
+  if (!shot) lastUI = now;
+  const request = shot ? null : ++sequence;
   try {
     const ctx = (context ??= new AudioContext({ latencyHint: "interactive" }));
     if (ctx.state === "suspended") void ctx.resume().catch(() => {});
@@ -62,7 +70,7 @@ export function uiSound(cue: UI) {
     void clip
       .then((buffer) => {
         if (
-          request !== sequence ||
+          (request !== null && request !== sequence) ||
           context !== ctx ||
           performance.now() - now > 400 ||
           !enabled("sound")
@@ -82,8 +90,7 @@ export function uiSound(cue: UI) {
     /* Sound is optional on restricted devices. */
   }
 }
-type Cue =
-  "primary" | "ion" | "heavy" | "crit" | "break" | "drop" | "decode" | "level";
+type Cue = "ion" | "heavy" | "crit" | "break" | "drop" | "decode" | "level";
 // Only called from player actions. A denied context must never interrupt play.
 function play(cue: Cue) {
   if (!enabled("sound") || !window.AudioContext) return;
@@ -116,9 +123,6 @@ function play(cue: Cue) {
       hz.forEach((n, i) => tone(n, n, 0.32, 0.032, delay + i * step));
     }
     switch (cue) {
-      case "primary":
-        tone(1260, 145, 0.17, 0.045, 0, "triangle");
-        break;
       case "ion":
         tone(410, 1850, 0.19, 0.04);
         tone(1930, 115, 0.3, 0.034, 0.055, "triangle");
@@ -165,7 +169,8 @@ function play(cue: Cue) {
 }
 export function feedback(old: Hero, next: Hero, hit?: Impact) {
   if (hit) {
-    play(hit.weapon === 0 ? "primary" : hit.weapon === 1 ? "ion" : "heavy");
+    if (hit.weapon === 0) primaryShot();
+    else play(hit.weapon === 1 ? "ion" : "heavy");
     if (hit.crit) play("crit");
     if (hit.broke) play("break");
     if ((hit.crit || next.wins > old.wins) && enabled("haptics")) {

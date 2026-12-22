@@ -22,11 +22,18 @@ try {
     };
     window.sounds = [];
     window.pews = 0;
+    const start = AudioBufferSourceNode.prototype.start;
+    AudioBufferSourceNode.prototype.start = function (...args) {
+      const result = start.apply(this, args);
+      if (this.buffer && Math.abs(this.buffer.duration - 0.80508) < 0.002)
+        pews++;
+      return result;
+    };
     window.tones = [];
     const freq = AudioParam.prototype.setValueAtTime;
     AudioParam.prototype.setValueAtTime = function (v, t) {
       if (v > 1) tones.push(v);
-      if (v === 1260) pews++;
+
       return freq.call(this, v, t);
     };
     for (const method of ["createOscillator", "createBufferSource"]) {
@@ -80,6 +87,10 @@ try {
   await p.locator(".slot1").tap();
   await p.locator(".critical strong").waitFor();
   assert.deepEqual(await p.evaluate(() => [sounds.length, pulses]), [0, [15]]);
+  await p.waitForTimeout(720);
+  await p.locator(".slot0").tap();
+  await p.waitForTimeout(300);
+  assert.equal(await p.evaluate(() => pews), 0);
   await tap("Home");
   await p.getByLabel("Menu", { exact: true }).tap();
   await sound.check();
@@ -89,6 +100,13 @@ try {
   assert((await p.evaluate(() => sounds)).includes("createBufferSource"));
   await p.screenshot({ path: "/tmp/ion9.png" });
   await p.waitForTimeout(850);
+  const blaster = p.waitForResponse((r) =>
+    r.url().endsWith("/ui/clone-blaster.mp3"),
+  );
+  await p.locator(".slot0").tap();
+  assert((await blaster).ok());
+  await p.waitForFunction(() => pews === 1);
+  await p.waitForTimeout(300);
   for (const [width, height] of [
     [360, 740],
     [390, 844],
