@@ -37,7 +37,7 @@ try {
     };
   });
   const track = p.waitForResponse((r) =>
-    r.url().endsWith("/under-a-copper-sky-extended.mp3"),
+    r.url().endsWith("/lawless-horizon.mp3"),
   );
   await p.goto(process.env.TEST_URL || "http://127.0.0.1:3000/");
   assert((await track).ok());
@@ -67,7 +67,7 @@ try {
   assert.equal(starts.length, 2);
   for (const [duration, offset, elapsed, end] of starts) {
     assert(
-      Math.abs(duration - 71) < 0.01 &&
+      Math.abs(duration - 61) < 0.01 &&
         offset === 0 &&
         elapsed === 0 &&
         end === 50.5,
@@ -79,6 +79,7 @@ try {
     return lastVoice.context.currentTime - originTime - a.currentTime / 1000;
   });
   console.log("Audio clock minus animation clock", delta);
+  assert(Math.abs(delta) < 0.08);
   await p.locator(".opening").waitFor({ state: "detached", timeout: 54000 });
   await p
     .getByText(/Mos Eisley/)
@@ -88,11 +89,11 @@ try {
   const arrival = await gain();
   assert(arrival > 0.2 && arrival < 0.35);
   assert.equal(await p.evaluate(() => lastVoice.context.state), "running");
-  await p.waitForTimeout(10000);
+  await p.waitForTimeout(5000);
   const mid = await gain();
   assert(mid > 0.05 && mid < arrival);
   await p.waitForFunction(() => lastVoice.context.state === "closed", null, {
-    timeout: 14000,
+    timeout: 7500,
   });
   console.log("Mos Eisley music gain", arrival, mid, await gain());
   assert.equal(await gain(), 0);

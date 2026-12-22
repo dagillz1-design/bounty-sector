@@ -66,7 +66,7 @@ function useStart(leaving: boolean) {
   useEffect(() => {
     stopBackground?.();
     const abort = new AbortController();
-    bytes.current = fetch("/under-a-copper-sky-extended.mp3", {
+    bytes.current = fetch("/lawless-horizon.mp3", {
       signal: abort.signal,
     })
       .then((r) => (r.ok ? r.arrayBuffer() : null))
@@ -121,10 +121,10 @@ function useStart(leaving: boolean) {
       return;
     const now = track.current.context.currentTime;
     const level = volume.current.gain;
-    // Ease under the last lines, then fade through the first 20 seconds of play.
+    // Ease under the last lines, then fade through the first 10 seconds of play.
     level.setValueAtTime(0.68, now + 45);
     level.linearRampToValueAtTime(0.3, now + 50.5);
-    level.linearRampToValueAtTime(0, now + 70.5);
+    level.linearRampToValueAtTime(0, now + 60.5);
     track.current.start(0, 0);
   }, [phase, leaving]);
   function continueMusic() {
