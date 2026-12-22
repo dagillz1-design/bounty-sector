@@ -33,6 +33,7 @@ const enemy = z.object({
   boss: flag,
   hp: positive,
   max: positive,
+  shieldMax: n.optional(),
   shield: n,
   guard: n,
   power: n,

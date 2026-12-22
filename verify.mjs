@@ -70,7 +70,11 @@ try {
   assert(
     await p
       .locator(".mine .meter div")
-      .evaluate((e) => e.offsetHeight > 0 && e.offsetWidth > 0),
+      .evaluateAll(
+        (els) =>
+          els.length === 2 &&
+          els.every((e) => e.offsetHeight > 0 && e.offsetWidth > 0),
+      ),
   );
   const selected = await p.evaluate(
     () =>
@@ -98,7 +102,7 @@ try {
   await p.getByLabel("Close Comms").tap();
   await p.reload();
   await tap("Take Cover");
-  await tap("Run Away");
+  await tap("Flee");
   await p.getByText(/blocked ·/).waitFor();
   await tap("Home");
   for (let i = 6; i > 0; i--) {

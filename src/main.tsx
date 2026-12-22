@@ -162,7 +162,7 @@ function App() {
                 ? "refinery"
                 : scenery(hero?.place)
           }
-          key={page + (hero?.enemy ? "fight" : "")}
+          key={page}
           className="flex-1 overflow-y-auto"
         >
           {page !== "Patrol" && page !== "Home" && <h1>{page}</h1>}

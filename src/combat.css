@@ -207,40 +207,276 @@
   justify-content: center;
   height: 32px;
 }
-.controls .line {
-  min-height: 54px;
-}
-.controls .line:first-child {
-  min-height: 68px;
-}
-.controls .line svg {
-  width: 28px;
-  height: 28px;
-  flex: none;
-}
-.controls .line small {
-  font-size: min(3.4cqw, 15px);
-}
-.controls .ultimate {
-  color: #ffcc51;
-}
 .field button:disabled {
   opacity: 0.55;
 }
-.controls .flee {
-  margin-top: 24px;
-  background: #060677;
-}
-@media (max-height: 670px) {
-  .controls .line,
-  .controls .line:first-child {
-    min-height: 44px;
-  }
-  .controls .flee {
-    margin-top: 6px;
-  }
-}
 .meter > div {
   height: 100%;
-  transition: width 120ms ease-out;
+  transform-origin: left;
+  transition: transform 0.18s ease-out;
+}
+.heat-strip {
+  height: 36px;
+  display: flex;
+  gap: 8px;
+  align-items: center;
+  padding: 0 14px;
+  font-size: 13px;
+  color: #ffb268;
+  background: #18191ce6;
+}
+.heat-strip .meter {
+  flex: 1;
+  border-radius: 3px;
+  overflow: hidden;
+}
+.heat-strip b {
+  width: 4ch;
+  text-align: right;
+}
+main:has(.duel) {
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+.duel.field {
+  flex: 1;
+  min-height: 0;
+  display: flex;
+  flex-direction: column;
+  justify-content: space-between;
+}
+.duel .arena {
+  padding: 12px 10px;
+  overflow: auto;
+  background: linear-gradient(#101923cf, #10192370);
+  font-variant-numeric: tabular-nums;
+}
+.duel .portrait {
+  width: 22%;
+  border-radius: 4px;
+}
+.duel .mine,
+.duel .theirs {
+  min-height: max(92px, 27cqw);
+  overflow-wrap: anywhere;
+}
+.duel .mine {
+  margin-left: 25%;
+}
+.duel .theirs {
+  margin-right: 25%;
+}
+.duel .foe {
+  bottom: 50px;
+  right: 10px;
+}
+.duel .meter:nth-of-type(2),
+.duel .theirs .meter:first-of-type {
+  background: #1b425b;
+}
+.duel .theirs .meter:last-child {
+  background: #600a06;
+}
+.duel .wallet {
+  border-top: 1px solid #ffffff25;
+  padding-top: 6px;
+}
+.controls {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  grid-template-rows: repeat(2, clamp(49px, 8.4dvh, 74px));
+  gap: 6px;
+  flex: none;
+  position: sticky;
+  bottom: 0;
+  background: linear-gradient(transparent, #09101b 15%);
+  padding: 10px 8px 8px;
+}
+main .controls .line {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  padding: 0;
+  gap: 2px;
+  border: 1px solid #3f5267;
+  border-radius: 8px;
+  background: #192634;
+  color: #e3edfa;
+  line-height: 1.15;
+  font-size: clamp(13px, 3.8cqw, 17px);
+  font-weight: 600;
+}
+.controls span {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+}
+.controls svg {
+  width: 1.1em;
+  height: 1.1em;
+}
+main .field .controls .line small {
+  max-width: 100%;
+  text-align: center;
+  margin: 0;
+  color: inherit;
+  font-size: clamp(11px, 3.1cqw, 14px);
+  font-weight: 400;
+  opacity: 0.88;
+  line-height: 1.2;
+}
+main .controls .weapon {
+  grid-row: 2;
+  background: #14344a;
+  border-color: #347da7;
+  color: #95eaff;
+}
+main .controls .slot0 {
+  background: #164da1;
+  border-color: #408cf9;
+  color: white;
+}
+main .controls .slot2 {
+  background: #42261e;
+  border-color: #9a5434;
+  color: #ffc095;
+}
+main .controls .ultimate {
+  color: #ffda78;
+  border-color: #856b2f;
+}
+main .controls .flee {
+  color: #ffa7ae;
+  background: #301e28;
+  border-color: #753d4b;
+}
+.controls button:active:not(:disabled) {
+  filter: brightness(1.5);
+}
+.impacts {
+  position: fixed;
+  pointer-events: none;
+  top: calc(100px + env(safe-area-inset-top));
+  width: min(480px, 100%);
+  height: 0;
+  z-index: 3;
+}
+.impact {
+  animation: rise 0.68s ease-out forwards;
+  font:
+    700 clamp(20px, 6cqw, 28px)/1.05 Rajdhani,
+    sans-serif;
+  text-shadow:
+    0 2px 4px black,
+    0 0 6px black,
+    1px 1px 1px black;
+}
+.impact span {
+  position: absolute;
+  white-space: nowrap;
+}
+.counter {
+  color: #ff575d;
+  left: 7%;
+  top: 55px;
+}
+.dealt {
+  right: 6%;
+  top: clamp(142px, 39cqw, 185px);
+  text-align: right;
+  color: #fff;
+}
+.dealt strong {
+  display: block;
+  font-size: 0.76em;
+}
+.dealt strong,
+.doubled {
+  color: #56ecff;
+}
+.critical {
+  color: #ffe14a;
+  font-size: 1.14em;
+}
+@keyframes rise {
+  0% {
+    transform: translateY(0);
+    opacity: 1;
+  }
+  60% {
+    opacity: 1;
+  }
+  100% {
+    transform: translateY(-68px);
+    opacity: 0;
+  }
+}
+.drawer .comms-head {
+  position: sticky;
+  top: 0;
+  z-index: 3;
+  background: #101318;
+}
+.drawer .pair button {
+  min-height: 44px;
+}
+.drawer .pair button[aria-expanded] {
+  font-size: 14px;
+  color: #87ccff;
+}
+.drawer .pair button[aria-expanded="true"] {
+  color: #ffda78;
+}
+.drawer .pair button:last-child {
+  margin-left: 0;
+}
+.stats-strip {
+  padding: 6px 14px;
+  color: #c9d6e6;
+  font-size: 14px;
+}
+.channels {
+  display: flex;
+  border-block: 1px solid #384152;
+}
+.channels button {
+  margin: 0;
+  flex: auto;
+  min-height: 44px;
+  color: #cbd6df;
+  padding: 3px;
+  font-size: clamp(12px, 3.4vw, 15px);
+  border-bottom: 2px solid transparent;
+}
+.channels button[aria-pressed="true"] {
+  color: #ffda78;
+  border-color: currentColor;
+  background: #ffc4300c;
+}
+@media (prefers-reduced-motion: reduce) {
+  .meter > div {
+    transition: none;
+  }
+  .impact {
+    animation-name: fade-hit;
+  }
+}
+@keyframes fade-hit {
+  to {
+    opacity: 0;
+  }
+}
+.duel .mine .hp-value {
+  display: inline-block;
+  min-width: 11ch;
+  text-align: left;
+}
+.duel .mine .armor span {
+  display: inline-block;
+  min-width: 2ch;
+  text-align: left;
+}
+.drawer {
+  height: min(70dvh, 520px);
 }

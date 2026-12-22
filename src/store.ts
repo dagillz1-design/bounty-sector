@@ -1,3 +1,5 @@
+import { feedback } from "./soundEngine";
+import type { Impact } from "./combat";
 import type { Transaction } from "./economy";
 import { combat, specs, maxHP, record, type Spec, type Action } from "./combat";
 import { create } from "zustand";
@@ -17,7 +19,7 @@ export { roles, species, type Hero, type Draft } from "./hero";
 import { claim } from "./syndicates";
 interface Account extends Save {
   claimBadge: (i: number) => boolean;
-  fight: (action: Action) => void;
+  fight: (action: Action) => Impact | undefined;
   specialize: (spec: Spec) => void;
   travel: (place: Place) => boolean;
   transact: (fn: Transaction) => boolean;
@@ -38,16 +40,18 @@ export const useAccount = create<Account>()((set, get) => {
     set({ ...save, blocked: false, warning: "" });
     return true;
   };
-  const change = (fn: (h: Hero) => Hero) => {
+  const change = (fn: (h: Hero) => Hero, impact?: () => Impact | undefined) => {
     const { heroes, active } = get(),
       old = heroes.find((h) => h.id === active);
     if (!old) return false;
     const next = fn(old);
     if (next === old) return false;
-    return commit({
+    const saved = commit({
       active,
       heroes: heroes.map((h) => (h === old ? next : h)),
     });
+    if (saved) feedback(old, next, impact?.());
+    return saved;
   };
   return {
     ...boot.save,
@@ -60,7 +64,17 @@ export const useAccount = create<Account>()((set, get) => {
     },
     warning: staleMessage,
     replace: (save, reset) => commit(save, true, reset),
-    fight: (a) => change((h) => combat(h, a)),
+    fight: (a) => {
+      let hit: Impact | undefined;
+      const ok = change(
+        (h) =>
+          combat(h, a, Date.now(), Math.random, (result) => {
+            hit = result;
+          }),
+        () => hit,
+      );
+      return ok ? hit : undefined;
+    },
     specialize: (spec) =>
       change((h) =>
         h.level >= 5 && h.spec !== spec && specs[h.role].some((s) => s === spec)

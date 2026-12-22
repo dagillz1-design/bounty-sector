@@ -3,7 +3,8 @@ import { Loadouts } from "./Workbench";
 import { PortraitViewer } from "./Portrait";
 import { equipped, power } from "./loot";
 import { xpGoal, threat } from "./combat";
-import { useEffect, useState, useRef } from "react";
+import type { Impact, Action } from "./combat";
+import { useLayoutEffect, useEffect, useState, useRef } from "react";
 import {
   Crosshair,
   Shield,
@@ -23,7 +24,12 @@ type Props = { h: Hero; go: (page: string) => void };
 function Meter({ n, max, color }: { n: number; max: number; color: string }) {
   return (
     <div className="meter">
-      <div style={{ width: (100 * n) / max + "%", background: color }} />
+      <div
+        style={{
+          transform: "scaleX(" + Math.min(1, n / Math.max(1, max)) + ")",
+          background: color,
+        }}
+      />
     </div>
   );
 }
@@ -99,13 +105,7 @@ function Nearby({ h, go }: Props) {
         XP to Level {h.level + 1}: {xpGoal(h.level) - h.xp}
         <Meter n={h.xp} max={xpGoal(h.level)} color="#ff5826" />
       </div>
-      <div className="near">
-        Nearby ({list.length} enemies){" "}
-        <span>
-          <Flame size={16} />
-          Heat {h.heat}%
-        </span>
-      </div>
+      <div className="near">Nearby ({list.length} enemies) </div>
       {h.wins < 3 && (
         <small>
           Tap a target to fight. Take Cover has a 65% chance to heal. Repeat
@@ -172,140 +172,239 @@ function Nearby({ h, go }: Props) {
   );
 }
 export function Patrol({ h, go }: Props) {
-  const fight = useAccount((s) => s.fight);
+  const act = useAccount((s) => s.fight);
+  const arena = useRef<HTMLDivElement>(null);
+  const serial = useRef(0);
+  const [hits, setHits] = useState<(Impact & { id: number })[]>([]);
+  function fight(a: Action) {
+    const hit = act(a);
+    if (!hit) return;
+    const id = ++serial.current;
+    setHits((list) => [...list.slice(-3), { ...hit, id }]);
+    if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
+      arena.current?.querySelector(".foe")?.animate?.(
+        [
+          { filter: "brightness(2.3)", transform: "translateX(2px)" },
+          { filter: "brightness(1.4)", transform: "translateX(-2px)" },
+          { filter: "brightness(1)", transform: "translateX(0)" },
+        ],
+        { duration: 155, easing: "ease-out" },
+      );
+  }
+  const fighting = !!h.enemy;
+  const field = useRef<HTMLDivElement>(null);
+  useLayoutEffect(() => {
+    const main = field.current?.closest("main");
+    if (main) main.scrollTop = 0;
+  }, [fighting]);
+  const effects = (
+    <div className="impacts" aria-hidden="true">
+      {hits.map((hit) => (
+        <div
+          key={hit.id}
+          className="impact"
+          onAnimationEnd={() =>
+            setHits((list) => list.filter((x) => x.id !== hit.id))
+          }
+        >
+          {hit.incoming > 0 && <span className="counter">−{hit.incoming}</span>}
+          <span
+            className={
+              "dealt " +
+              (hit.crit ? "critical" : hit.doubleShield ? "doubled" : "")
+            }
+          >
+            {hit.crit && "CRIT! "}−{hit.dealt}
+            {hit.doubleShield && <strong>SHIELD 2x!</strong>}
+          </span>
+        </div>
+      ))}
+    </div>
+  );
+  const heat = (
+    <div className="heat-strip" ref={field}>
+      <Flame size={16} /> Imperial Heat{" "}
+      <Meter n={h.heat} max={100} color="#ff8435" />
+      <b>{h.heat}%</b>
+    </div>
+  );
   const [now, time] = useState(Date.now);
   const e = h.enemy;
   useEffect(() => {
     if (!e) return;
     const id = setInterval(() => time(Date.now()), 70);
     return () => clearInterval(id);
-  }, [e]);
-  if (!e) return <Nearby h={h} go={go} />;
+  }, [fighting]);
+  if (!e)
+    return (
+      <>
+        {heat}
+        {effects}
+        <Nearby h={h} go={go} />
+      </>
+    );
   const t = e.turn,
     busy = h.ready > now,
     seconds = Math.max(0, Math.ceil((h.superAt - now) / 1000));
   return (
-    <section className="field duel">
-      <div className="arena">
-        <button
-          className="panel portrait"
-          aria-label="Hero"
-          onClick={() => go("Hero")}
-        >
-          <Helmet i={roles.indexOf(h.role)} />
-        </button>
-        <div className="mine">
-          <Meter n={h.hp} max={maxHP(h)} color="white" />
-          <div>
-            {h.hp} / {maxHP(h)} <Plus />{" "}
-            <span className="armor">
-              {h.shield}
-              <Shield />
-            </span>
-          </div>
-          {t ? (
-            <>
-              {t.label} for <b className="text-green-400">{t.dealt}</b>!
-            </>
-          ) : (
-            h.log[0]
-          )}
-        </div>
-        <PortraitViewer
-          name={e.name}
-          tier={e.tier}
-          level={h.dossiers[e.name] ?? 0}
-        >
-          <Rank e={e} />
-        </PortraitViewer>
-        <div className="theirs">
-          {t ? (
-            <>
-              It attacks you for <b className="text-red-400">{t.incoming}</b>!
-            </>
-          ) : e.boss ? (
-            "Boss • damage rewards"
-          ) : (
-            "Hostile contact"
-          )}
-          <div>
-            {e.guard > 0 && "Escort " + e.guard + " · "}
-            {e.hp} <Plus />{" "}
-            {!!e.shield && (
+    <>
+      {heat}
+      {effects}
+      <section className="field duel">
+        <div className="arena" ref={arena}>
+          <button
+            className="panel portrait"
+            aria-label="Hero"
+            onClick={() => go("Hero")}
+          >
+            <Helmet i={roles.indexOf(h.role)} />
+          </button>
+          <div className="mine">
+            <Meter n={h.hp} max={maxHP(h)} color="#f0f6ff" />
+            <Meter n={h.shield} max={25} color="#42dfff" />
+            <div>
+              <span className="hp-value">
+                {h.hp} / {maxHP(h)}
+              </span>{" "}
+              <Plus />{" "}
               <span className="armor">
-                {e.shield}
+                <span>{h.shield}</span>
                 <Shield />
               </span>
+            </div>
+            {t ? (
+              <>
+                {t.label} for <b className="text-green-400">{t.dealt}</b>!
+              </>
+            ) : (
+              h.log[0]
             )}
           </div>
-          <Meter n={e.hp} max={e.max} color="#fa261c" />
-        </div>
-        <div className="wallet" aria-live="polite">
-          {t ? (
-            <>
-              <span>XP +{t.xp}</span>
-              <span>
-                <Coins /> +{t.credits}
-              </span>
-            </>
-          ) : (
-            <small>
-              {e.boss ? "Rewards per damage dealt" : "Rewards per attack"}
-            </small>
-          )}
-        </div>
-      </div>
-      <div className="controls">
-        {([0, 1, 2] as const).map((i) => {
-          const Icon = [Crosshair, ScanLine, Rocket][i];
-          return (
-            <button
-              key={i}
-              className="line"
-              disabled={
-                busy || (i === 1 && !h.cells) || (i === 2 && !h.ordnance)
-              }
-              onClick={() => fight(i)}
-            >
-              <Icon />
-              {["Primary Attack", "Special Attack", "Heavy Attack"][i]}
+          <PortraitViewer
+            name={e.name}
+            tier={e.tier}
+            level={h.dossiers[e.name] ?? 0}
+          >
+            <Rank e={e} />
+          </PortraitViewer>
+          <div className="theirs">
+            <span>
+              {t ? (
+                <>
+                  It attacks you for{" "}
+                  <b className="text-red-400">{t.incoming}</b>!
+                </>
+              ) : e.boss ? (
+                "Boss • damage rewards"
+              ) : (
+                "Hostile contact"
+              )}
+            </span>
+            <div>
+              {e.guard > 0 && "Escort " + e.guard + " · "}
+              {e.hp} <Plus />{" "}
+              {!!e.shield && (
+                <span className="armor">
+                  {e.shield}
+                  <Shield />
+                </span>
+              )}
+            </div>
+            <Meter n={e.shield} max={e.shieldMax ?? e.shield} color="#42dfff" />
+            <Meter n={e.hp} max={e.max} color="#fa261c" />
+          </div>
+          <div className="wallet" aria-live="polite">
+            {t ? (
+              <>
+                <span>XP +{t.xp}</span>
+                <span>
+                  <Coins /> +{t.credits}
+                </span>
+              </>
+            ) : (
               <small>
-                {equipped(h, i)?.name ?? weapons[i]} ·{" "}
-                {["∞", h.cells, h.ordnance][i]}
+                {e.boss ? "Rewards per damage dealt" : "Rewards per attack"}
               </small>
-            </button>
-          );
-        })}
-        <button
-          className="line"
-          disabled={busy || !!e.coverWait}
-          onClick={() => fight("cover")}
-        >
-          <Shield />
-          <span>Take Cover</span>
-          <small>
-            {e.coverWait
-              ? e.coverWait + " attacks left"
-              : "65% • +" + coverPercent(h) + "% HP"}
-          </small>
-        </button>
-        <button
-          className="line ultimate"
-          disabled={busy || !!seconds || h.level < 5}
-          onClick={() => fight("super")}
-        >
-          <Zap />
-          {h.level < 5
-            ? "Super unlocks at Lv 5"
-            : h.spec + (seconds ? " · " + seconds + "s" : " • Super")}
-          {h.burst ? " · " + h.burst + " left" : ""}
-        </button>
-        <button className="line flee" onClick={() => fight("flee")}>
-          <Footprints />
-          <span>Run Away</span> <small>Full HP · type blocked 10s</small>
-        </button>
-      </div>
-    </section>
+            )}
+          </div>
+        </div>
+        <div className="controls">
+          {([0, 1, 2] as const).map((i) => {
+            const Icon = [Crosshair, ScanLine, Rocket][i],
+              name = ["Primary", "Special", "Heavy"][i],
+              ammo = ["∞", h.cells, h.ordnance][i];
+            return (
+              <button
+                key={i}
+                className={"line weapon slot" + i}
+                aria-label={
+                  name +
+                  " Attack · " +
+                  (equipped(h, i)?.name ?? weapons[i]) +
+                  " · " +
+                  ammo
+                }
+                disabled={
+                  busy || (i === 1 && !h.cells) || (i === 2 && !h.ordnance)
+                }
+                onClick={() => fight(i)}
+              >
+                <span>
+                  <Icon />
+                  {name}
+                </span>
+                <small>
+                  {i === 0
+                    ? "Unlimited"
+                    : ammo + (i === 1 ? " cells" : " rounds")}
+                </small>
+              </button>
+            );
+          })}
+          <button
+            className="line"
+            disabled={busy || !!e.coverWait}
+            onClick={() => fight("cover")}
+          >
+            <span>
+              <Shield />
+              Take Cover
+            </span>
+            <small>
+              {e.coverWait
+                ? e.coverWait + " attacks left"
+                : "65% · +" + coverPercent(h) + "% HP"}
+            </small>
+          </button>
+          <button
+            className="line ultimate"
+            disabled={busy || !!seconds || h.level < 5}
+            onClick={() => fight("super")}
+          >
+            <span>
+              <Zap />
+              Super
+            </span>
+            <small>
+              {h.level < 5
+                ? "Unlocks Lv 5"
+                : h.burst
+                  ? h.burst + " hits left"
+                  : seconds
+                    ? seconds + "s"
+                    : h.spec}
+            </small>
+          </button>
+          <button className="line flee" onClick={() => fight("flee")}>
+            <span>
+              <Footprints />
+              Flee
+            </span>
+            <small>Heal · 10s lock</small>
+          </button>
+        </div>
+      </section>
+    </>
   );
 }
 export function Profile({ h, go }: Props) {
@@ -351,6 +450,20 @@ export function Profile({ h, go }: Props) {
 }
 export function Comms({ h, close }: { h?: Hero; close: () => void }) {
   const heroes = useAccount((s) => s.heroes);
+  const [tab, filter] = useState("All");
+  const [stats, toggle] = useState(false);
+  const lines = (h?.log ?? []).filter(
+    (line) =>
+      tab === "All" ||
+      (tab === "Loot Drops" &&
+        /Contraband|Beskar|Recovered|Ordnance|Special Cell|Decoded|Guild Marks|Legendary|Triumphant/i.test(
+          line,
+        )) ||
+      (tab === "Combat Log" &&
+        /damage|Contact •|returned fire| down •|Defeated|Fled |Cover •|empowered attacks|HP and shield restored|^Level /i.test(
+          line,
+        )),
+  );
   const ref = useRef<HTMLDialogElement>(null);
   useEffect(() => {
     ref.current?.showModal();
@@ -364,38 +477,76 @@ export function Comms({ h, close }: { h?: Hero; close: () => void }) {
         if (e.target === ref.current) ref.current.close();
       }}
     >
-      <div className="pair">
-        <Radio />
-        Comms
-        <button aria-label="Close Comms" onClick={() => ref.current?.close()}>
-          <X />
-        </button>
+      <div className="comms-head">
+        <div className="pair">
+          <Radio />
+          Comms
+          {h && (
+            <button aria-expanded={stats} onClick={() => toggle(!stats)}>
+              Quick Stats
+            </button>
+          )}
+          <button aria-label="Close Comms" onClick={() => ref.current?.close()}>
+            <X />
+          </button>
+        </div>
+        {h && stats && (
+          <div className="stats-strip">
+            Lv {h.level} · {h.wins} kills · {h.deaths} deaths · {h.heat}% heat
+            <br />
+            {h.credits.toLocaleString()} Cr · {h.lp} LP · {h.contraband} sealed
+          </div>
+        )}
+        <div className="channels">
+          {["All", "Combat Log", "Loot Drops", "Cantina Chatter"].map(
+            (name) => (
+              <button
+                key={name}
+                aria-pressed={name === tab}
+                onClick={() => {
+                  filter(name);
+                  if (ref.current) ref.current.scrollTop = 0;
+                }}
+              >
+                {name}
+              </button>
+            ),
+          )}
+        </div>
       </div>
-      <div className="row text-amber-300">
-        Cantina ·{" "}
-        {
-          [
-            "Keep your head down near the docks.",
-            "Heard the guild is paying for live tips.",
-            "Hot sectors draw better hauls.",
-          ][(h?.wins ?? 0) % 3]
-        }
-      </div>
-      {h?.log.map((line, i) => (
+      {(tab === "All" || tab === "Cantina Chatter") && (
+        <div className="row text-amber-300">
+          Cantina ·{" "}
+          {
+            [
+              "Keep your head down near the docks.",
+              "Heard the guild is paying for live tips.",
+              "Hot sectors draw better hauls.",
+            ][(h?.wins ?? 0) % 3]
+          }
+        </div>
+      )}
+      {!lines.length && tab !== "All" && tab !== "Cantina Chatter" && (
+        <div className="row">
+          {tab === "Loot Drops" ? "No recent loot drops." : "No recent combat."}
+        </div>
+      )}
+      {lines.map((line, i) => (
         <div key={i} className="row">
           {line}
         </div>
       ))}
-      {h ? (
-        heroes.map((h) => (
-          <div key={h.id} className="row">
-            {h.species} {h.role} joined the syndicate
-            {h.marked ? " with a Death Mark" : ""}.
-          </div>
-        ))
-      ) : (
-        <p>No heroes recruited yet.</p>
-      )}
+      {(tab === "All" || tab === "Cantina Chatter") &&
+        (h ? (
+          heroes.map((h) => (
+            <div key={h.id} className="row">
+              {h.species} {h.role} joined the syndicate
+              {h.marked ? " with a Death Mark" : ""}.
+            </div>
+          ))
+        ) : (
+          <p>No heroes recruited yet.</p>
+        ))}
     </dialog>
   );
 }

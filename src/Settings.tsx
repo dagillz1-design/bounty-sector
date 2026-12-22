@@ -1,9 +1,52 @@
+import { configure, enabled } from "./soundEngine";
 import { IntroSettings } from "./OpeningCrawl";
 import { useState, useRef } from "react";
 import { ChevronRight, Users, Copy, Download, Trash2 } from "lucide-react";
 import { parseBackup } from "./backup";
 import { hasBackup, recovered, rawSave } from "./storage";
 import { useAccount } from "./store";
+function FeedbackSettings() {
+  const [prefs, set] = useState(() => ({
+    sound: enabled("sound"),
+    haptics: enabled("haptics"),
+  }));
+  const [failed, error] = useState(false);
+  return (
+    <>
+      {(["sound", "haptics"] as const).map((k) => (
+        <label className="row" key={k}>
+          <span>
+            {k === "sound" ? "Sound" : "Haptic Feedback"}
+            <small>
+              {k === "sound"
+                ? "Combat, loot and level-ups"
+                : typeof navigator.vibrate === "function"
+                  ? "Vibrate on critical hits and kills"
+                  : "Vibration unavailable in this browser"}
+            </small>
+          </span>
+          <input
+            className="ml-auto size-5"
+            type="checkbox"
+            aria-label={k === "sound" ? "Sound" : "Haptic Feedback"}
+            checked={prefs[k]}
+            disabled={k === "haptics" && !navigator.vibrate}
+            onChange={() => {
+              try {
+                configure(k, !prefs[k]);
+                set({ ...prefs, [k]: !prefs[k] });
+                error(false);
+              } catch {
+                error(true);
+              }
+            }}
+          />
+        </label>
+      ))}
+      {failed && <p role="alert">Unable to save feedback preferences.</p>}
+    </>
+  );
+}
 export function Settings({
   go,
   replay,
@@ -65,8 +108,9 @@ export function Settings({
           Export the raw save before restoring or importing.
         </p>
       ) : (
-        <p>Phase 7 · Auto-save · {heroes.length} heroes</p>
+        <p>Phase 9 · Auto-save · {heroes.length} heroes</p>
       )}
+      {!blocked && <FeedbackSettings />}
       {replay && <IntroSettings replay={replay} />}
       {hasBackup() && (
         <button className="row" onClick={() => choose("Restore")}>

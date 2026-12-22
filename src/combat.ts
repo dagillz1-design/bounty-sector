@@ -30,7 +30,16 @@ export const effects: Record<Spec, string> = {
 export const weapons = ["Blaster Pistol", "Ion Rifle", "Wrist Rocket"] as const;
 export type Action =
   0 | 1 | 2 | "cover" | "flee" | "super" | "patrol" | { target: Enemy };
+export type Impact = {
+  weapon: 0 | 1 | 2 | "super";
+  crit: boolean;
+  doubleShield: boolean;
+  broke: boolean;
+  dealt: number;
+  incoming: number;
+};
 export type Enemy = {
+  shieldMax?: number;
   covers?: number;
   coverWait?: number;
   budget?: number;
@@ -120,6 +129,7 @@ export function combat(
   action: Action,
   now = Date.now(),
   random = Math.random,
+  report?: (impact: Impact) => void,
 ): Hero {
   const h = { ...old };
   const end = h.place.planet >= 5;
@@ -169,6 +179,7 @@ export function combat(
       hp: max,
       max,
       shield,
+      shieldMax: shield,
       guard,
       power,
       budget: max + shield + guard,
@@ -266,8 +277,11 @@ export function combat(
     }
     h.ready = now + [250, 650, 1100][action];
   }
+  let crit = false;
+  const beforeShield = e.shield;
   if (action === 0 && equipped(h, 0)?.training) damage = 1;
   else if (perks.Crit && random() * 100 < perks.Crit) {
+    crit = true;
     damage *= 2;
     label += " • Critical";
   }
@@ -321,6 +335,7 @@ export function combat(
       credits +
       " credits",
   );
+  let returned = 0;
   if (!e.hp) {
     h.wins++;
     const rep = reputation(h, 10);
@@ -394,6 +409,7 @@ export function combat(
               (h.marked ? 3 : 1) *
               (h.role === "Enforcer" ? 0.95 : 1),
           );
+    returned = incoming;
     e.turn = { label, dealt, incoming, xp, credits };
     h.hp -= Math.max(0, incoming - h.shield);
     h.shield = Math.max(0, h.shield - incoming);
@@ -413,6 +429,14 @@ export function combat(
     box(h, tier);
     record(h, "+1 " + rarity[tier] + " Sealed Contraband");
   }
+  report?.({
+    weapon: action,
+    crit,
+    doubleShield: action === 1 && beforeShield > e.shield,
+    broke: beforeShield > 0 && !e.shield,
+    dealt,
+    incoming: returned,
+  });
   return levelUp(h);
 }
 export function levelUp(h: Hero) {
