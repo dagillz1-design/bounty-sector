@@ -68,12 +68,12 @@ assert(manage(id, "sell")(h));
 const before = power(h);
 buy("Enforcer Armor")(h);
 manage(h.serial, "equip")(h);
-assert(power(h) > before && maxHP(h) > 147);
+assert(power(h) > before && maxHP(h) > 126);
 h.beskar = 10;
 buy("Viper Swoop")(h);
 h.bike = 1;
 assert.equal(stats(h).XP, 15);
-assert.equal(stats(h).Defense, 0);
+assert.equal(stats(h).Defense, 2);
 assert(buy("XP stim")(h));
 assert(h.boosts.XP > Date.now());
 h.wins = 5;
@@ -112,6 +112,6 @@ for (let i = 0; i < 100; i++) {
   runner = combat(runner, 0, runner.ready, () => 0.6);
 }
 assert.equal(runner.dossiers["Gamorrean Guard"], 99);
-assert.equal(runner.beskar, 10);
+assert.equal(runner.beskar, 2);
 for (const o of offers(h)) assert(o.cost > 0);
 console.log("Economy rules passed");

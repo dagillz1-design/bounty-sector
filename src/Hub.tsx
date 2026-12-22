@@ -1,4 +1,5 @@
 import { factions, rank, medals } from "./syndicates";
+import { threat } from "./combat";
 import { Banner } from "./Events";
 import { progress } from "./endgame";
 import { useState, useRef, type ReactNode } from "react";
@@ -140,6 +141,11 @@ export function Hub({ hero: h, go }: Props) {
                 ];
   return (
     <div className="hub">
+      {h.log[0]?.includes("Defeated •") && (
+        <div role="alert" className="save-warning">
+          {h.log[0]}
+        </div>
+      )}
       <h3>
         Welcome <span>Player {h.id}</span> - Active Hero
       </h3>
@@ -306,6 +312,18 @@ export function Locations({ hero: h, go }: Props) {
           key={name}
           current={i === h.place.planet}
           title={name}
+          sub={
+            i > 0
+              ? "Threat Lv " +
+                threat({ planet: i, region: 0, site: 0 }) +
+                "–" +
+                threat({
+                  planet: i,
+                  region: 0,
+                  site: planets[i].regions[0].sites.length - 1,
+                })
+              : undefined
+          }
           locked={requirement(h, i)}
           action={() => {
             P(i);
@@ -345,7 +363,13 @@ export function Locations({ hero: h, go }: Props) {
             key={name}
             current={address(place) === address(h.place)}
             title={name}
-            sub={planet >= 5 ? clearText(h, place) : undefined}
+            sub={
+              planet || region
+                ? "Threat Lv " +
+                  threat(place) +
+                  (planet >= 5 ? " · " + clearText(h, place) : "")
+                : undefined
+            }
             locked={locked}
             value={
               !locked && remaining(h.scans, place) > 0 ? (

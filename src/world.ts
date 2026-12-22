@@ -33,9 +33,22 @@ export const planets: { name: string; regions: Region[] }[] = [
       })),
     ],
   },
-  ...["Nar Shaddaa", "Corellia", "Bespin", "Mandalore"].map((name) => ({
+  ...["Nar Shaddaa", "Corellia", "Bespin", "Mandalore"].map((name, i) => ({
     name,
-    regions: [{ name: "Landing Zone", sites: ["Spaceport"] }],
+    regions: [
+      {
+        name: "Landing Zone",
+        sites: [
+          "Spaceport",
+          ...[
+            ["Neon Bazaar", "Spice Exchange", "Cartel Heights"],
+            ["Freight Yards", "Reactor Works", "Orbital Drydock"],
+            ["Gas Mines", "Cloud Promenade", "Storm Platforms"],
+            ["Ash Wastes", "Citadel Ruins", "Iron Foundry"],
+          ][i],
+        ],
+      },
+    ],
   })),
   {
     name: "Coruscant Level 1313",

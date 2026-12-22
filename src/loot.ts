@@ -80,6 +80,7 @@ export const bikes = [
 ];
 export function kit() {
   return {
+    balance: 1,
     faction: -1,
     pledgeUntil: 0,
     rep: [0, 0, 0],
@@ -129,22 +130,28 @@ export function kit() {
   };
 }
 export const rollBonus = (rating: number) =>
-  Math.min(8, Math.floor(Math.sqrt(rating / 25)));
+  Math.min(7, Math.floor(Math.sqrt(rating / 32)));
 export const itemPower = (g: Gear) =>
   g.rating ?? g.perks.reduce((sum, [, v]) => sum + v, 0);
 export function rollPerk(tier: number, h: Hero, except?: Stat): Perk {
   const pool = traits.filter((t) => t !== except);
   return [
     pool[Math.floor(Math.random() * pool.length)],
-    1 + tier + Math.floor(Math.random() * 3) + rollBonus(power(h)),
+    [1, 3, 5, 8, 11][tier] +
+      Math.floor(Math.random() * 3) +
+      rollBonus(power(h)),
   ];
 }
 export const power = (h: Hero) =>
   Math.round(
-    h.level * 10 +
+    h.level * 4 +
       Math.min(100, (5 * h.wins) / Math.max(1, h.deaths)) +
       h.gear.filter((g) => g.equipped).reduce((n, g) => n + itemPower(g), 0),
   );
+// Expected equipped Power per slot. Excess combat stats keep a tenth of their
+// value until the wearer grows into the gear. Economy perks remain independent.
+export const benchmark = (level: number) =>
+  11.5 * (Math.sqrt(level) - 1) + 0.16 * (level - 1);
 export function stats(h: Hero) {
   const s = {
     HP: 0,
@@ -155,14 +162,37 @@ export function stats(h: Hero) {
     Crit: 0,
     Evade: 0,
   };
-  for (const g of h.gear)
-    if (g.equipped) for (const [k, v] of g.perks) s[k] += v;
+  for (const g of h.gear) {
+    if (!g.equipped || g.training) continue;
+    const rating = itemPower(g);
+    if (g.slot < 3) s.Attack += rating * 0.45;
+    else {
+      s.HP += rating * 0.36;
+      s.Defense += rating * 0.2;
+    }
+    for (const [k, v] of g.perks) s[k] += v;
+  }
+  const limit = benchmark(h.level);
+  for (const key of ["HP", "Attack", "Defense", "Crit", "Evade"] as const) {
+    const ceiling = {
+      HP: 16 + 2.35 * limit,
+      Attack: 16 + 2.6 * limit,
+      Defense: 12 + 1.75 * limit,
+      Crit: 5 + limit * 0.45,
+      Evade: 4 + limit * 0.32,
+    }[key];
+    s[key] = Math.round(
+      Math.min(s[key], ceiling) + 0.1 * Math.max(0, s[key] - ceiling),
+    );
+  }
+  s.XP = Math.min(65, s.XP);
+  s.Credits = Math.min(80, s.Credits);
   for (const [k, v] of bikes[h.bike]?.perks ?? []) s[k] += v;
-  s.Defense = Math.min(50, s.Defense);
-  s.Crit = Math.min(40, s.Crit) + (h.faction === 2 ? 10 : 0);
+
+  s.Crit = Math.min(25, s.Crit) + (h.faction === 2 ? 10 : 0);
   s.XP += boost(h, "XP");
   s.Credits += boost(h, "Credits");
-  s.Evade = Math.min(30, s.Evade);
+  s.Evade = Math.min(15, s.Evade);
   return s;
 }
 export const equipped = (h: Hero, slot: number) =>

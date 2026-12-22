@@ -215,7 +215,11 @@ export function manage(
   };
 }
 export const describe = (perks: Perk[]) =>
-  perks.map(([k, v]) => (v > 0 ? "+" : "") + v + "% " + k).join(" · ");
+  perks
+    .map(
+      ([k, v]) => (v > 0 ? "+" : "") + v + (k === "Defense" ? " " : "% ") + k,
+    )
+    .join(" · ");
 export const claimMail: Transaction = (h) => {
   const items = h.mail.slice(0, capacity - h.gear.length);
   h.mail = h.mail.slice(items.length);

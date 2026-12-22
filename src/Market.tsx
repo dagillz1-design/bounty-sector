@@ -5,7 +5,7 @@ import { PortraitViewer } from "./Portrait";
 import { CheckIn } from "./Events";
 import { useEffect, useState } from "react";
 import { useAccount, type Hero } from "./store";
-import { names, maxHP } from "./combat";
+import { attackPower, names, maxHP } from "./combat";
 import {
   bikes,
   capacity,
@@ -63,7 +63,15 @@ function Item({
   const changes = (Object.keys(after) as (keyof typeof after)[]).flatMap(
     (k) => {
       const delta = after[k] - before[k];
-      return delta ? [k + " " + (delta > 0 ? "+" : "") + delta + "%"] : [];
+      return delta
+        ? [
+            k +
+              " " +
+              (delta > 0 ? "+" : "") +
+              delta +
+              (k === "Defense" ? "" : "%"),
+          ]
+        : [];
     },
   );
   return (
@@ -157,10 +165,17 @@ export function Market({
             Ordnance
             <small>
               {Object.entries(stats(h))
-                .map(([k, v]) => k + " " + v + "%")
+                .map(([k, v]) => k + " " + v + (k === "Defense" ? "" : "%"))
                 .join(" · ")}
             </small>
-            <small>Caps · Defense 50% · Crit 40% · Evade 30%</small>
+            <small>
+              Attack {attackPower(h)} · Defense reduces hits by{" "}
+              {Math.min(
+                80,
+                Math.round(100 - 10000 / (100 + 1.4 * stats(h).Defense)),
+              )}
+              % · Evade cap 15%
+            </small>
             <small>{h.inventory.join(" · ")}</small>
           </div>
           <button className="row" onClick={() => go("The Slicer")}>
@@ -225,7 +240,9 @@ export function Market({
           </h2>
           <p>
             Level, equipped gear Power and K/D increase Power and improve perk
-            rolls. Extra gear goes to the Holo-Courier.
+            rolls. Weapon Power raises attack. Armor, helmet and cloak Power
+            increase HP and defense. Excess stats scale down at low levels.
+            Extra gear goes to the Holo-Courier.
           </p>
           <button className="row" onClick={() => go("My Inventory")}>
             Gear Workbench · {h.salvage} parts ›

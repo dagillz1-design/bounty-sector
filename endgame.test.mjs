@@ -57,17 +57,23 @@ assert.equal(
   new Set([0, 1, 2].map((i) => event(h, now + hourMs * i).name)).size,
   3,
 );
-assert.equal(event(h, now + hourMs / 2).hunters, 30000);
+assert.equal(event(h, now + hourMs / 2).hunters, 300000);
 const credits = h.credits;
 assert(strike(h, now));
 assert(!strike(h, now + 199));
-for (let i = 1; i <= 500; i++) strike(h, now + 200 * i);
-const b = event(h, now + 100000);
+assert(strike(h, now + 500, "heavy"));
+assert.equal(h.ordnance, 1);
+assert(strike(h, now + 2000, "super"));
+assert(!strike(h, now + 3000, "super"));
+for (let i = 1; i <= 350; i++) strike(h, now + 3000 + 10000 * i);
+assert(h.deaths > 0);
+
+const b = event(h, now + hourMs - 1);
 assert.equal(b.hp, 0);
 assert.equal(h.credits - credits, payout(b.damage).credits);
 assert.equal(h.boxes[4], payout(b.damage).red);
 assert.equal(h.beskar - 1, payout(b.damage).beskar);
-assert(!strike(h, now + 200000));
+assert(!strike(h, now + hourMs - 1));
 assert.equal(event(h, now + hourMs).damage, 0);
 assert(strike(h, now + hourMs));
 assert.notEqual(progress(h).percent, "100.00%");

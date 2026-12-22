@@ -1,5 +1,6 @@
 import {
   kit,
+  benchmark,
   boost,
   nav,
   stats,
@@ -31,6 +32,7 @@ export const weapons = ["Blaster Pistol", "Ion Rifle", "Wrist Rocket"] as const;
 export type Action =
   0 | 1 | 2 | "cover" | "flee" | "super" | "patrol" | { target: Enemy };
 export type Impact = {
+  heavyStrike: boolean;
   weapon: 0 | 1 | 2 | "super";
   crit: boolean;
   doubleShield: boolean;
@@ -39,6 +41,7 @@ export type Impact = {
   incoming: number;
 };
 export type Enemy = {
+  paidTaps?: number;
   shieldMax?: number;
   covers?: number;
   coverWait?: number;
@@ -63,7 +66,7 @@ export function loadout(role: Draft["role"]) {
   return {
     ...kit(),
     heat: 0,
-    shield: 25,
+    shield: 8,
     cells: 5,
     ordnance: 2,
     contraband: 0,
@@ -77,21 +80,111 @@ export function loadout(role: Draft["role"]) {
     log: [] as string[],
   };
 }
-export const xpGoal = (level: number) => 100 + 6 * (level - 1);
-
-// Fixed threat bands preserve the advantage of returning to earlier zones.
+export const xpGoal = (level: number) =>
+  Math.floor(190 * Math.pow(level, 2.35) + 120 * level);
+export const tierHP = [0, 1, 1.7, 2.8, 4.5, 7.5];
+export const tierAttack = [0, 1, 1.45, 2, 2.75, 3.8];
+export const tierReward = [0, 1, 1.55, 2.4, 3.8, 6];
 export function threat({ planet, region, site }: Hero["place"]) {
-  if (planet >= 5) return (planet === 5 ? 99 : 108) + site * 4;
-  if (planet) return [0, 5, 6, 9, 14][planet];
-  if (region === 1) return [1, 1, 1, 1, 1, 4, 6, 7, 8, 11, 16, 23][site];
-  return [1, 1, 2, 99, 105][region];
+  if (planet)
+    return [
+      [0],
+      [12, 17, 23, 28],
+      [28, 35, 42, 48],
+      [48, 55, 62, 68],
+      [68, 76, 84, 90],
+      [99, 103, 107],
+      [108, 112, 116],
+    ][planet][site];
+  if (region === 1) return [1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 14, 15][site];
+  return [1, 1, 7, 99, 105][region];
 }
+export const shieldCap = (level: number) => Math.min(25, 7 + level);
+export const baseHP = (level: number) => 100 + 5 * (level - 1);
+const baseAttack = (level: number) => 10 + 0.65 * (level - 1);
 export const maxHP = (h: Hero) =>
   Math.round(
-    (1 + stats(h).HP / 100) *
-      (100 + 10 * (h.level - 1)) *
+    baseHP(h.level) *
+      (1 + stats(h).HP / 100) *
       (h.role === "Enforcer" ? 1.05 : 1),
   );
+export const attackPower = (h: Hero, perks = stats(h)) =>
+  Math.round(
+    baseAttack(h.level) *
+      (1 + perks.Attack / 100) *
+      (h.role === "Bounty Hunter" ? 1.05 : 1),
+  );
+export function mitigate(raw: number, defense: number) {
+  return Math.ceil(
+    Math.max(0.2 * raw, (raw * 100) / (100 + 1.4 * Math.max(-5, defense))),
+  );
+}
+export function takeHit(h: Hero, attack: number, heavy: boolean) {
+  const raw = attack * (h.marked ? 3 : 1) * (heavy ? 1.5 : 1);
+  const hit = mitigate(raw, stats(h).Defense);
+  h.hp -= Math.max(0, hit - h.shield);
+  h.shield = Math.max(0, h.shield - hit);
+  return hit;
+}
+export function retreat(h: Hero) {
+  h.deaths++;
+  h.enemy = null;
+  h.burst = 0;
+  h.heat = 0;
+  h.place = { planet: 0, region: 0, site: 0 };
+  h.hp = maxHP(h);
+  h.shield = shieldCap(h.level);
+  return "Defeated • Retreated to Mos Eisley Spaceport • Heat reset • Gear retained";
+}
+export function encounter(
+  level: number,
+  tier: number,
+  name: string,
+  heat: number,
+  boss: boolean,
+) {
+  const rating = benchmark(level);
+  const attack = baseAttack(level) * (1 + 0.022 * rating);
+  const hp = baseHP(level) * (1 + 0.0194 * rating);
+  const max = Math.round(attack * (boss ? 10 : 6) * tierHP[tier]);
+  const shield =
+    tier >= 2 || boss || /Droid|Imperial|Death Trooper/.test(name)
+      ? Math.round(attack * (boss ? 2 : 1))
+      : 0;
+  const guard = boss ? Math.round(attack) : 0;
+  const power = Math.round(
+    (hp * (0.034 + 0.00008 * level) + Math.min(4, level * 0.45)) *
+      (1 + 0.014 * 1.46 * rating) *
+      tierAttack[tier] *
+      (1 + heat * 0.0025),
+  );
+  return {
+    name,
+    tier,
+    boss,
+    hp: max,
+    max,
+    shield,
+    shieldMax: shield,
+    guard,
+    power,
+    budget: max + shield + guard,
+    paidTaps: 0,
+  };
+}
+export function spawnTier(end: boolean, heat: number, r: number) {
+  if (end) return r < 0.1 + 0.002 * heat ? 5 : r < 0.4 + 0.003 * heat ? 4 : 3;
+  const t = heat / 100;
+  return r < 0.005 + 0.055 * t
+    ? 5
+    : r < 0.02 + 0.15 * t
+      ? 4
+      : r < 0.055 + 0.32 * t
+        ? 3
+        : r < 0.16 + 0.56 * t
+          ? 2
+          : 1;
+}
 export const title = (e: Enemy) =>
   e.name + ["", "", " II", " III", " IV", " V"][e.tier];
 export const names = [
@@ -148,42 +241,10 @@ export function combat(
       .filter((n) => !(h.locks[n] > now));
     if (!pool.length) return old;
     const name = pool[Math.floor(random() * pool.length)];
-    const tier = end
-      ? Math.min(5, 3 + Math.floor(random() * 3 + h.heat / 100))
-      : random() < 0.1 + 0.008 * h.heat
-        ? 2 + Math.floor(random() * 4)
-        : 1;
+    const tier = spawnTier(end, h.heat, random());
     const boss = h.wins % 5 === 4;
-    const level = threat(h.place);
-    const starter = h.place.region === 1 && h.place.site < 5;
-    const shots = starter ? 4 + h.place.site * 0.55 : 7;
-    const attack = 10 + 2 * (level - 1);
-    const max = Math.round(
-      attack *
-        (boss ? 21 + 4 * (tier - 1) : shots + [0, 0, 3, 7, 11, 15][tier]),
-    );
-    const shield =
-      boss || random() < 0.2 ? Math.round(attack * (1 + 0.4 * (tier - 1))) : 0;
-    const guard = boss ? 2 * attack : 0;
-    const power = Math.round(
-      (90 + level * 10) *
-        (boss ? 0.026 : 0.036) *
-        (1 +
-          (h.marked ? 0.06 : 0.08) * (tier - 1) +
-          h.heat * (h.marked ? 0.001 : 0.002)),
-    );
-    h.enemy = {
-      name,
-      tier,
-      boss,
-      hp: max,
-      max,
-      shield,
-      shieldMax: shield,
-      guard,
-      power,
-      budget: max + shield + guard,
-    };
+    h.enemy = encounter(threat(h.place), tier, name, h.heat, boss);
+    const { max, guard, shield } = h.enemy;
     // Preserve the fraction already cleared on this fifth kill, even after
     // changing sector or tier. Only the remaining fraction pays out.
     if (boss && h.bossPaid > 0) {
@@ -208,11 +269,7 @@ export function combat(
   }
   if (h.ready > now) return old;
   const perks = stats(h);
-  const base = Math.round(
-    (1 + perks.Attack / 100) *
-      (10 + 2 * (h.level - 1)) *
-      (h.role === "Bounty Hunter" ? 1.05 : 1),
-  );
+  const base = attackPower(h, perks);
   let damage = 0,
     hits = 1,
     extra = 0,
@@ -242,7 +299,7 @@ export function combat(
     switch (h.spec) {
       case "Mercenary":
         h.hp = maxHP(h);
-        h.shield = 25;
+        h.shield = shieldCap(h.level);
         return record(h, "Mercenary • HP and shield restored");
       case "Heavy Gunner":
         h.burst = 6;
@@ -269,7 +326,7 @@ export function combat(
     if (action === 1) h.cells--;
     if (action === 2) h.ordnance--;
     label = equipped(h, action)?.name ?? weapons[action];
-    damage = base * [1, 2, 6][action];
+    damage = base * [1, 2, 8][action];
     if (action === 1 && e.name.includes("Droid")) damage *= 2;
     if (h.burst && h.spec === "Heavy Gunner") {
       damage *= 3;
@@ -290,33 +347,55 @@ export function combat(
     let left = damage;
     for (const k of ["guard", "shield", "hp"] as const) {
       const ion = k === "shield" && action === 1 && !e.name.includes("Droid");
-      const used = Math.min(e[k], ion ? left * 2 : left);
+      const weak = k === "shield" && action === 0;
+      const used = Math.min(
+        e[k],
+        ion
+          ? left * 2
+          : weak && left
+            ? Math.max(1, Math.floor(left / 2))
+            : left,
+      );
       dealt += used;
       e[k] -= used;
       if (!(action === "super" && h.spec === "Demolitionist" && k === "guard"))
-        left -= ion ? Math.ceil(used / 2) : used;
+        left = Math.max(
+          0,
+          left - (ion ? Math.ceil(used / 2) : weak ? used * 2 : used),
+        );
     }
   }
   e.coverWait = Math.max(0, (e.coverWait ?? 0) - 1);
-  const factor =
-    (1 + 0.25 * (e.tier - 1)) * (1 + 0.025 * (threat(h.place) - 1));
-  let units = 10;
+  const level = threat(h.place);
+  const factor = tierReward[e.tier];
+  const paid = (e.paidTaps ?? 0) < 25;
+  e.paidTaps = Math.min(25, (e.paidTaps ?? 0) + 1);
+  // The finish reward grows faster than chip damage. Outlevelled sectors taper off.
+  const scale = Math.min(level, h.level + 2);
+  const tap = 3 + 0.55 * scale + 0.045 * scale ** 2;
+  const finish = 12 + scale ** 1.93;
+  let xpUnits = (paid ? tap : 0) + (e.hp === 0 ? finish : 0);
+  let creditUnits = 5 + level * 0.32 + (e.hp === 0 ? 8 + level : 0);
   if (e.boss) {
     const budget =
       e.budget ?? old.enemy!.hp + old.enemy!.guard + old.enemy!.shield;
     e.budget = budget;
     const done = 1 - (e.hp + e.guard + e.shield) / budget;
-    units = 120 * Math.max(0, Math.min(dealt / budget, done - h.bossPaid));
+    const fraction = Math.max(0, Math.min(dealt / budget, done - h.bossPaid));
+    xpUnits = (finish + tap * 6) * 2 * fraction;
+    creditUnits = (76 + level * 6) * fraction;
     h.bossPaid = Math.max(h.bossPaid, done);
   }
+  const relevance = Math.min(1, (level + 3) / h.level);
   const bonus = h.role === "Smuggler" ? 1.05 : 1;
   const dossier = (h.dossiers[e.name] ?? 0) * 0.5;
   const multiplier = (key: "XP" | "Credits") =>
     1 + (perks[key] + dossier + (h.boosts[key] > now ? 50 : 0)) / 100;
   // Keep sub-unit bonuses across attacks, including low-level dossiers.
-  const rawXP = units * factor * bonus * multiplier("XP") + h.xpCarry;
+  const rawXP =
+    xpUnits * relevance * factor * bonus * multiplier("XP") + h.xpCarry;
   const rawCredits =
-    units * 2 * factor * bonus * multiplier("Credits") + h.creditCarry;
+    creditUnits * factor * bonus * multiplier("Credits") + h.creditCarry;
   const xp = Math.round(rawXP),
     creditBase = Math.round(rawCredits),
     credits = creditBase + extra;
@@ -335,9 +414,17 @@ export function combat(
       credits +
       " credits",
   );
-  let returned = 0;
+  let returned = 0,
+    heavyStrike = false;
   if (!e.hp) {
     h.wins++;
+    if (!e.boss)
+      record(
+        h,
+        "Kill bonus • +" +
+          Math.round(finish * relevance * factor * bonus * multiplier("XP")) +
+          " XP",
+      );
     const rep = reputation(h, 10);
     if (rep) record(h, rep);
     if (end) {
@@ -361,30 +448,38 @@ export function combat(
       h.claimed = false;
     }
     h.dailyKills++;
-    if (h.wins % 10 === 0 || random() < 0.015) {
+    if (h.wins % 40 === 0 || random() < 0.005) {
       h.beskar++;
       record(
         h,
-        "+1 Beskar Ingot • " + (h.wins % 10 === 0 ? "milestone" : "rare drop"),
+        "+1 Beskar Ingot • " + (h.wins % 40 === 0 ? "milestone" : "rare drop"),
       );
     }
     h.enemy = null;
     h.burst = 0;
     const lp = nav(
       h,
-      e.tier *
-        (5 + Math.floor(h.heat / 10) + (h.role === "Bounty Hunter" ? 1 : 0)),
+      Math.round(
+        (5 + level * 0.25 + (h.role === "Bounty Hunter" ? 1 : 0)) *
+          factor *
+          (1 + h.heat * 0.004),
+      ),
     );
     h.lp += lp;
     track(h, now, "LP", lp);
     h.cells++;
     const heavy = e.boss || random() < 0.3;
     if (heavy) h.ordnance++;
-    if (random() < (0.08 + h.heat * 0.005) * (h.faction === 1 ? 1.1 : 1))
+    if (
+      random() <
+      (0.12 + Math.min(0.1, level * 0.001) + 0.015 * (e.tier - 1)) *
+        (1 + h.heat * 0.005) *
+        (h.faction === 1 ? 1.1 : 1)
+    )
       loot++;
     h.heat = Math.min(100, h.heat + 10);
-    h.hp = Math.min(maxHP(h), h.hp + Math.ceil(maxHP(h) * 0.14));
-    h.shield = Math.min(25, h.shield + 12);
+
+    h.shield = Math.min(shieldCap(h.level), h.shield + 18);
     record(
       h,
       title(e) +
@@ -400,29 +495,20 @@ export function combat(
       record(h, "Recovered Sand-Filter");
     }
   } else {
-    const incoming =
-      perks.Evade && random() * 100 < perks.Evade
-        ? 0
-        : Math.ceil(
-            (1 - perks.Defense / 100) *
-              (e.power + (e.guard ? 1 : 0)) *
-              (h.marked ? 3 : 1) *
-              (h.role === "Enforcer" ? 0.95 : 1),
-          );
-    returned = incoming;
-    e.turn = { label, dealt, incoming, xp, credits };
-    h.hp -= Math.max(0, incoming - h.shield);
-    h.shield = Math.max(0, h.shield - incoming);
-    if (h.hp <= 0) {
-      h.deaths++;
-      h.enemy = null;
-      h.hp = maxHP(h);
-      h.shield = 25;
-      h.burst = 0;
-      h.heat = Math.max(0, h.heat - 35);
-      record(h, "Defeated • recovered at sector perimeter");
-    } else
-      record(h, title(e) + " returned fire • −" + incoming + " HP / shield");
+    const evade = perks.Evade > 0 && random() * 100 < perks.Evade;
+    heavyStrike = !evade && random() < 0.12;
+    returned = evade ? 0 : takeHit(h, e.power, heavyStrike);
+    e.turn = { label, dealt, incoming: returned, xp, credits };
+    record(
+      h,
+      title(e) +
+        " returned fire • " +
+        (heavyStrike ? "Heavy Strike • " : "") +
+        "−" +
+        returned +
+        " HP / shield",
+    );
+    if (h.hp <= 0) record(h, retreat(h));
   }
   for (let i = 0; i < loot; i++) {
     const tier = roll(random(), end, h.badges.includes(2));
@@ -431,13 +517,17 @@ export function combat(
   }
   report?.({
     weapon: action,
+    heavyStrike,
     crit,
     doubleShield: action === 1 && beforeShield > e.shield,
     broke: beforeShield > 0 && !e.shield,
     dealt,
     incoming: returned,
   });
-  return levelUp(h);
+  levelUp(h);
+  if (h.deaths > old.deaths && !h.log[0]?.startsWith("Defeated"))
+    record(h, "Defeated • Retreated to Mos Eisley Spaceport • Gear retained");
+  return h;
 }
 export function levelUp(h: Hero) {
   while (h.xp >= xpGoal(h.level)) {

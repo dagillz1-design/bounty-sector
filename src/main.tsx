@@ -193,7 +193,7 @@ function App() {
           ) : hero && (page === "Syndicates" || page === "Triumphs") ? (
             <Affiliations h={hero} triumphs={page === "Triumphs"} />
           ) : hero && page === "World Boss" ? (
-            <Raid h={hero} />
+            <Raid h={hero} go={navigate} />
           ) : hero && page === "Bounty Board" ? (
             <Board h={hero} />
           ) : hero && page === "Patrol" ? (

@@ -1,3 +1,4 @@
+import type { Hero } from "./hero";
 import { migrate, type Save } from "./backup";
 import { traits, type Gear } from "./loot";
 
@@ -244,5 +245,12 @@ export function acquire(callback: () => void) {
   });
 }
 export function needsMigration() {
-  return !corrupt && legacyRaw !== null;
+  return (
+    !corrupt &&
+    (legacyRaw !== null ||
+      !!(
+        current &&
+        JSON.parse(current).state.heroes.some((h: Hero) => !h.balance)
+      ))
+  );
 }

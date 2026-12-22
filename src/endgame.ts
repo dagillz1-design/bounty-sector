@@ -1,7 +1,16 @@
 import type { Hero } from "./store";
-import { names, levelUp } from "./combat.ts";
+import {
+  attackPower,
+  baseHP,
+  shieldCap,
+  maxHP,
+  takeHit,
+  retreat,
+  names,
+  levelUp,
+} from "./combat.ts";
 import { rank, reputation } from "./syndicates.ts";
-import { boost, today, box, stats } from "./loot.ts";
+import { boost, today, box, equipped } from "./loot.ts";
 import { planets, address, requirement } from "./world.ts";
 
 export const hourMs = 3600000;
@@ -10,9 +19,9 @@ const bosses = [
   ["Rogue AT-AT Walker", "Corellia"],
   ["Hutt Armored Gunship", "Nar Shaddaa"],
 ];
-export const bossHP = 60000;
+export const bossHP = 600000;
 export const raidLimit = (level: number) =>
-  level < 5 ? 2500 : level < 20 ? 10000 : bossHP;
+  level < 5 ? 2500 : level < 20 ? 10000 : Math.min(bossHP, level * 3000);
 export function event(h: Hero, now: number) {
   const hour = Math.floor(now / hourMs);
   const [name, planet] = bosses[hour % 3];
@@ -34,14 +43,27 @@ export function event(h: Hero, now: number) {
 }
 export function payout(d: number) {
   return {
-    xp: d ? Math.max(1, Math.floor(d / 50)) : 0,
-    credits: d ? 20 + Math.floor(d / 10) : 0,
-    beskar: Math.floor(d / 5000),
-    purple: Math.floor(d / 2500),
-    red: Math.floor(d / 15000),
+    xp: d ? Math.max(1, Math.floor(d / 100)) : 0,
+    credits: d ? 20 + Math.floor(d / 25) : 0,
+    beskar: Math.floor(d / 50000),
+    purple: Math.floor(d / 25000),
+    red: Math.floor(d / 150000),
   };
 }
-export function strike(h: Hero, now = Date.now()) {
+export type RaidAction = "primary" | "heavy" | "super";
+export function strike(
+  h: Hero,
+  now = Date.now(),
+  action: RaidAction = "primary",
+  random = Math.random,
+) {
+  if (
+    h.enemy ||
+    now < h.ready ||
+    (action === "heavy" && !h.ordnance) ||
+    (action === "super" && (h.level < 5 || h.superAt > now))
+  )
+    return false;
   const boss = event(h, now);
   if (
     boss.damage >= boss.limit ||
@@ -50,10 +72,33 @@ export function strike(h: Hero, now = Date.now()) {
     boss.hour < h.raid.hour
   )
     return false;
+  let scale = 1;
+  if (action === "heavy") {
+    scale = 7;
+    h.ordnance--;
+  }
+  if (action === "super") {
+    h.superAt = now + 180000;
+    scale = {
+      Tracker: 14,
+      Demolitionist: 12,
+      Mercenary: 5,
+      "Heavy Gunner": 10,
+      Gunslinger: 13,
+      Slicer: 9,
+    }[h.spec];
+    if (h.spec === "Mercenary") {
+      h.hp = maxHP(h);
+      h.shield = shieldCap(h.level);
+    }
+  }
+  h.ready = now + (action === "heavy" ? 1100 : action === "super" ? 500 : 250);
   const hit = Math.min(
     boss.hp,
     boss.limit - boss.damage,
-    Math.round((50 + 4 * h.level) * (1 + stats(h).Attack / 100)),
+    action === "primary" && equipped(h, 0)?.training
+      ? 1
+      : attackPower(h) * scale * 4,
   );
   const damage = boss.damage + hit;
   if (h.raid.damage && h.raid.hour < boss.hour)
@@ -80,6 +125,20 @@ export function strike(h: Hero, now = Date.now()) {
   h.beskar += b.beskar - a.beskar;
   for (let i = a.purple; i < b.purple; i++) box(h, 3);
   for (let i = a.red; i < b.red; i++) box(h, 4);
+  const heavy = random() < 0.12;
+  const counter =
+    hit === boss.hp
+      ? 0
+      : takeHit(
+          h,
+          Math.ceil(0.085 * baseHP(h.level) * (1 + h.level / 36)),
+          heavy,
+        );
+  const lost = h.hp <= 0;
+  if (lost) {
+    h.ready = now + 10000;
+    retreat(h);
+  }
   levelUp(h);
   return (
     boss.name +
@@ -92,7 +151,13 @@ export function strike(h: Hero, now = Date.now()) {
     " Cr" +
     (b.beskar > a.beskar ? " • +1 Beskar" : "") +
     (b.purple > a.purple ? " • Legendary" : "") +
-    (b.red > a.red ? " • Triumphant" : "")
+    (b.red > a.red ? " • Triumphant" : "") +
+    (counter
+      ? " • " + (heavy ? "Heavy Strike " : "") + "−" + counter + " HP / shield"
+      : "") +
+    (lost
+      ? " • Defeated • Retreated to Mos Eisley Spaceport • Heat reset • Gear retained"
+      : "")
   );
 }
 export function pucks(h: Hero, now: number) {

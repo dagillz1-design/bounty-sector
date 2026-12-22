@@ -1,7 +1,15 @@
 import { z } from "zod";
 import { roles, species, type Hero, initial } from "./hero";
 import { planets, requirement } from "./world";
-import { maxHP, specs, xpGoal, names } from "./combat";
+import {
+  encounter,
+  threat,
+  shieldCap,
+  maxHP,
+  specs,
+  xpGoal,
+  names,
+} from "./combat";
 import { grant, capacity } from "./loot";
 const n = z.int().nonnegative(),
   positive = z.int().positive(),
@@ -33,6 +41,7 @@ const enemy = z.object({
   boss: flag,
   hp: positive,
   max: positive,
+  paidTaps: n.max(25).optional(),
   shieldMax: n.optional(),
   shield: n,
   guard: n,
@@ -50,6 +59,7 @@ const zone = z
 const counters = z.record(str, n);
 const hero = z
   .object({
+    balance: z.literal([0, 1]).default(0),
     id: positive,
     role: z.enum(roles),
     species: z.enum(species),
@@ -99,7 +109,7 @@ const hero = z
     bossPaid: z.number().min(0).max(1).default(0),
     raid: z.object({
       hour: z.int().min(-1),
-      damage: n.max(60000),
+      damage: n.max(600000),
       last: n,
       xp: n.optional(),
       credits: n.optional(),
@@ -163,7 +173,6 @@ const hero = z
             )),
       ) &&
       !requirement(h, h.place.planet, h.place.region, h.place.site) &&
-      h.hp <= maxHP(h) &&
       h.shield <= 25 &&
       (h.bike === -1 || h.bikes.includes(h.bike)) &&
       h.scrapped.every((g) => !g.equipped && !g.locked && g.tier <= 1) &&
@@ -200,6 +209,41 @@ export function validate(raw: unknown): Save {
   for (const h of parsed.heroes) if (h.spec !== "Heavy Gunner") h.burst = 0;
   const badges = [...new Set(parsed.heroes.flatMap((h) => h.badges))];
   for (const h of parsed.heroes) {
+    if (!h.balance) {
+      // Preserve fractional progress and injuries once for every pre-overhaul hero.
+      const oldHP = h.gear
+        .filter((g) => g.equipped)
+        .flatMap((g) => g.perks)
+        .reduce((v, [k, n]) => (k === "HP" ? v + n : v), 0);
+      const prior = Math.round(
+        (1 + oldHP / 100) *
+          (100 + 10 * (h.level - 1)) *
+          (h.role === "Enforcer" ? 1.05 : 1),
+      );
+      h.hp = Math.max(1, Math.round((maxHP(h) * h.hp) / prior));
+      h.xp = Math.min(
+        xpGoal(h.level) - 1,
+        Math.floor((h.xp * xpGoal(h.level)) / (100 + 6 * (h.level - 1))),
+      );
+      h.shield = Math.round((h.shield / 25) * shieldCap(h.level));
+      h.raid.damage = Math.min(600000, h.raid.damage * 10);
+      if (h.enemy) {
+        const e = h.enemy,
+          m = encounter(threat(h.place), e.tier, e.name, h.heat, e.boss);
+        const fraction =
+          (e.hp + e.shield + e.guard) /
+          (e.budget ?? e.max + e.shield + e.guard);
+        let spent = Math.floor(m.budget * (1 - fraction));
+        for (const k of ["guard", "shield", "hp"] as const) {
+          const loss = Math.min(m[k] - (k === "hp" ? 1 : 0), spent);
+          m[k] -= loss;
+          spent -= loss;
+        }
+        h.enemy = { ...m, covers: e.covers, coverWait: e.coverWait };
+      }
+      h.balance = 1;
+    }
+    h.hp = Math.min(h.hp, maxHP(h));
     h.badges = badges;
     if (!badges.includes(h.titleId)) h.titleId = -1;
   }
@@ -219,7 +263,7 @@ export function migrate(raw: { version: number; state: Save }): Save {
     throw Error("Unsupported version");
   if (raw.version < 5) {
     raw.state.heroes = raw.state.heroes.map((h) => {
-      const next = { ...initial(h.role), ...h };
+      const next = { ...initial(h.role), ...h, balance: h.balance ?? 0 };
       if (raw.version < 4) {
         next.boxes = [next.contraband, 0, 0, 0, 0];
         next.unread = next.contraband;

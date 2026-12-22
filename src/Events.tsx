@@ -1,3 +1,4 @@
+import { maxHP } from "./combat";
 import { Loadouts } from "./Workbench";
 import { useEffect, useState } from "react";
 import { ChevronRight, Crosshair, Skull } from "lucide-react";
@@ -43,7 +44,15 @@ export function Banner({ h, go }: Props) {
     </button>
   );
 }
-export function Raid({ h }: Pick<Props, "h">) {
+export function Raid({ h, go }: Props) {
+  function fire(action: "primary" | "heavy" | "super") {
+    const ok = transact((x) => strike(x, Date.now(), action));
+    if (
+      ok &&
+      useAccount.getState().heroes.find((x) => x.id === h.id)!.deaths > h.deaths
+    )
+      go("Home");
+  }
   const now = useClock(),
     b = event(h, now),
     capped = b.damage >= b.limit,
@@ -64,39 +73,66 @@ export function Raid({ h }: Pick<Props, "h">) {
           Your damage · {b.damage.toLocaleString()} / {b.limit.toLocaleString()}
         </small>
       </div>
-      <button
-        className="create strike"
-        disabled={!b.hp || capped}
-        onClick={() => {
-          const at = Date.now();
-          if (at - h.raid.last >= 200) transact((x) => strike(x, at));
-        }}
-      >
-        <Crosshair />
-        {!b.hp ? "Defeated" : capped ? "Contribution complete" : "Attack boss"}
-      </button>
+      <div className="stock">
+        {h.hp} / {maxHP(h)} HP · {h.shield} shield
+        <progress value={h.hp} max={maxHP(h)} />
+        {h.enemy ? (
+          <button onClick={() => go("Patrol")}>Resolve patrol first</button>
+        ) : (
+          <div className="actions">
+            <button disabled={!b.hp || capped} onClick={() => fire("primary")}>
+              <Crosshair size={16} className="inline" />{" "}
+              {!b.hp
+                ? "Defeated"
+                : capped
+                  ? "Contribution complete"
+                  : "Attack boss"}
+            </button>
+            <button
+              disabled={!b.hp || capped || !h.ordnance}
+              onClick={() => fire("heavy")}
+            >
+              Heavy · {h.ordnance}
+            </button>
+            <button
+              disabled={!b.hp || capped || h.level < 5 || h.superAt > now}
+              onClick={() => fire("super")}
+            >
+              Super{" "}
+              {h.level < 5
+                ? "Lv 5"
+                : h.superAt > now
+                  ? Math.ceil((h.superAt - now) / 1000) + "s"
+                  : h.spec}
+            </button>
+          </div>
+        )}
+        {h.ready > now + 1100 && (
+          <small>Recovering · {Math.ceil((h.ready - now) / 1000)}s</small>
+        )}
+      </div>
       <p>
         {b.damage
           ? (h.log.find((s) => s.startsWith(b.name + " •")) ??
             "Rewards credited to this hero.")
-          : "Join remotely from any sector. Tap to attack up to five times per second."}
+          : "Every attack draws return fire. Heavy attacks cost one round."}
       </p>
       <small className="px-4">
-        First hit includes 20 Cr. Hourly damage limit rises to 10,000 at Lv 5
-        and 60,000 at Lv 20.
+        Burst attacks reduce exposure. Defeat returns you to Mos Eisley for 10
+        seconds.
       </small>
       <h2>Rewards earned this hour</h2>
       <div className="stock">
         {b.damage ? (h.raid.xp ?? r.xp) : 0} XP ·{" "}
         {b.damage ? (h.raid.credits ?? r.credits) : 0} Cr · {r.beskar} Beskar
         <small className="text-purple-300">
-          {r.purple} Legendary · every 2,500 damage
+          {r.purple} Legendary · every 25,000 damage
         </small>
         <small className="text-red-300">
-          {r.red} Triumphant · every 15,000 damage
+          {r.red} Triumphant · every 150,000 damage
         </small>
         <small>
-          Rewards are deposited immediately. Earn 1 Beskar per 5,000 damage.
+          Rewards are deposited immediately. Earn 1 Beskar per 50,000 damage.
         </small>
       </div>
     </section>

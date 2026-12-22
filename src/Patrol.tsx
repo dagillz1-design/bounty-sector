@@ -2,7 +2,7 @@ import { clearText } from "./world";
 import { Loadouts } from "./Workbench";
 import { PortraitViewer } from "./Portrait";
 import { equipped, power } from "./loot";
-import { xpGoal, threat } from "./combat";
+import { shieldCap, xpGoal, threat } from "./combat";
 import type { Impact, Action } from "./combat";
 import { useLayoutEffect, useEffect, useState, useRef } from "react";
 import {
@@ -179,6 +179,12 @@ export function Patrol({ h, go }: Props) {
   function fight(a: Action) {
     const hit = act(a);
     if (!hit) return;
+    if (
+      useAccount.getState().heroes.find((x) => x.id === h.id)!.deaths > h.deaths
+    ) {
+      go("Home");
+      return;
+    }
     const id = ++serial.current;
     setHits((list) => [...list.slice(-3), { ...hit, id }]);
     if (!matchMedia("(prefers-reduced-motion: reduce)").matches)
@@ -207,7 +213,11 @@ export function Patrol({ h, go }: Props) {
             setHits((list) => list.filter((x) => x.id !== hit.id))
           }
         >
-          {hit.incoming > 0 && <span className="counter">−{hit.incoming}</span>}
+          {hit.incoming > 0 && (
+            <span className="counter">
+              {hit.heavyStrike && "HEAVY STRIKE! "}−{hit.incoming}
+            </span>
+          )}
           <span
             className={
               "dealt " +
@@ -261,7 +271,7 @@ export function Patrol({ h, go }: Props) {
           </button>
           <div className="mine">
             <Meter n={h.hp} max={maxHP(h)} color="#f0f6ff" />
-            <Meter n={h.shield} max={25} color="#42dfff" />
+            <Meter n={h.shield} max={shieldCap(h.level)} color="#42dfff" />
             <div>
               <span className="hp-value">
                 {h.hp} / {maxHP(h)}
@@ -328,6 +338,13 @@ export function Patrol({ h, go }: Props) {
             )}
           </div>
         </div>
+        <small className="block w-full text-center tabular-nums">
+          {e.boss
+            ? "Damage-based rewards"
+            : String(e.paidTaps ?? 0).padStart(2, "0") +
+              "/25 XP taps · Kill bonus available"}
+          {e.shield > 0 && " · Shield · ½ primary / 2× special"}
+        </small>
         <div className="controls">
           {([0, 1, 2] as const).map((i) => {
             const Icon = [Crosshair, ScanLine, Rocket][i],
@@ -460,7 +477,7 @@ export function Comms({ h, close }: { h?: Hero; close: () => void }) {
           line,
         )) ||
       (tab === "Combat Log" &&
-        /damage|Contact •|returned fire| down •|Defeated|Fled |Cover •|empowered attacks|HP and shield restored|^Level /i.test(
+        /damage|Contact •|returned fire| down •|Kill bonus|Defeated|Fled |Cover •|empowered attacks|HP and shield restored|^Level /i.test(
           line,
         )),
   );

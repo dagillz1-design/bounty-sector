@@ -51,7 +51,7 @@ const d = hero();
 for (let t = hourMs; t < 2 * hourMs; t += 200) strike(d, t);
 assert.deepEqual(
   [d.level, d.raid.damage, d.boxes[3], d.boxes[4], d.beskar],
-  [1, 2500, 1, 0, 0],
+  [1, 2500, 0, 0, 0],
 );
 let e = { ...hero(), wins: 4, marked: true };
 let n = 0;

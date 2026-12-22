@@ -116,10 +116,10 @@ export function milestones(heroes: Hero[], now: number) {
       dossier = Math.max(level, dossier);
     if (h.marked) marked = Math.max(marked, h.level);
     for (const hour of h.victories) hours.add(hour);
-    // Hunters deal 60,000 damage per hour, one HP every 60 ms.
+    // Hunters deal 600,000 damage per hour, one HP every 6 ms.
     if (
       h.raid.damage &&
-      now >= h.raid.hour * 3600000 + (60000 - h.raid.damage) * 60
+      now >= h.raid.hour * 3600000 + (600000 - h.raid.damage) * 6
     )
       hours.add(h.raid.hour);
   }
