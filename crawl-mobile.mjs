@@ -58,7 +58,9 @@ try {
           document.documentElement.scrollWidth <= innerWidth,
       ),
     );
-    for (const t of [1500, 4200, 13000, 23000]) {
+    const logo = p.getByRole("img", { name: "Star Wars: Bounty Sector" });
+    assert.equal(await logo.locator("text").textContent(), "BOUNTY SECTOR");
+    for (const t of [1500, 4200, 5500, 7900, 13000, 23000]) {
       await p.evaluate(
         (t) =>
           document
@@ -71,6 +73,11 @@ try {
         t,
       );
       await p.waitForTimeout(80);
+      if (t === 4200 || t === 5500) {
+        const rect = await logo.boundingBox();
+        assert(rect.width < width * 1.04 && rect.width > width * 0.5);
+        assert(Math.abs(rect.x + rect.width / 2 - width / 2) < 1);
+      }
       await p.screenshot({ path: "/tmp/crawl-" + width + "-" + t + ".png" });
     }
     await p.evaluate(() =>
@@ -102,27 +109,34 @@ try {
     document
       .querySelector(".opening")
       .getAnimations({ subtree: true })
-      .forEach((a) => (a.currentTime = 18000)),
+      .forEach((a) => (a.currentTime = 3500)),
   );
-  console.log(
-    await p.evaluate(
-      () =>
-        new Promise((resolve) => {
-          let times = [];
-          function frame(t) {
-            times.push(t);
-            if (times.length < 181) requestAnimationFrame(frame);
-            else
-              resolve({
-                fps: 180000 / (t - times[0]),
-                slowFrames: times.filter((v, i) => i && v - times[i - 1] > 25)
-                  .length,
-              });
-          }
-          requestAnimationFrame(frame);
-        }),
-    ),
+  const motion = await p.evaluate(
+    () =>
+      new Promise((resolve) => {
+        let times = [];
+        const mark = document.querySelector(".recede");
+        let last = Infinity;
+        let reversals = 0;
+        function frame(t) {
+          times.push(t);
+          const size = mark.getBoundingClientRect().width;
+          if (size > last + 0.01) reversals++;
+          last = size;
+          if (t - times[0] < 5000) requestAnimationFrame(frame);
+          else
+            resolve({
+              fps: ((times.length - 1) * 1000) / (t - times[0]),
+              reversals,
+              slowFrames: times.filter((v, i) => i && v - times[i - 1] > 25)
+                .length,
+            });
+        }
+        requestAnimationFrame(frame);
+      }),
   );
+  console.log(motion);
+  assert.equal(motion.reversals, 0);
 } finally {
   await b.close();
 }

@@ -101,43 +101,43 @@
     opacity: 1;
   }
 }
+/* Composite the whole mark at its largest size and only scale down.
+   Separate opacity from motion so the retreat never pauses at a fade. */
 .recede {
   position: absolute;
-  width: min(96vw, 155vh);
-  fill: #000;
-  stroke: #ffe81f;
-  stroke-width: 6;
-  stroke-linejoin: round;
-  text-anchor: middle;
-  font:
-    900 128px Orbitron,
-    sans-serif;
-  letter-spacing: 0px;
-  animation: away 5s 3.5s both;
+  width: min(150vw, 210vh);
+  pointer-events: none;
   transform-origin: center;
+  will-change: transform, opacity;
+  animation:
+    away 5s cubic-bezier(0.18, 0.57, 0.48, 0.81) 3.5s both,
+    logo-fade 5s ease-in-out 3.5s both;
+}
+.recede svg {
+  display: block;
+  width: 100%;
+  height: auto;
+  font:
+    900 30px Orbitron,
+    sans-serif;
+  letter-spacing: 3px;
 }
 @keyframes away {
-  0% {
-    opacity: 0;
-    transform: scale(1.85);
+  from {
+    transform: scale3d(1, 1, 1);
   }
-  5% {
-    opacity: 1;
-    transform: scale(1.35);
+  to {
+    transform: scale3d(0.038, 0.038, 1);
   }
-  14% {
-    transform: scale(1);
-  }
-  40% {
-    transform: scale(0.68);
-  }
-  80% {
-    opacity: 1;
-    transform: scale(0.23);
-  }
+}
+@keyframes logo-fade {
+  0%,
   100% {
     opacity: 0;
-    transform: scale(0.055);
+  }
+  9%,
+  76% {
+    opacity: 1;
   }
 }
 .horizon {
