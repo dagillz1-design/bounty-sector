@@ -35,12 +35,16 @@ const gains = {
   comms: 0.13,
   scan: 0.1,
   "clone-blaster": 0.075,
+  "gaster-blaster-v3": 0.105,
 };
 type Sample = keyof typeof gains;
 const clips = new Map<Sample, Promise<AudioBuffer>>();
+let specialTail: GainNode | undefined;
 let sequence = 0;
 let lastUI = -Infinity;
-export function uiSound(cue: Exclude<Sample, "clone-blaster">) {
+export function uiSound(
+  cue: Exclude<Sample, "clone-blaster" | "gaster-blaster-v3">,
+) {
   playSample(cue);
 }
 export function primaryShot() {
@@ -51,7 +55,7 @@ function playSample(cue: Sample) {
   // The shell handles ordinary taps after specific action handlers run.
   const now = performance.now();
   if (cue === "tap" && now - lastUI < 60) return;
-  const shot = cue === "clone-blaster";
+  const shot = cue === "clone-blaster" || cue === "gaster-blaster-v3";
   if (!shot) lastUI = now;
   const request = shot ? null : ++sequence;
   try {
@@ -81,6 +85,19 @@ function playSample(cue: Sample) {
         voice.buffer = buffer;
         volume.gain.value = gains[cue];
         voice.connect(volume).connect(ctx.destination);
+        if (cue === "gaster-blaster-v3") {
+          // The sample lasts longer than the Special cooldown.
+          if (specialTail?.context === ctx) {
+            specialTail.gain.linearRampToValueAtTime(
+              0,
+              ctx.currentTime + 0.035,
+            );
+          }
+          specialTail = volume;
+          voice.onended = () => {
+            if (specialTail === volume) specialTail = undefined;
+          };
+        }
         voice.start();
       })
       .catch(() => {
@@ -90,7 +107,7 @@ function playSample(cue: Sample) {
     /* Sound is optional on restricted devices. */
   }
 }
-type Cue = "ion" | "heavy" | "crit" | "break" | "drop" | "decode" | "level";
+type Cue = "heavy" | "crit" | "break" | "drop" | "decode" | "level";
 // Only called from player actions. A denied context must never interrupt play.
 function play(cue: Cue) {
   if (!enabled("sound") || !window.AudioContext) return;
@@ -123,10 +140,6 @@ function play(cue: Cue) {
       hz.forEach((n, i) => tone(n, n, 0.32, 0.032, delay + i * step));
     }
     switch (cue) {
-      case "ion":
-        tone(410, 1850, 0.19, 0.04);
-        tone(1930, 115, 0.3, 0.034, 0.055, "triangle");
-        break;
       case "heavy":
         tone(235, 39, 0.44, 0.09);
         tone(590, 90, 0.16, 0.032, 0, "triangle");
@@ -170,7 +183,8 @@ function play(cue: Cue) {
 export function feedback(old: Hero, next: Hero, hit?: Impact) {
   if (hit) {
     if (hit.weapon === 0) primaryShot();
-    else play(hit.weapon === 1 ? "ion" : "heavy");
+    else if (hit.weapon === 1) playSample("gaster-blaster-v3");
+    else play("heavy");
     if (hit.crit) play("crit");
     if (hit.broke) play("break");
     if ((hit.crit || next.wins > old.wins) && enabled("haptics")) {

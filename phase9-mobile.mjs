@@ -22,11 +22,14 @@ try {
     };
     window.sounds = [];
     window.pews = 0;
+    window.specialShots = 0;
     const start = AudioBufferSourceNode.prototype.start;
     AudioBufferSourceNode.prototype.start = function (...args) {
       const result = start.apply(this, args);
       if (this.buffer && Math.abs(this.buffer.duration - 0.80508) < 0.002)
         pews++;
+      if (this.buffer && Math.abs(this.buffer.duration - 1.9) < 0.06)
+        specialShots++;
       return result;
     };
     window.tones = [];
@@ -96,8 +99,16 @@ try {
   await sound.check();
   await seed(10000);
   await p.evaluate(() => (Math.random = () => 0.5));
+  const special = p.waitForResponse((r) =>
+    r.url().endsWith("/ui/gaster-blaster-v3.mp3"),
+  );
   await p.locator(".slot1").tap();
-  assert((await p.evaluate(() => sounds)).includes("createBufferSource"));
+  assert((await special).ok());
+  await p.waitForFunction(() => specialShots === 1);
+  assert.equal(await p.evaluate(() => pews), 0);
+  await p.waitForTimeout(720);
+  await p.locator(".slot1").tap();
+  await p.waitForFunction(() => specialShots === 2);
   await p.screenshot({ path: "/tmp/ion9.png" });
   await p.waitForTimeout(850);
   const blaster = p.waitForResponse((r) =>
