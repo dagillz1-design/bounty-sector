@@ -14,6 +14,7 @@ try {
   const tap = (s) => p.getByText(s, { exact: true }).first().tap();
   const read = () =>
     p.evaluate(() => JSON.parse(localStorage["syndicate-account-v7"]));
+  await p.addInitScript(() => localStorage.setItem("outer-rim-intro", "off"));
   await p.goto("http://127.0.0.1:3000/");
   await tap("Create Hero");
   const old = await read();

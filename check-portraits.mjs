@@ -39,6 +39,7 @@ try {
   });
   p.setDefaultTimeout(6500);
   p.on("pageerror", (e) => console.log(e.message));
+  await p.addInitScript(() => localStorage.setItem("outer-rim-intro", "off"));
   await p.goto(base);
   await p.getByText("Create Hero", { exact: true }).tap();
   await p.evaluate(async () => {

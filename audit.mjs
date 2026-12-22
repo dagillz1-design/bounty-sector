@@ -21,6 +21,7 @@ try {
   });
   p.setDefaultTimeout(3500);
   await p.clock.setFixedTime(new Date("2026-02-01T00:12:00Z"));
+  await p.addInitScript(() => localStorage.setItem("outer-rim-intro", "off"));
   await p.goto(process.env.TEST_URL || "http://127.0.0.1:3000");
   await p.evaluate(async () => {
     await navigator.serviceWorker.ready;

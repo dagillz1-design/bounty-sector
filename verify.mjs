@@ -6,6 +6,7 @@ const browser = await chromium.launch({
 try {
   const p = await browser.newPage({ isMobile: true, hasTouch: true });
   p.setDefaultTimeout(4000);
+  await p.addInitScript(() => localStorage.setItem("outer-rim-intro", "off"));
   await p.goto(process.env.TEST_URL || "http://127.0.0.1:4173");
   await p.evaluate(async () => {
     await navigator.serviceWorker.ready;

@@ -56,6 +56,7 @@ try {
       );
     }
   }
+  await p.addInitScript(() => localStorage.setItem("outer-rim-intro", "off"));
   await p.goto(base);
   await tap("Create Hero");
   await p.evaluate(() => navigator.serviceWorker.ready.then(() => true));

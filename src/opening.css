@@ -1,0 +1,195 @@
+.opening {
+  position: fixed;
+  inset: 0;
+  z-index: 1000;
+  overflow: hidden;
+  background: #000;
+  color: #ffe81f;
+  display: grid;
+  place-items: center;
+  transition: opacity 0.26s;
+}
+.opening.leaving {
+  opacity: 0;
+}
+.opening canvas,
+.horizon,
+.incline {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+}
+.opening .glint {
+  position: absolute;
+  width: 32px;
+  height: 32px;
+  background: radial-gradient(
+    circle,
+    #fff 3%,
+    currentColor 5%,
+    transparent 9%,
+    color-mix(in srgb, currentColor 26%, transparent) 12%,
+    transparent 65%
+  );
+  animation: glint 4s ease-in-out infinite alternate;
+}
+.opening .glint:before,
+.opening .glint:after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(
+    transparent,
+    currentColor,
+    #fff,
+    currentColor,
+    transparent
+  );
+  clip-path: polygon(50% 0, 54% 50%, 50% 100%, 46% 50%);
+}
+.opening .glint:after {
+  transform: rotate(90deg) scale(0.77);
+}
+@keyframes glint {
+  from {
+    opacity: 0.33;
+    transform: scale(0.6);
+  }
+  to {
+    opacity: 1;
+    transform: scale(1.12);
+  }
+}
+.opening button {
+  position: absolute;
+  right: max(16px, env(safe-area-inset-right));
+  bottom: calc(18px + env(safe-area-inset-bottom));
+  padding: 0 19px;
+  min-height: 48px;
+  border-radius: 32px;
+  color: #ffe81f;
+  border: 1px solid currentColor;
+  background: #000c;
+  font:
+    500 16px Roboto,
+    sans-serif;
+  touch-action: manipulation;
+}
+.opening button:focus:not(:focus-visible) {
+  outline: 0;
+}
+.prologue {
+  position: absolute;
+  width: min(82vw, 630px);
+  text-align: center;
+  text-wrap: balance;
+  color: #4bd5ee;
+  font:
+    500 clamp(22px, 5.9vw, 43px)/1.28 Roboto,
+    sans-serif;
+  animation: tease 3.5s both;
+  text-shadow: 0 1px 6px black;
+}
+@keyframes tease {
+  0%,
+  100% {
+    opacity: 0;
+  }
+  20%,
+  76% {
+    opacity: 1;
+  }
+}
+.recede {
+  position: absolute;
+  width: min(96vw, 155vh);
+  fill: #000;
+  stroke: #ffe81f;
+  stroke-width: 6;
+  stroke-linejoin: round;
+  text-anchor: middle;
+  font:
+    900 128px Orbitron,
+    sans-serif;
+  letter-spacing: 0px;
+  animation: away 5s 3.5s both;
+  transform-origin: center;
+}
+@keyframes away {
+  0% {
+    opacity: 0;
+    transform: scale(1.85);
+  }
+  5% {
+    opacity: 1;
+    transform: scale(1.35);
+  }
+  14% {
+    transform: scale(1);
+  }
+  40% {
+    transform: scale(0.68);
+  }
+  80% {
+    opacity: 1;
+    transform: scale(0.23);
+  }
+  100% {
+    opacity: 0;
+    transform: scale(0.055);
+  }
+}
+.horizon {
+  height: calc(100% - 74px - env(safe-area-inset-bottom));
+  perspective: 320px;
+  perspective-origin: 50% 74%;
+  mask-image: linear-gradient(
+    transparent max(8%, calc(74% - 273px)),
+    #000 max(30%, calc(74% - 146px)),
+    #000 94%,
+    transparent
+  );
+}
+.incline {
+  transform-origin: 50% 74%;
+  transform: rotateX(24deg);
+}
+.story {
+  position: absolute;
+  top: 100%;
+  left: 50%;
+  width: min(71vw, 660px);
+  font:
+    400 clamp(24px, 6.5vw, 41px)/1.28 "Pathway Gothic One",
+    sans-serif;
+  -webkit-text-stroke: 0.027em currentColor;
+  text-align: justify;
+  animation: drift 45s linear 7.5s both;
+  will-change: transform;
+}
+.story div {
+  text-align: center;
+  letter-spacing: 0.11em;
+  font-size: 0.88em;
+}
+.story div + div {
+  margin-top: 0.5em;
+  letter-spacing: 0.055em;
+  font-size: min(8vw, 54px);
+  line-height: 1.07;
+}
+.story p {
+  font: inherit;
+  color: inherit;
+  max-width: none;
+  margin: 1.35em 0 0;
+}
+@keyframes drift {
+  from {
+    transform: translate3d(-50%, 0, 0);
+  }
+  to {
+    transform: translate3d(-50%, var(--travel, -2000px), 0);
+  }
+}

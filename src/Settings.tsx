@@ -1,9 +1,16 @@
+import { IntroSettings } from "./OpeningCrawl";
 import { useState, useRef } from "react";
 import { ChevronRight, Users, Copy, Download, Trash2 } from "lucide-react";
 import { parseBackup } from "./backup";
 import { hasBackup, recovered, rawSave } from "./storage";
 import { useAccount } from "./store";
-export function Settings({ go }: { go: (s: string) => void }) {
+export function Settings({
+  go,
+  replay,
+}: {
+  replay?: () => void;
+  go: (s: string) => void;
+}) {
   const { heroes, active, blocked, replace } = useAccount();
   const [mode, set] = useState(""),
     [json, edit] = useState(""),
@@ -60,6 +67,7 @@ export function Settings({ go }: { go: (s: string) => void }) {
       ) : (
         <p>Phase 7 · Auto-save · {heroes.length} heroes</p>
       )}
+      {replay && <IntroSettings replay={replay} />}
       {hasBackup() && (
         <button className="row" onClick={() => choose("Restore")}>
           Restore previous save
