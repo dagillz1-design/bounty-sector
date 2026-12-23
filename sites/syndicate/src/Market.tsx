@@ -5,8 +5,14 @@ import { itemPower } from "./loot";
 import { PortraitViewer } from "./Portrait";
 import { CheckIn } from "./Events";
 import { useEffect, useState } from "react";
+import { ChevronRight } from "lucide-react";
 import { useAccount, type Hero } from "./store";
 import { attackPower, names, maxHP } from "./combat";
+import { catalogItem, iconOf } from "./data/lootCatalog";
+import { ItemIcon, ItemTag } from "./components/ItemIcon";
+import { ContrabandIcon, fills, shades } from "./components/ContrabandIcon";
+import { GearPerks, Perks } from "./components/Perks";
+import { GearLine } from "./components/Drops";
 import {
   bikes,
   capacity,
@@ -28,6 +34,7 @@ import {
   claimMail,
   daily,
   decode,
+  decodeLimit,
   describe,
   explore,
   manage,
@@ -158,18 +165,29 @@ function Item({
         : [];
     },
   );
+  const icon = iconOf(g);
+  const flavor = catalogItem(g.name)?.flavorText;
   return (
     <details className="stock">
-      <summary style={{ color: colors[g.tier] }}>
-        {g.name}
-        {g.plus ? " +" + g.plus : ""} {g.equipped ? "✓ Equipped" : ""}{" "}
-        {g.locked ? "• Locked" : ""}
-        <small>
-          {slots[g.slot]} · {rarity[g.tier]} · Power {itemPower(g)} · #{g.id}{" "}
-          {presetNames(h, g.id).length ? "· Preset" : ""}
-        </small>
+      <summary className="item-row">
+        <ItemIcon {...icon} />
+        <div className="item-copy">
+          <span style={{ color: colors[g.tier] }}>
+            {g.name}
+            {g.plus ? " +" + g.plus : ""}
+          </span>{" "}
+          <ItemTag tag={icon.tag} />{" "}
+          {g.equipped && <span className="state">✓ Equipped</span>}{" "}
+          {g.locked && <span className="state">• Locked</span>}
+          <small>
+            {slots[g.slot]} · {rarity[g.tier]} · Power {itemPower(g)} · #{g.id}{" "}
+            {presetNames(h, g.id).length ? "· Preset" : ""}
+          </small>
+          <GearPerks g={g} />
+        </div>
+        <ChevronRight size={18} className="chevron" />
       </summary>
-      <p>{g.training ? "1 Attack • fixed damage" : describe(g.perks)}</p>
+      {flavor && <p className="flavor">{flavor}</p>}
       {g.set !== undefined && (
         <p>
           <small className="text-amber-300">
@@ -197,9 +215,7 @@ function Item({
               : "No percentage change"}
           </small>
           Equipped · {current?.name ?? "Standard issue"}
-          <small>
-            {current?.training ? "1 Attack" : describe(current?.perks ?? [])}
-          </small>
+          {current && <GearPerks g={current} />}
         </p>
       )}
       <div className="actions">
@@ -240,6 +256,7 @@ export function Market({
   const transact = useAccount((s) => s.transact);
   const [message, set] = useState("");
   const [slot, filter] = useState(-1);
+  const [decoded, reveal] = useState<Gear[]>([]);
   const [mailPage, changePage] = useState(0);
   const start = Math.min(
     mailPage * 20,
@@ -254,6 +271,7 @@ export function Market({
     transact(t);
     const next = useAccount.getState().heroes.find((x) => x.id === h.id);
     set(next === h ? "Action unavailable" : (next?.log[0] ?? ""));
+    reveal(next === h ? [] : useAccount.getState().drops.gear);
   }
   const idx = story(h),
     event = stories[idx],
@@ -291,6 +309,7 @@ export function Market({
                 className="row"
                 onClick={() => go("My Inventory")}
               >
+                <ItemIcon {...iconOf({ name: "", slot: i, tier: 0 })} empty />
                 <span>
                   Standard issue
                   <small>{name} · Choose from the Cargo Hold</small>
@@ -299,6 +318,7 @@ export function Market({
             );
           })}
           <button className="row" onClick={() => go("My Inventory")}>
+            <ItemIcon kind="speeder" empty={h.bike === -1} />
             Bike · {h.bike === -1 ? "None equipped" : bikes[h.bike].name}
           </button>
           <button className="create" onClick={() => go("My Inventory")}>
@@ -315,6 +335,12 @@ export function Market({
           </h2>
           <HeroStats h={h} />
           <button className="row" onClick={() => go("The Slicer")}>
+            <ContrabandIcon
+              tier={Math.max(
+                0,
+                h.boxes.findLastIndex((n) => n),
+              )}
+            />
             Sealed Contraband · {h.contraband} ›
           </button>
           <h2>
@@ -361,9 +387,10 @@ export function Market({
                 })
               }
             >
+              <ItemIcon kind="speeder" />
               <span>
                 {bikes[i].name} · {h.bike === i ? "Park" : "Equip"}
-                <small>{describe(bikes[i].perks)}</small>
+                <Perks perks={bikes[i].perks} />
               </span>
             </button>
           ))}
@@ -371,9 +398,82 @@ export function Market({
       )}
       {page === "The Slicer" && (
         <>
+          <section className="bulk">
+            <h2>Bulk Decrypt · {decodeLimit} at a time max</h2>
+            <div className="bulk-bar">
+              {shades.map((shade, i) => (
+                <button
+                  key={shade}
+                  data-shade={i}
+                  style={{ background: fills[i] }}
+                  aria-label={"Bulk decrypt " + shade + " · " + h.boxes[i]}
+                  disabled={!h.boxes[i] || i > rarityCap(h.level)}
+                  onClick={() => run(decode(i, decodeLimit))}
+                >
+                  {shade}
+                  <small>{h.boxes[i].toLocaleString("en-US")}</small>
+                </button>
+              ))}
+            </div>
+          </section>
+          {decoded.length > 0 && (
+            <>
+              <h2>Decrypted · {decoded.length}</h2>
+              {decoded.map((g) => (
+                <div className="stock" key={g.id}>
+                  <GearLine
+                    g={g}
+                    note={
+                      "Power " +
+                      itemPower(g) +
+                      (h.mail.some((m) => m.id === g.id)
+                        ? " · Holo-Courier"
+                        : "")
+                    }
+                  />
+                </div>
+              ))}
+            </>
+          )}
           <h2>
-            Power {power(h)} · {h.contraband} sealed
+            Decrypt · {h.contraband} sealed · Power {power(h)}
           </h2>
+          {!h.contraband && (
+            <p>
+              No Sealed Contraband. Win patrols and hunt bosses to find some.
+            </p>
+          )}
+          {rarity.map(
+            (name, i) =>
+              h.boxes[i] > 0 && (
+                <div className="stock deal" key={name}>
+                  <div className="item-row">
+                    <ContrabandIcon tier={i} />
+                    <div className="item-copy">
+                      Sealed Contraband ({shades[i]}) ({h.boxes[i]})
+                      <small>
+                        {rolls[i]} perks
+                        {i > rarityCap(h.level) &&
+                          " · Unlocks at Lv " + gates[i]}
+                      </small>
+                    </div>
+                  </div>
+                  <button
+                    disabled={i > rarityCap(h.level)}
+                    onClick={() => run(decode(i))}
+                  >
+                    Decode
+                  </button>
+                </div>
+              ),
+          )}
+          <button
+            className="create"
+            disabled={!ready}
+            onClick={() => run(decode())}
+          >
+            {ready > decodeLimit ? "Decode next " + decodeLimit : "Decode all"}
+          </button>
           <p>
             Level, equipped gear Power and K/D increase Power and improve perk
             rolls. Weapon Power raises attack. Armor, helmet and cloak Power
@@ -382,30 +482,6 @@ export function Market({
           </p>
           <button className="row" onClick={() => go("My Inventory")}>
             Gear Workbench · upgrades and infusion · {h.salvage} parts ›
-          </button>
-          {rarity.map((name, i) => (
-            <div className="stock deal" key={name}>
-              <div style={{ color: colors[i] }}>
-                {name} × {h.boxes[i]}
-                <small>
-                  {rolls[i]} perks
-                  {i > rarityCap(h.level) && " · Unlocks at Lv " + gates[i]}
-                </small>
-              </div>
-              <button
-                disabled={!h.boxes[i] || i > rarityCap(h.level)}
-                onClick={() => run(decode(i))}
-              >
-                Decode
-              </button>
-            </div>
-          ))}
-          <button
-            className="create"
-            disabled={!ready}
-            onClick={() => run(decode())}
-          >
-            {ready > 36 ? "Decode next 36" : "Decode all"}
           </button>
         </>
       )}
@@ -519,9 +595,8 @@ export function Market({
             </div>
           )}
           {h.mail.slice(start, start + 20).map((g) => (
-            <div key={g.id} className="stock" style={{ color: colors[g.tier] }}>
-              {g.name}
-              <small>{describe(g.perks)}</small>
+            <div key={g.id} className="stock">
+              <GearLine g={g} />
             </div>
           ))}
         </>
@@ -564,9 +639,20 @@ export function Market({
         .filter((o) => o.vendor === page)
         .map((o) => (
           <div className="stock deal" key={o.name}>
-            <div>
-              {o.name}
-              <small>{o.detail}</small>
+            <div className="item-row">
+              {o.crate === undefined ? (
+                <ItemIcon {...o.icon} />
+              ) : (
+                <ContrabandIcon tier={o.crate} />
+              )}
+              <div className="item-copy">
+                {o.name}
+                {o.perks?.length ? (
+                  <Perks perks={o.perks} />
+                ) : (
+                  <small>{o.detail}</small>
+                )}
+              </div>
             </div>
             {o.owned && o.vendor === vendors[3] && o.name !== "Twin Suns" ? (
               <button

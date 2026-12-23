@@ -1,5 +1,14 @@
 # Changelog
 
+## Contraband Catalog
+
+- Added the 150-item gear catalog in `src/data/lootCatalog.ts`. Decoding and Fabricator schematics now give named items. Rarity odds, level gates and perk rolls are unchanged.
+- Added two Rank 10, Level 60 exclusives to each Syndicate Quartermaster, and six Level 99 exclusives in Coruscant 1313 and The Maw. Each has one small signature bonus.
+- One in three exclusive drops is now a catalog item. The total exclusive drop rate is unchanged, so finishing a Level 99 set takes longer.
+- Added inline SVG gear and Contraband icons across the inventory, loadouts, shops, drops, The Slicer and the Rim Database. Perks show as compact tags.
+- Added the Bulk Decrypt bar, a list of decrypted gear and loot toasts.
+- Gear already owned keeps its name, perks and Power.
+
 ## Holo-Net Update
 
 - Added the slide-out Navigation drawer, opened from the header menu or by swiping from the left edge.

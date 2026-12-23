@@ -2,6 +2,7 @@ import type { Hero } from "./store";
 import { rarityCap, prestigeBonus } from "./progression.ts";
 import { hyperdrive } from "./shipyard.ts";
 import { level99, type Place } from "./world.ts";
+import { catalogItem, endgameItems, pick } from "./data/lootCatalog.ts";
 export const rarity = [
   "Common",
   "Uncommon",
@@ -18,14 +19,6 @@ export const slots = [
   "Armor",
   "Helmet",
   "Cloak/Utility",
-];
-const bases = [
-  "Carbine",
-  "Disruptor",
-  "Thermal Detonator",
-  "Battle Plate",
-  "Visor",
-  "Field Cloak",
 ];
 export const traits = [
   "HP",
@@ -100,6 +93,14 @@ export const sets: {
 export const setCount = (h: Hero, set: number) =>
   h.gear.filter((g) => g.equipped && g.set === set).length;
 export const exclusiveChance = [0, 0, 0, 0.015, 0.03, 0.06];
+// Share of those drops that come from the catalog instead of the sector's set.
+export const endgameShare = 1 / 3;
+// The extra perk on Syndicate and Level 99 catalog exclusives.
+export const signature = (g: Gear) =>
+  g.tier === 4 ? catalogItem(g.name)?.signature : undefined;
+const signed = (h: Hero, key: "lp" | "drop") =>
+  h.gear.reduce((n, g) => n + ((g.equipped && signature(g)?.[key]) || 0), 0);
+export const dropBonus = (h: Hero) => 1 + signed(h, "drop") / 100;
 export const bikes = [
   {
     name: "Dustrunner",
@@ -280,7 +281,8 @@ export function stats(h: Hero) {
     if (g.equipped && g.set !== undefined) {
       const [key, value] = sets[g.set].pieces[g.slot].stat;
       s[key] += value;
-    }
+    } else if (g.equipped)
+      for (const [key, value] of signature(g)?.stats ?? []) s[key] += value;
   sets.forEach(({ bonuses }, i) => {
     const worn = setCount(h, i);
     for (const { need, perk } of bonuses)
@@ -303,11 +305,7 @@ export function grant(
     fixed ?? Array.from({ length: rolls[tier] }, () => rollPerk(tier, h));
   const item: Gear = {
     id: ++h.serial,
-    name:
-      name ||
-      ["Frontier", "Scout", "Guild", "Vanguard", "Beskar"][tier] +
-        " " +
-        bases[slot],
+    name: name || pick(tier, slot),
     tier,
     slot,
     perks,
@@ -336,6 +334,28 @@ export function grantExclusive(h: Hero, random = Math.random) {
   item.value = 600;
   return item;
 }
+// The six Level 99 catalog items, unowned slots first.
+export function grantEndgame(h: Hero, random = Math.random) {
+  if (!level99(h.place) || h.level < 99) return;
+  const owned = new Set([...h.gear, ...h.mail].map((g) => g.name));
+  const open = endgameItems.filter((i) => !owned.has(i.name));
+  const pool = open.length ? open : endgameItems;
+  const { slot, name } = pool[Math.floor(random() * pool.length)];
+  const item = grant(h, 4, slot, name);
+  item.value = 600;
+  return item;
+}
+export type Gains = { gear: Gear[]; boxes: { tier: number; count: number }[] };
+// Ids only grow, so returned or claimed items never count as new.
+export const gains = (old: Hero, next: Hero): Gains => ({
+  gear:
+    next.serial > old.serial
+      ? [...next.gear, ...next.mail].filter((g) => g.id > old.serial)
+      : [],
+  boxes: next.boxes
+    .map((n, tier) => ({ tier, count: n - old.boxes[tier] }))
+    .filter((b) => b.count > 0),
+});
 // Every sealed reward passes through here, so no source can skip a gate.
 export function box(h: Hero, wanted: number) {
   const tier = Math.min(wanted, rarityCap(h.level));
@@ -359,7 +379,10 @@ export function nav(h: Hero, amount: number) {
   const tenths =
     h.lpTenths +
     Math.round(
-      amount * ((h.faction === 1 ? 1 : 0) + 0.3 * h.modules[hyperdrive]),
+      amount *
+        ((h.faction === 1 ? 1 : 0) +
+          0.3 * h.modules[hyperdrive] +
+          signed(h, "lp") / 10),
     );
   h.lpTenths = tenths % 10;
   return amount + Math.floor(tenths / 10);

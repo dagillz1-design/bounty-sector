@@ -14,8 +14,10 @@ import {
 import { useClock } from "./Events";
 import { event, hourMs, bossAt } from "./endgame";
 import { initial } from "./hero";
-import { lootCatalog, rarityGuide } from "./lootCatalog";
+import { codex, rarityGuide, type CatalogEntry } from "./codex";
 import { colors, rolls } from "./loot";
+import { ItemIcon, ItemTag } from "./components/ItemIcon";
+import { ContrabandIcon } from "./components/ContrabandIcon";
 import { Portrait } from "./Portrait";
 import { maxLevel, prestigeCap } from "./progression";
 import { raidHits, raidShare } from "./syndicates";
@@ -67,6 +69,8 @@ const manual: [string, string[]][] = [
     [
       "The Slicer opens Sealed Contraband and turns it into gear.",
       "Each rarity has a minimum level. Boxes above your level stay sealed until you reach it.",
+      "Tap a color in the Bulk Decrypt bar to open up to 36 boxes of that rarity at once.",
+      "Every rarity draws from its own list of named gear. Search the Rim Database to see them all.",
       "Higher Power improves perk rolls, so equip your best gear before you decode.",
       "Gear that does not fit your inventory waits at the Holo-Courier.",
     ],
@@ -121,6 +125,8 @@ type Entry = {
   lines: string[];
   color?: string;
   art?: string;
+  icon?: CatalogEntry["icon"];
+  crate?: number;
 };
 const roman = ["", "I", "II", "III", "IV", "V"];
 function database(h: Hero): Entry[] {
@@ -170,13 +176,16 @@ function database(h: Hero): Entry[] {
       group: "Rarities" as const,
       name,
       color: colors[tier],
+      crate: tier,
       lines: [`Unlocks at Level ${level}`, `${rolls[tier]} random perks`],
     })),
-    ...lootCatalog(h).map(({ name, detail, source, tier }) => ({
+    ...codex(h).map(({ name, detail, source, tier, icon, crate }) => ({
       group: "Gear" as const,
       name,
       color: tier === undefined ? undefined : colors[tier],
       lines: [detail, source],
+      icon,
+      crate,
     })),
   ];
 }
@@ -226,8 +235,14 @@ export function RimDatabase({ h = visitor }: { h?: Hero }) {
               <Portrait name={e.art} />
             </span>
           )}
+          {e.crate !== undefined ? (
+            <ContrabandIcon tier={e.crate} />
+          ) : (
+            e.icon && <ItemIcon {...e.icon} />
+          )}
           <div className="grow">
-            <strong style={{ color: e.color }}>{e.name}</strong>
+            <strong style={{ color: e.color }}>{e.name}</strong>{" "}
+            <ItemTag tag={e.icon?.tag} />
             {e.lines.map((line) => (
               <small key={line}>{line}</small>
             ))}

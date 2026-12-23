@@ -15,6 +15,8 @@ import {
   type Gear,
 } from "./loot";
 import type { Transaction } from "./economy";
+import { iconOf } from "./data/lootCatalog";
+import { ItemIcon } from "./components/ItemIcon";
 import {
   undoCost,
   undoScrap,
@@ -86,6 +88,22 @@ export function Loadouts({ h }: { h: Hero }) {
             const p = h.presets[i];
             return (
               <div key={i} className="kit-edit">
+                {p && (
+                  <div className="icon-strip">
+                    {p.ids.map((id, j) => {
+                      const g = h.gear.find((g) => g.id === id);
+                      return g ? (
+                        <ItemIcon key={j} {...iconOf(g)} />
+                      ) : (
+                        <ItemIcon
+                          key={j}
+                          {...iconOf({ name: "", slot: j, tier: 0 })}
+                          empty
+                        />
+                      );
+                    })}
+                  </div>
+                )}
                 <div>
                   {name}
                   <small>

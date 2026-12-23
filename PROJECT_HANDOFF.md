@@ -19,3 +19,13 @@
 - `src/brand.ts` sets the drawer emblem and wordmark. It uses `public/bounty-sector.svg`, since the repository has no `logo-emblem.png`.
 - Rules checks: `node --test holonet.test.mjs`. Browser checks: `node holonet-mobile.mjs path/to/save-from-before-this-update.json`.
 - `qa65/save-stress.mjs` still stops at its mailbox timing step, which looks for a World Boss button class removed in an earlier phase.
+
+## Contraband Catalog
+
+- Branch `claude/project-thread-q4rlrn`, built on the Holo-Net branch.
+- `src/data/lootCatalog.ts` holds the 150 items and `iconOf`, which maps any gear to a silhouette, including gear from before the catalog. `src/codex.ts` (previously `src/lootCatalog.ts`) lists everything for the Rim Database.
+- Items are matched by name, so renaming a catalog item changes the icon and signature of gear players already own.
+- `src/components/ItemIcon.tsx` and `ContrabandIcon.tsx` draw everything as inline SVG on a 48 × 48 grid.
+- Quartermaster claims use `rewardKey`. Keys 0 to 8 are the original stock and 9 to 14 the new exclusives. Earlier builds reject a save that holds a key above 8.
+- `store.drops` holds what the last action added. It is never saved.
+- Rules checks: `node --test lootcatalog.test.mjs`. Browser checks: `node icons-mobile.mjs`.

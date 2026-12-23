@@ -1,6 +1,7 @@
 import { clearText, minTier } from "./world";
 import { Loadouts } from "./Workbench";
 import { HeroStats } from "./Market";
+import { Drops, found } from "./components/Drops";
 import { PortraitViewer } from "./Portrait";
 import { equipped, power, redChance } from "./loot";
 import { nextGoal } from "./progression";
@@ -57,7 +58,7 @@ function Rank({ e }: { e: Enemy }) {
   ) : null;
 }
 function Nearby({ h, go }: Props) {
-  const { fight, travel } = useAccount();
+  const { fight, travel, drops } = useAccount();
   function search() {
     return Array.from({ length: 10 }, () => scout(h)).filter(
       (e): e is Enemy => !!e,
@@ -132,9 +133,16 @@ function Nearby({ h, go }: Props) {
           {name} blocked · {Math.ceil((t - now) / 1000)}s
         </small>
       ))}
-      {h.log[0] && !h.log[0].startsWith("Arrived") && (
-        <div className="notice">{h.log[0]}</div>
+      {found(drops) && (
+        <div className="drops" role="status">
+          <Drops drops={drops} />
+        </div>
       )}
+      {h.log[0] &&
+        !h.log[0].startsWith("Arrived") &&
+        !(found(drops) && /Contraband|Exclusive/.test(h.log[0])) && (
+          <div className="notice">{h.log[0]}</div>
+        )}
       {list.map((e, i) => (
         <button
           className="target"
