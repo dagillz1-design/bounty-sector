@@ -1,4 +1,8 @@
 // Full account runs on the production rules. Usage: node accounts.mjs first last
+// PLAYER=full (default) also uses mail, a crew, the Quartermaster, crafted
+// consumables and Rank 10 exclusives. PLAYER=10c repeats the Phase 10C bot.
+// CRAFT=off drops consumables only. CHASE=n hunts exclusives for up to n hours
+// after 100%, and skips the Death Mark hero.
 // STRATEGY=optimized (default) | random   DM_HOURS caps the Death Mark hero.
 import { writeFileSync } from "node:fs";
 import assert from "node:assert/strict";
@@ -6,7 +10,7 @@ import engine, { seeded } from "./engine.mjs";
 const { initial, roles } = engine.hero;
 const { combat, scout, relocate, threat, names, pools, maxHP, shieldCap } =
   engine.combat;
-const { pledge, claim, redeemStock, rank, maxRep, repLimit } =
+const { pledge, claim, redeemStock, stock, rank, maxRep, repLimit } =
   engine.syndicates;
 const {
   remaining,
@@ -19,15 +23,37 @@ const {
   quota,
 } = engine.world;
 const { checkIn, progress, strike, redeem, event } = engine.endgame;
-const { explore, story, manage, buy, decode, daily } = engine.economy;
+const {
+  explore,
+  story,
+  manage,
+  buy,
+  decode,
+  daily,
+  claimMail,
+  resetScan,
+  offers,
+  available,
+} = engine.economy;
 const { parseBackup } = engine.backup;
-const { power } = engine.loot;
+const { power, gains, signature, sets } = engine.loot;
 const { gates } = engine.progression;
 const { scrap, infuse, donorFor, infusionCost, upgrade, upgradeCost } =
   engine.workbench;
 const { install, modulePrices } = engine.shipyard;
 const { affordable } = engine.wallet;
 const { cosmetics } = engine.cosmetics;
+const { enlist, sync, afterAction, claimable, claimMessage } = engine.profile;
+const { crewRank } = engine.crew;
+const { lootCatalog, endgameItems } = engine["data/lootCatalog"];
+const known = new Set(lootCatalog.map((i) => i.name));
+const exclusiveNames = new Set([
+  ...sets.flatMap((s) => s.pieces.map((p) => p.name)),
+  ...endgameItems.map((i) => i.name),
+]);
+const full = (process.env.PLAYER ?? "full") === "full";
+const craft = full && process.env.CRAFT !== "off";
+const chase = +(process.env.CHASE ?? 0);
 const strategy = process.env.STRATEGY ?? "optimized";
 const dmHours = +(process.env.DM_HOURS ?? 60);
 const hub = { planet: 0, region: 0, site: 0 };
@@ -119,15 +145,25 @@ function simulate(seed) {
     active = 0,
     elapsed = 0,
     nextBreak = 3600000,
-    checks = 0;
+    checks = 0,
+    account = full
+      ? {
+          ...enlist([], now),
+          crew: { name: "Test Crew", tag: "TEST", motto: "", founded: "" },
+        }
+      : undefined;
   function tick(ms) {
     now += ms;
     elapsed += ms;
   }
   function checkpoint() {
-    const text = JSON.stringify({ version: 7, state: { heroes, active } });
+    const text = JSON.stringify({
+      version: 7,
+      state: { heroes, active, profile: account },
+    });
     assert.deepEqual(parseBackup(text), JSON.parse(text).state);
     checks++;
+    return text.length;
   }
   function play(marked) {
     const role = roles[(seed - 1) % 3];
@@ -156,6 +192,12 @@ function simulate(seed) {
       raidDeaths: 0,
       tierWins: [0, 0, 0, 0, 0, 0],
       tierLosses: [0, 0, 0, 0, 0, 0],
+      bacta: 0,
+      defeatWait: 0,
+      bought: {},
+      drops: 0,
+      gearSteps: {},
+      gap: { hours: 0, from: 0, to: 0 },
       levels: {},
     };
     let last = 0,
@@ -165,8 +207,23 @@ function simulate(seed) {
       maxRepAt = 0,
       fullRed = 0;
     const firstTier = [];
+    const seen = new Set(),
+      exclusives = new Set();
+    let stims = 0,
+      gearAt = 0,
+      gearLevel = 1;
+    // A stronger item or infusion. Upgrades with Credits do not count.
+    function improved() {
+      m.gearSteps[h.level] = (m.gearSteps[h.level] ?? 0) + 1;
+      const hours = (elapsed - begin) / 3600000;
+      if (hours - gearAt > m.gap.hours && h.level < 99)
+        m.gap = { hours: hours - gearAt, from: gearLevel, to: h.level };
+      gearAt = hours;
+      gearLevel = h.level;
+    }
     const spent = {};
     const earned = { credits: 0, lp: 0, beskar: 0 };
+    const mailed = { credits: 0, beskar: 0 };
     let wallet = { credits: 0, lp: 0, beskar: 0 };
     // Books every balance change: rises as income, falls against a purpose.
     function book(purpose) {
@@ -211,7 +268,7 @@ function simulate(seed) {
           spend("upgrades", upgrade(g.id))
         );
       }
-      if (h.level < 99) return;
+      if (h.level < 99 || (chase && h.cosmetics.length > 2)) return;
       for (const { name, price } of cosmetics)
         if (affordable(h, price)) spend("cosmetics", buy(name));
     }
@@ -219,6 +276,19 @@ function simulate(seed) {
       tick(Math.max(0, h.ready - now));
       const n = combat(h, a, now, rng);
       assert.notEqual(n, h, "rejected " + JSON.stringify(a));
+      if (full) {
+        account = afterAction(account, h, n, now);
+        m.bacta += Math.max(0, h.bacta - n.bacta);
+        for (const g of gains(h, n).gear)
+          if (exclusiveNames.has(g.name)) {
+            m.drops++;
+            exclusives.add(g.name);
+          }
+        if (n.wins > h.wins) {
+          heroes[active - 1] = n;
+          n.crewRank = crewRank(heroes, account.crew);
+        }
+      }
       for (const k of ["credits", "lp", "beskar", "cells", "ordnance"])
         assert(n[k] >= 0, k);
       h = n;
@@ -234,29 +304,86 @@ function simulate(seed) {
       move(hub);
       m.hub++;
       assert.equal(h.hp, maxHP(h));
+      shop();
       move(p);
     }
+    function order(name, ok = true) {
+      const o = ok && offers(h).find((v) => v.name === name);
+      if (!o || !available(h, o)) return false;
+      assert(spend("shop", buy(name)));
+      m.bought[name] = (m.bought[name] ?? 0) + 1;
+      return true;
+    }
+    // Runs at Mos Eisley, the only place that sells Quartermaster goods. Ship
+    // modules keep first call on LP, gear and cosmetics on Credits.
+    function shop() {
+      if (!full || h.level < 50) return;
+      const reserve = Math.max(
+        0,
+        ...h.modules.filter((t) => t < 5).map((t) => modulePrices[t].lp),
+      );
+      // Two Boss Hunter stims between Beskar Caches, which open at Level 60.
+      while (h.lp >= reserve + 40000 && order("Beskar Cache")) stims = 0;
+      if (
+        h.boosts.Boss <= now &&
+        (h.level < 60 || stims < 2) &&
+        h.lp >= reserve + 8000 &&
+        order("Boss Hunter stim")
+      )
+        stims++;
+      order("Sector Scan reset chip", h.lp >= reserve + 3000 && !h.chips);
+      if (!craft || h.beskar < 30) return;
+      const rich = (n) => h.credits > n;
+      order("Bacta Reserve", rich(400000) && h.bacta < 3);
+      order("Kyber Overcharge", rich(1000000) && h.boosts.Attack <= now);
+      order("Contraband Magnet", rich(1000000) && h.boosts.Loot <= now);
+    }
+    // Six richer signals in the sector where the hero is hunting.
+    function rescan() {
+      if (!full || !h.chips || remaining(h, h.place) || !h.place.region) return;
+      assert(resetScan(h));
+      while (remaining(h, h.place)) {
+        const i = story(h);
+        assert(explore(i, [1, 1, 1, 1, 0, 0][i])(h));
+        tick(3500);
+      }
+      m.bought.scans = (m.bought.scans ?? 0) + 1;
+    }
     function inventory() {
+      if (full) {
+        while (h.mail.length && claimMail(h));
+        for (const g of h.gear) if (known.has(g.name)) seen.add(g.name);
+      }
       const weights = marked
         ? { XP: 1, Attack: 1.5, Defense: 2, HP: 2, Evade: 2, Crit: 0.6 }
         : { XP: 2, Attack: 1.5, Defense: 1, HP: 1, Evade: 0.6, Crit: 0.6 };
       const score = (g) =>
         g.tier * 1000 +
         g.rating +
-        g.perks.reduce((v, [k, n]) => v + n * (weights[k] ?? 0), 0);
+        [...g.perks, ...((full && signature(g)?.stats) || [])].reduce(
+          (v, [k, n]) => v + n * (weights[k] ?? 0),
+          0,
+        );
+      const kept = new Set(h.gear.filter((g) => g.equipped).map((g) => g.name));
       for (const g of [...h.gear]) {
         if (g.equipped) continue;
+        // First copy of a Level 99 exclusive stays for the collection.
+        if (full && exclusiveNames.has(g.name) && !kept.has(g.name)) {
+          kept.add(g.name);
+          continue;
+        }
         const old = h.gear.find((i) => i.equipped && i.slot === g.slot);
         if (old?.plus > 4 && old.tier === g.tier) {
           // Keep the upgraded piece and feed it stronger finds.
           if (
             donorFor(h, old, g) &&
             h.credits > 4 * infusionCost(old, g.rating).credits
-          )
-            spend("infusion", infuse(old.id, g.id));
-          else assert(scrap({ id: g.id })(h));
+          ) {
+            if (spend("infusion", infuse(old.id, g.id))) improved();
+          } else assert(scrap({ id: g.id })(h));
         } else if (!old || score(g) > score(old)) {
           assert(manage(g.id, "equip")(h));
+          improved();
           if (old) assert(scrap({ id: old.id })(h));
         } else assert(scrap({ id: g.id })(h));
         tick(900);
@@ -284,6 +411,7 @@ function simulate(seed) {
           if (address(h.place) === address(hub)) move(sites[1]);
           move(hub);
         }
+        const old = { ...h };
         const a =
           h.level >= 5 && h.superAt <= now
             ? "super"
@@ -293,7 +421,7 @@ function simulate(seed) {
         if (!strike(h, now, a, rng)) {
           if (event(h, now).seconds < 5) return;
           tick(1000);
-        }
+        } else if (full) account = afterAction(account, old, h, now);
         tick(300);
       }
       m.raidQualified++;
@@ -306,6 +434,24 @@ function simulate(seed) {
         now += 23 * 3600000;
         nextBreak += 3600000;
       }
+      if (full) {
+        heroes[active - 1] = h;
+        account = sync(account, heroes, now);
+        const due = account.holoMail.filter(claimable);
+        if (due.length) {
+          book("other");
+          for (const { id, credits, beskar } of due) {
+            const result = claimMessage(account, h, id);
+            account = result.account;
+            h = heroes[active - 1] = result.hero;
+            mailed.credits += credits;
+            mailed.beskar += beskar;
+          }
+          book("mail");
+          tick(1500);
+        }
+        rescan();
+      }
       if (h.level >= 5 && role === "Enforcer") h.spec = "Heavy Gunner";
       if (h.level >= 20) {
         if (checkIn(h, now)) tick(900);
@@ -315,6 +461,10 @@ function simulate(seed) {
       if (!marked && !h.badges.includes(2) && h.level >= 5) raid();
       for (const name of ships.slice(1))
         if (!h.inventory.includes(name) && buy(name)(h)) tick(1000);
+      // Collect Rank 10 stock before changing sides.
+      if (full && h.faction >= 0)
+        for (let i = 0; i < stock[h.faction].length; i++)
+          if (redeemStock(h, i)) tick(1000);
       if (
         h.faction < 0 ||
         (h.rep[h.faction] >= repLimit(h.level) && now >= h.pledgeUntil)
@@ -397,6 +547,7 @@ function simulate(seed) {
         act(a);
       }
       const lost = h.deaths > deaths;
+      if (lost) m.defeatWait += Math.max(0, h.restUntil - now);
       m[lost ? "tierLosses" : "tierWins"][tier]++;
       if (lost) deathsHere++;
     }
@@ -425,7 +576,8 @@ function simulate(seed) {
       ranks: h.rep.map(rank),
       at: address(h.place),
     });
-    let final = false,
+    let done,
+      final = false,
       stalled = false;
     for (let cycle = 1; ; cycle++) {
       if (cycle > 200000) throw Error(JSON.stringify([seed, marked, report()]));
@@ -460,11 +612,25 @@ function simulate(seed) {
       if (
         missing < 0 &&
         !open &&
-        h.gear.filter((g) => g.tier === 4).length === 6 &&
+        report().reds === 6 &&
         h.badges.length >= 3 &&
         h.rep.every((n) => n === maxRep)
-      )
-        break;
+      ) {
+        done ??= report().hours;
+        if (
+          exclusives.size === exclusiveNames.size ||
+          report().hours >= done + chase
+        )
+          break;
+        // Alternate between the two exclusive planets, taking Tier III.
+        const goal = [5, 6].find((planet) =>
+          sets
+            .find((s) => s.planet === planet)
+            .pieces.some((p) => !exclusives.has(p.name)),
+        );
+        grind(sites.find((p) => p.planet === (goal ?? 5)));
+        continue;
+      }
       if (missing >= 0 && missing < 9)
         grind(
           field
@@ -502,21 +668,30 @@ function simulate(seed) {
       prestige: h.rimRank,
       spent,
       cosmetics: h.cosmetics.length,
-      exclusives: h.gear.concat(h.mail).filter((g) => g.set !== undefined)
-        .length,
+      exclusives: full
+        ? [...exclusives]
+        : h.gear.concat(h.mail).filter((g) => g.set !== undefined).length,
+      catalog: seen.size,
+      factionItems: h.rewards.filter((i) => i > 8).length,
+      mailed,
+      done,
+      gearHeld: h.gear.length + h.mail.length,
       stalled,
       power: power(h),
     };
   }
   const main = play(false);
-  const hard = play(true);
+  const hard = chase ? undefined : play(true);
   active = 1;
-  checkpoint();
+  const bytes = checkpoint();
   const result = progress(heroes[0]);
   if (process.env.SAVES)
     writeFileSync(
       process.env.SAVES + "/seed" + String(seed).padStart(3, "0") + ".json",
-      JSON.stringify({ version: 7, state: { heroes, active } }),
+      JSON.stringify({
+        version: 7,
+        state: { heroes, active, profile: account },
+      }),
     );
   return {
     seed,
@@ -524,6 +699,10 @@ function simulate(seed) {
     main,
     hard,
     checks,
+    bytes,
+    battles: account?.totalBattles,
+    crew: heroes[0].crewRank,
+    inbox: account?.holoMail.length,
     progress: result.percent,
     text: result.text,
     ranks: heroes[0].rep.map(rank),

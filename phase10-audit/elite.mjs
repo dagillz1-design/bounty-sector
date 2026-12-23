@@ -1,4 +1,5 @@
 // Isolated fights with real end-of-run builds. Usage: node elite.mjs saves-dir
+// CRAFTED=1 adds a Kyber Overcharge and one Bacta Reserve to every fight.
 // PRESTIGE=n sets the heroes' Prestige rank.
 import { readFileSync, readdirSync } from "node:fs";
 import engine, { seeded } from "./engine.mjs";
@@ -33,6 +34,15 @@ for (const marked of [false, true])
             base.modules = [0, 0, 0, 0];
             base.gear = base.gear.map((g) => ({ ...g, plus: 0 }));
           }
+          // Saves can hold unused consumables. Only CRAFTED=1 may use them.
+          const crafted = !!process.env.CRAFTED;
+          base.boosts = {
+            ...base.boosts,
+            Boss: 0,
+            Loot: 0,
+            Attack: crafted ? Infinity : 0,
+          };
+          base.bacta = Number(crafted);
           let wins = 0,
             total = 0;
           for (const planet of [5, 6])

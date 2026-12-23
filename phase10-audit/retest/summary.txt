@@ -1,0 +1,248 @@
+COMPARISON, min/median/max
+
+original: 100 accounts, 100 at 100%, 3,346,555 kills, 1,700 save checks, account hours 26.76/27.36/28.91
+phase 10c: 100 accounts, 100 at 100%, 3,943,335 kills, 2,300 save checks, account hours 71.33/76.83/83.33
+new version: 100 accounts, 100 at 100%, 3,893,895 kills, 2,300 save checks, account hours 68.72/76.06/85.17
+
+main hero
+  level      101/102/102 | 99/99/99 | 99/99/99
+  wins       20,065/21,000/21,937 | 23,852/25,491/27,676 | 23,415/25,228.5/29,316
+  deaths     0/0/1 | 54/96.5/230 | 0/5/21
+  flee       433/594/944 | 551/883.5/2,143 | 599/1,116/2,571
+  hours      17.62/18.09/19.22 | 39.04/41.55/47.06 | 38.29/40.78/49.57
+  credits    7,435,469/9,611,926/10,814,441 | 42,005/821,332/1,718,279 | 9,124/698,905.5/1,123,468
+  lp         608,042/642,845/685,968 | 675,130/872,292/1,082,802 | 100,576/104,466/137,400
+  beskar     542/584/618 | 117/189.5/323 | 50/197.5/310
+  firstRed   2/4/4 | 50/51/60 | 50/51/60
+  fullRed    15/33/76 | 59/61/65 | 54/61/67
+  maxRepAt   23/24/25 | 62/65/69 | 62/66/71
+  prestige   0/0/0 | 1/1/2 | 1/1/2
+  hours to 5   0.26/0.31/0.32 | 0.27/0.29/0.31 | 0.26/0.29/0.31
+  hours to 10  0.57/0.59/0.63 | 0.74/0.81/0.89 | 0.75/0.8/0.89
+  hours to 20  1.43/1.49/1.56 | 1.86/2/2.21 | 1.86/1.99/2.24
+  hours to 25  2.06/2.13/2.23 | 2.56/2.75/3.04 | 2.59/2.73/3.03
+  hours to 50  5.65/5.87/6.1 | 11.28/12.16/13.93 | 11.29/12.16/13.5
+  hours to 68  8.95/9.3/9.69 | 19.65/21.35/23.91 | 20.19/21.96/26.23
+  hours to 90  13.39/13.9/14.49 | 31.16/33.54/37.52 | 30.84/33.14/39.89
+  hours to 99  15.48/16.06/16.76 | 36.76/39.21/44.76 | 35.83/38.35/47.13
+  Bounty Hunter  18.08 h, 0 defeats | 41.76 h, 77.5 defeats | 40.09 h, 4 defeats
+  Enforcer       18.59 h, 0 defeats | 41.7 h, 101 defeats | 42.01 h, 6 defeats
+  Smuggler       17.79 h, 0 defeats | 41.09 h, 106 defeats | 40.35 h, 5 defeats
+
+hard hero
+  level      50/50/50 | 50/50/50 | 50/50/50
+  wins       12,096/12,761/13,084 | 11,729/13,848.5/16,896 | 11,517/13,788/17,415
+  deaths     0/0/0 | 0/4/26 | 0/4.5/27
+  flee       1,642/1,986/2,235 | 592/916.5/1,425 | 534/931.5/1,402
+  hours      8.98/9.33/9.79 | 30.39/34.62/40.89 | 29.76/34.29/41.25
+  credits    2,156,859/2,588,921.5/2,829,892 | 768,751/1,270,808/2,446,605 | 762,809/1,299,721.5/2,538,164
+  lp         188,046/198,418/220,257 | 79,615/138,404/244,472 | 73,010/134,534/238,523
+  beskar     325/353.5/380 | 265/318/401 | 254/314/439
+  firstRed   2/3/3 | 0/0/50 | 0/0/0
+  fullRed    0/25/49 | 0/0/0 | 0/0/0
+  maxRepAt   19/19/20 | 0/0/0 | 0/0/0
+  prestige   0/0/0 | 0/0/0 | 0/0/0
+  hours to 5   0.31/0.33/0.35 | 0.35/0.38/0.44 | 0.34/0.38/0.43
+  hours to 10  0.72/0.75/0.8 | 1.32/1.42/1.94 | 1.3/1.44/1.87
+  hours to 20  2.01/2.11/2.24 | 3.68/4.23/5.22 | 3.61/4.23/5.5
+  hours to 25  2.88/3.02/3.21 | 6.2/7.12/9.15 | 6.32/7.25/9.45
+  hours to 50  8.98/9.33/9.79 | 30.39/34.62/40.89 | 29.76/34.29/41.25
+  Bounty Hunter  9.24 h, 0 defeats | 34.96 h, 4.5 defeats | 33.67 h, 7.5 defeats
+  Enforcer       9.65 h, 0 defeats | 34.06 h, 3 defeats | 34.01 h, 4 defeats
+  Smuggler       9.28 h, 0 defeats | 35.11 h, 5 defeats | 34.92 h, 4 defeats
+
+NEW VERSION DETAIL
+
+main: stalled 0
+  cosmetics 2/2/3
+  modules [('4444', 100)]
+  plus 49/54/59
+  bacta 28/58/202
+  defeatWait 0/73,500/308,700
+  drops 2/6/13
+  catalog 142/145/150
+  factionItems 6/6/6
+  gearHeld 8/12/19
+  tier wins [431218, 842935, 1235212, 4555, 600] losses [0, 1, 552, 2, 0]
+  heroes without a defeat 12
+  exclusives found 2/6/13
+  mail credits 25,350/26,750/33,050 beskar 5/5/7
+  longest wait for better gear, hours 1.98/3.97/11.2 starting level 34/76/92 ending 41/84/98
+  gear improvements levels 1-10 31/41.5/53
+  gear improvements levels 11-25 12/21/33
+  gear improvements levels 26-33 7/15/24
+  gear improvements levels 34-49 2/7/15
+  gear improvements levels 50-65 7/14/20
+  gear improvements levels 66-80 3/9/16
+  gear improvements levels 81-98 0/4/9
+  earned credits 20,997,268/26,414,310/32,493,275 left 9,124/698,905.5/1,123,468
+    spent on modules 3,980,000/3,980,000/3,980,000
+    spent on upgrades 7,072,700/9,628,600/13,331,800
+    spent on infusion 1,052,680/1,898,510/2,743,200
+    spent on crafting 0/800,000/1,200,000
+    spent on shop 5,600,000/7,437,500/13,335,000
+    spent on cosmetics 1,250,000/1,250,000/2,750,000
+  earned lp 1,073,644/1,221,282/1,486,283 left 100,576/104,466/137,400
+    spent on modules 234,000/234,000/234,000
+    spent on upgrades 0/0/0
+    spent on infusion 0/0/0
+    spent on crafting 0/0/0
+    spent on shop 736,000/882,500/1,149,000
+    spent on cosmetics 0/0/0
+  earned beskar 721/775.5/907 left 50/197.5/310
+    spent on modules 0/0/0
+    spent on upgrades 40/90/190
+    spent on infusion 0/0/0
+    spent on crafting 0/40/60
+    spent on shop 131/175/316
+    spent on cosmetics 125/125/225
+  bought Bacta Reserve 31/61/205
+  bought Beskar Cache 9/12/17
+  bought Boss Hunter stim 30/44/53
+  bought Contraband Magnet 19/28/44
+  bought Kyber Overcharge 21/30/45
+  bought Sector Scan reset chip 7/16/30
+  bought scans 7/16/30
+  level 2: hours 0.06/0.06/0.07 defeats 0 reds 0 credits 896 lp 30
+  level 5: hours 0.26/0.29/0.31 defeats 0 reds 0 credits 4,139.5 lp 244
+  level 10: hours 0.75/0.8/0.89 defeats 0 reds 0 credits 19,128 lp 274
+  level 15: hours 1.25/1.39/1.61 defeats 0 reds 0 credits 8,231 lp 446.5
+  level 20: hours 1.86/1.99/2.24 defeats 0 reds 0 credits 17,196.5 lp 3,836.5
+  level 25: hours 2.59/2.73/3.03 defeats 0 reds 0 credits 45,444.5 lp 10,951
+  level 30: hours 3.58/3.82/4.06 defeats 0 reds 0 credits 33,189 lp 32,578
+  level 40: hours 6.98/7.39/7.9 defeats 0 reds 0 credits 280,754 lp 71,151.5
+  level 50: hours 11.29/12.16/13.5 defeats 0 reds 0 credits 1,225,927.5 lp 128,017
+  level 68: hours 20.19/21.96/26.23 defeats 5 reds 6 credits 551,434 lp 68,624
+  level 75: hours 23.61/25.5/29.7 defeats 5 reds 6 credits 892,885.5 lp 72,932.5
+  level 90: hours 30.84/33.14/39.89 defeats 5 reds 6 credits 1,225,577 lp 108,224
+  level 99: hours 35.83/38.35/47.13 defeats 5 reds 6 credits 279,410.5 lp 113,273.5
+
+hard: stalled 0
+  cosmetics 0/0/0
+  modules [('4444', 72), ('3444', 28)]
+  plus 24/24/24
+  bacta 0/0/0
+  defeatWait 0/66,150/396,900
+  drops 0/0/0
+  catalog 114/114/114
+  factionItems 0/0/0
+  gearHeld 6/6/6
+  tier wins [97264, 221572, 1060518, 21, 0] losses [2, 57, 514, 0, 0]
+  heroes without a defeat 8
+  exclusives found 0/0/0
+  mail credits 21,000/23,800/28,700 beskar 4/5/6
+  longest wait for better gear, hours 2.2/5.89/14.82 starting level 29/38/46 ending 34/43/49
+  gear improvements levels 1-10 35/45/58
+  gear improvements levels 11-25 13/27/39
+  gear improvements levels 26-33 5/13/25
+  gear improvements levels 34-49 2/8/14
+  gear improvements levels 50-65 0/0/0
+  gear improvements levels 66-80 0/0/0
+  gear improvements levels 81-98 0/0/0
+  earned credits 5,322,647/6,549,447/8,035,479 left 762,809/1,299,721.5/2,538,164
+    spent on modules 3,230,000/3,980,000/3,980,000
+    spent on upgrades 1,113,700/1,504,600/2,210,100
+    spent on infusion 0/0/0
+    spent on crafting 0/0/0
+    spent on shop 0/0/215,000
+    spent on cosmetics 0/0/0
+  earned lp 283,171/357,907/472,523 left 73,010/134,534/238,523
+    spent on modules 194,000/234,000/234,000
+    spent on upgrades 0/0/0
+    spent on infusion 0/0/0
+    spent on crafting 0/0/0
+    spent on shop 0/0/11,000
+    spent on cosmetics 0/0/0
+  earned beskar 340/409/536 left 254/314/439
+    spent on modules 0/0/0
+    spent on upgrades 0/0/0
+    spent on infusion 0/0/0
+    spent on crafting 0/0/0
+    spent on shop 0/0/5
+    spent on cosmetics 0/0/0
+  bought Bacta Reserve 0/0/1
+  bought Boss Hunter stim 0/0/1
+  bought Contraband Magnet 0/0/1
+  bought Kyber Overcharge 0/0/1
+  bought Sector Scan reset chip 0/0/1
+  level 2: hours 0.07/0.07/0.07 defeats 0 reds 0 credits 690 lp 22.5
+  level 5: hours 0.34/0.38/0.43 defeats 0 reds 0 credits 4,272 lp 206.5
+  level 10: hours 1.3/1.44/1.87 defeats 0 reds 0 credits 37,331.5 lp 323.5
+  level 15: hours 2.38/2.61/3.1 defeats 0 reds 0 credits 11,560 lp 681.5
+  level 20: hours 3.61/4.23/5.5 defeats 0 reds 0 credits 58,076 lp 2,408.5
+  level 25: hours 6.32/7.25/9.45 defeats 1 reds 0 credits 184,457.5 lp 1,935.5
+  level 30: hours 9.48/10.37/12.57 defeats 3 reds 0 credits 70,125 lp 30,607
+  level 40: hours 18.66/20.96/23.97 defeats 4 reds 0 credits 1,054,676.5 lp 88,586
+  level 50: hours 29.76/34.29/41.25 defeats 4.5 reds 0 credits 1,299,721.5 lp 134,534
+
+save size bytes: original 22,678/23,720.5/24,093 new 36,653/37,873/39,730
+crew rank at the end Counter({3: 100}) inbox 50/50/50 battles counted 38,292/41,158/46,325
+
+CONTROLS, same seeds
+  10C player on the new version: 24 accounts, 24 at 100%, account hours 73.14/75.59/80.35, level 99 39.65 h, main 41.97 h, main defeats 93.5, Death Mark defeats 3, lp left 869,508
+    phase 10c, same seeds: 24 accounts, 24 at 100%, account hours 71.58/76.9/83.33, level 99 39.58 h, main 41.89 h, main defeats 109, Death Mark defeats 3.5, lp left 858,357
+    new version, same seeds: 24 accounts, 24 at 100%, account hours 69.35/75.8/82.36, level 99 38.1 h, main 40.6 h, main defeats 4, Death Mark defeats 4, lp left 107,325.5
+  no crafted consumables: 12 accounts, 12 at 100%, account hours 70.4/75.19/81.95, level 99 39.04 h, main 41.36 h, main defeats 81, Death Mark defeats 4.5, lp left 102,553.5
+    phase 10c, same seeds: 12 accounts, 12 at 100%, account hours 71.71/77.19/83.33, level 99 39.71 h, main 42.01 h, main defeats 112.5, Death Mark defeats 3.5, lp left 838,277
+    new version, same seeds: 12 accounts, 12 at 100%, account hours 69.35/75.56/81.27, level 99 38.18 h, main 40.63 h, main defeats 2.5, Death Mark defeats 6, lp left 106,327
+  random targets, never flees, 10C player: 6 accounts, 6 at 100%, account hours 77.84/79.2/84.74, level 99 38.84 h, main 41.14 h, main defeats 817.5, Death Mark defeats 278.5, lp left 816,282
+    phase 10c, same seeds: 6 accounts, 6 at 100%, account hours 71.71/76.12/83.33, level 99 40.03 h, main 42.35 h, main defeats 146.5, Death Mark defeats 3, lp left 830,351
+    new version, same seeds: 6 accounts, 6 at 100%, account hours 69.35/75.56/78.63, level 99 38.44 h, main 40.88 h, main defeats 2.5, Death Mark defeats 6, lp left 103,920.5
+    careful 10C player, same seeds: 6 accounts, 6 at 100%, account hours 74.07/75.4/78.29, level 99 39.64 h, main 42.01 h, main defeats 102.5, Death Mark defeats 2, lp left 856,846
+  no spending, 10C player: 6 accounts, 6 at 100%, account hours 88.38/93.79/103.36, level 99 48.13 h, main 50.5 h, main defeats 202.5, Death Mark defeats 2.5, lp left 1,155,968.5
+    phase 10c, same seeds: 6 accounts, 6 at 100%, account hours 71.71/76.12/83.33, level 99 40.03 h, main 42.35 h, main defeats 146.5, Death Mark defeats 3, lp left 830,351
+    new version, same seeds: 6 accounts, 6 at 100%, account hours 69.35/75.56/78.63, level 99 38.44 h, main 40.88 h, main defeats 2.5, Death Mark defeats 6, lp left 103,920.5
+
+collection hunt: 12 heroes, all 18 exclusives 12 hours from level 99 3.45/4.41/5.83 hours after completion 1.08/1.97/3.38
+
+elite win rate: original rules / 10C invested / new version / new version with Overcharge and Bacta, [180000, 180000, 180000, 180000] fights
+  Standard 0 3 primary 67.8% 84.2% 79.3% 100.0%
+  Standard 0 3 standard 99.8% 100.0% 100.0% 100.0%
+  Standard 0 3 defensive 100.0% 100.0% 100.0% 100.0%
+  Standard 0 3 super only 99.3% 99.9% 100.0% 100.0%
+  Standard 0 3 prepared 100.0% 100.0% 100.0% 100.0%
+  Standard 0 4 primary 0.9% 7.8% 3.9% 74.2%
+  Standard 0 4 standard 67.4% 85.6% 83.9% 100.0%
+  Standard 0 4 defensive 68.4% 88.0% 84.9% 100.0%
+  Standard 0 4 super only 68.2% 82.9% 84.6% 99.9%
+  Standard 0 4 prepared 100.0% 100.0% 100.0% 100.0%
+  Standard 0 5 primary 0.0% 0.0% 0.0% 5.2%
+  Standard 0 5 standard 0.2% 19.2% 13.9% 73.6%
+  Standard 0 5 defensive 0.5% 22.1% 16.9% 77.2%
+  Standard 0 5 super only 4.6% 31.5% 28.3% 77.0%
+  Standard 0 5 prepared 98.0% 100.0% 100.0% 100.0%
+  Standard 100 3 primary 38.4% 54.8% 45.9% 98.8%
+  Standard 100 3 standard 99.3% 100.0% 99.9% 100.0%
+  Standard 100 3 defensive 99.4% 99.9% 100.0% 100.0%
+  Standard 100 3 super only 97.6% 99.6% 99.9% 100.0%
+  Standard 100 3 prepared 100.0% 100.0% 100.0% 100.0%
+  Standard 100 4 primary 0.1% 0.8% 0.4% 40.2%
+  Standard 100 4 standard 47.6% 67.2% 63.6% 98.7%
+  Standard 100 4 defensive 49.2% 69.4% 66.5% 99.5%
+  Standard 100 4 super only 55.3% 68.6% 69.1% 98.3%
+  Standard 100 4 prepared 100.0% 100.0% 100.0% 100.0%
+  Standard 100 5 primary 0.0% 0.0% 0.0% 0.4%
+  Standard 100 5 standard 0.0% 7.0% 5.9% 49.9%
+  Standard 100 5 defensive 0.0% 7.8% 6.6% 54.4%
+  Standard 100 5 super only 1.6% 19.7% 16.3% 59.2%
+  Standard 100 5 prepared 94.8% 100.0% 100.0% 100.0%
+  Death Mark 0 4 primary 0.0% 0.0% 0.0% 0.0%
+  Death Mark 0 4 standard 6.6% 11.9% 11.7% 44.2%
+  Death Mark 0 4 defensive 8.8% 19.5% 16.3% 62.2%
+  Death Mark 0 4 super only 16.9% 26.9% 23.2% 57.6%
+  Death Mark 0 4 prepared 93.6% 99.6% 99.6% 100.0%
+  Death Mark 0 5 primary 0.0% 0.0% 0.0% 0.0%
+  Death Mark 0 5 standard 0.0% 0.0% 0.0% 3.6%
+  Death Mark 0 5 defensive 0.0% 0.3% 0.2% 9.0%
+  Death Mark 0 5 super only 0.0% 1.8% 1.1% 15.4%
+  Death Mark 0 5 prepared 53.5% 88.5% 88.4% 99.9%
+  Death Mark 100 4 primary 0.0% 0.0% 0.0% 0.0%
+  Death Mark 100 4 standard 3.9% 8.4% 7.9% 30.1%
+  Death Mark 100 4 defensive 4.0% 10.1% 8.8% 42.4%
+  Death Mark 100 4 super only 10.0% 19.2% 14.1% 47.6%
+  Death Mark 100 4 prepared 87.8% 96.9% 97.2% 100.0%
+  Death Mark 100 5 primary 0.0% 0.0% 0.0% 0.0%
+  Death Mark 100 5 standard 0.0% 0.0% 0.0% 1.7%
+  Death Mark 100 5 defensive 0.0% 0.0% 0.0% 3.1%
+  Death Mark 100 5 super only 0.0% 1.1% 0.4% 10.7%
+  Death Mark 100 5 prepared 41.8% 75.3% 74.9% 99.7%

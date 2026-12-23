@@ -19,14 +19,16 @@ const root = pathToFileURL(
     "/",
 ).href;
 const files =
-  "hero combat syndicates world endgame economy backup loot workbench progression shipyard wallet cosmetics".split(
+  "hero combat syndicates world endgame economy backup loot workbench progression shipyard wallet cosmetics profile crew data/lootCatalog".split(
     " ",
   );
 const modules = {};
 for (const f of files)
   modules[f] = await import(root + f + ".ts").catch((e) => {
-    // Added in Phase 10B and 10C. Earlier revisions lack them.
-    if (!["progression", "shipyard", "wallet", "cosmetics"].includes(f))
+    // Added in Phase 10B and later. Earlier revisions lack them.
+    if (
+      !/^(progression|shipyard|wallet|cosmetics|profile|crew|data.*)$/.test(f)
+    )
       throw e;
     return {};
   });
