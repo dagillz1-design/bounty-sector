@@ -116,6 +116,8 @@ try {
     await tap(zone);
     await tap(site);
     await fit();
+    // Leaving a fight starts the 15-second Phase 10A recovery.
+    await p.locator(".start:enabled").waitFor({ timeout: 17000 });
     await tap("Patrol Sector");
     await fit();
     await p.locator(".foe img").evaluate((i) => i.decode());

@@ -1,0 +1,124 @@
+accounts 100 save checks 2300 kills 1647618
+account hours min/median/max 29.25 30.91 33.73
+
+main: reached goal 100/100, deathless 0, deaths min 26 max 119
+ median level 101.0
+ median wins 11448.5
+ median deaths 60.0
+ median hours 18.48
+ median flee 494.5
+ median hub 1945.5
+ median cover 6925.5
+ median heavy 5016.0
+ median super 353.5
+ median ambush 231.5
+ median credits 10689529.5
+ median lp 430144.5
+ median firstRed 4.0
+ median fullRed 35.5
+ median reds 6.0
+ median power 1355.0
+ tier wins [334790, 369143, 439999, 1420, 600] losses [0, 0, 6111, 9, 4]
+  Bounty Hunter 34 hours 18.48 deaths 45.5
+  Enforcer 33 hours 18.65 deaths 70
+  Smuggler 33 hours 18.06 deaths 63
+  level 2 kills 5.0 hours 0.07 deaths 0.0
+  level 5 kills 65.0 hours 0.3 deaths 0.0
+  level 10 kills 300.0 hours 0.55 deaths 0.0
+  level 15 kills 697.0 hours 0.92 deaths 0.0
+  level 20 kills 1235.5 hours 1.38 deaths 0.0
+  level 25 kills 1855.0 hours 1.91 deaths 0.0
+  level 30 kills 2495.5 hours 2.44 deaths 0.0
+  level 40 kills 3506.0 hours 3.57 deaths 0.0
+  level 50 kills 4634.0 hours 4.93 deaths 0.0
+  level 68 kills 6516.5 hours 8.49 deaths 15.0
+  level 75 kills 7207.5 hours 10.03 deaths 24.0
+  level 90 kills 8768.0 hours 13.63 deaths 47.0
+  level 99 kills 9872.5 hours 16.18 deaths 60.0
+
+hard: reached goal 100/100, deathless 1, deaths min 0 max 11
+ median level 50.0
+ median wins 5014.0
+ median deaths 4.0
+ median hours 12.27
+ median flee 370.0
+ median hub 3413.0
+ median cover 7066.0
+ median heavy 2210.5
+ median super 239.0
+ median ambush 0.0
+ median credits 2998024.5
+ median lp 126300.0
+ median firstRed 4.0
+ median fullRed 18.0
+ median reds 6.0
+ median power 1083.0
+ tier wins [35585, 75817, 390259, 5, 0] losses [0, 12, 452, 0, 0]
+  Bounty Hunter 34 hours 12.32 deaths 6.5
+  Enforcer 33 hours 12.3 deaths 3
+  Smuggler 33 hours 12.23 deaths 4
+  level 2 kills 8.0 hours 0.08 deaths 0.0
+  level 5 kills 89.0 hours 0.37 deaths 0.0
+  level 10 kills 414.5 hours 0.86 deaths 0.0
+  level 15 kills 680.0 hours 1.54 deaths 0.0
+  level 20 kills 1095.0 hours 2.56 deaths 1.0
+  level 25 kills 1653.0 hours 3.84 deaths 1.0
+  level 30 kills 2288.0 hours 5.38 deaths 2.5
+  level 40 kills 3578.0 hours 8.62 deaths 3.0
+  level 50 kills 5014.0 hours 12.27 deaths 4.0
+
+elite fights 180000 before, 180000 after
+  Standard 0 3 primary | before 67.8% | after 67.8%
+  Standard 0 3 standard | before 99.8% | after 99.8%
+  Standard 0 3 defensive | before 100.0% | after 100.0%
+  Standard 0 3 super only | before 99.3% | after 99.3%
+  Standard 0 3 prepared | before 100.0% | after 100.0%
+  Standard 0 4 primary | before 0.9% | after 2.8%
+  Standard 0 4 standard | before 67.4% | after 79.3%
+  Standard 0 4 defensive | before 68.4% | after 82.6%
+  Standard 0 4 super only | before 68.2% | after 79.1%
+  Standard 0 4 prepared | before 100.0% | after 100.0%
+  Standard 0 5 primary | before 0.0% | after 0.0%
+  Standard 0 5 standard | before 0.2% | after 13.8%
+  Standard 0 5 defensive | before 0.5% | after 18.1%
+  Standard 0 5 super only | before 4.6% | after 30.1%
+  Standard 0 5 prepared | before 98.0% | after 100.0%
+  Standard 100 3 primary | before 38.4% | after 37.6%
+  Standard 100 3 standard | before 99.3% | after 99.4%
+  Standard 100 3 defensive | before 99.4% | after 99.4%
+  Standard 100 3 super only | before 97.6% | after 97.6%
+  Standard 100 3 prepared | before 100.0% | after 100.0%
+  Standard 100 4 primary | before 0.1% | after 0.3%
+  Standard 100 4 standard | before 47.6% | after 63.8%
+  Standard 100 4 defensive | before 49.2% | after 66.2%
+  Standard 100 4 super only | before 55.3% | after 65.8%
+  Standard 100 4 prepared | before 100.0% | after 100.0%
+  Standard 100 5 primary | before 0.0% | after 0.0%
+  Standard 100 5 standard | before 0.0% | after 6.2%
+  Standard 100 5 defensive | before 0.0% | after 7.7%
+  Standard 100 5 super only | before 1.6% | after 19.8%
+  Standard 100 5 prepared | before 94.8% | after 99.9%
+  Death Mark 0 4 primary | before 0.0% | after 0.0%
+  Death Mark 0 4 standard | before 6.6% | after 13.4%
+  Death Mark 0 4 defensive | before 8.8% | after 17.0%
+  Death Mark 0 4 super only | before 16.9% | after 27.2%
+  Death Mark 0 4 prepared | before 93.6% | after 96.0%
+  Death Mark 0 5 primary | before 0.0% | after 0.0%
+  Death Mark 0 5 standard | before 0.0% | after 0.0%
+  Death Mark 0 5 defensive | before 0.0% | after 0.4%
+  Death Mark 0 5 super only | before 0.0% | after 1.9%
+  Death Mark 0 5 prepared | before 53.5% | after 78.3%
+  Death Mark 100 4 primary | before 0.0% | after 0.0%
+  Death Mark 100 4 standard | before 3.9% | after 8.4%
+  Death Mark 100 4 defensive | before 4.0% | after 9.3%
+  Death Mark 100 4 super only | before 10.0% | after 16.8%
+  Death Mark 100 4 prepared | before 87.8% | after 91.4%
+  Death Mark 100 5 primary | before 0.0% | after 0.0%
+  Death Mark 100 5 standard | before 0.0% | after 0.0%
+  Death Mark 100 5 defensive | before 0.0% | after 0.0%
+  Death Mark 100 5 super only | before 0.0% | after 0.7%
+  Death Mark 100 5 prepared | before 41.8% | after 65.1%
+
+random-target control accounts 6 complete 6
+  main median hours 16.73 median deaths 427.0
+  hard median hours 11.83 median deaths 124.0

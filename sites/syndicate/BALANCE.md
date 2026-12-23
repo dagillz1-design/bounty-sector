@@ -13,3 +13,7 @@ The seeded marathon test runs 300 fresh Smuggler duels per tier per checkpoint a
 | 99 | Red | 13% | 35% | 30% |
 
 These measure a standard target at a representative location with evenly distributed perks. Tier I uses primary attacks. Tier II opens with ion fire. Tier III and above spend extra cells and one heavy round, which can reduce incoming damage below Tier II. No cover or supers are used in these samples. Tier I and II at 99 are synthetic comparisons because endgame spawns start at Tier III. A separate Tier V test uses Heavy Gunner and stocked ordnance to confirm a prepared build can win.
+
+## Phase 10A
+
+Tier IV is now 4.2× HP and 2.55× Attack, Tier V 6.0× and 3.1×. The table above covers Tiers I–III, whose multipliers did not change. See [PHASE_10.md](../../PHASE_10.md) for tier floors, Flee, quotas and measured win rates.

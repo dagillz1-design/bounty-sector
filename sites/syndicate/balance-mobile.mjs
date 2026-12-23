@@ -118,7 +118,7 @@ try {
     .catch(() => {});
   await p.waitForFunction(() =>
     JSON.parse(localStorage["syndicate-account-v7"]).state.heroes.every(
-      (h) => h.balance === 1,
+      (h) => h.balance === 1 && h.elites,
     ),
   );
   const roster = await read();
