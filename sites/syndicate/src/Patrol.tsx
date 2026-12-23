@@ -1,5 +1,6 @@
 import { clearText, minTier } from "./world";
 import { Loadouts } from "./Workbench";
+import { HeroStats } from "./Market";
 import { PortraitViewer } from "./Portrait";
 import { equipped, power, redChance } from "./loot";
 import { nextGoal } from "./progression";
@@ -458,6 +459,9 @@ export function Profile({ h, go }: Props) {
       <button className="row" onClick={() => go("My Inventory")}>
         Power {power(h)} · My Inventory ›
       </button>
+      <div className="market pb-0!">
+        <HeroStats h={h} />
+      </div>
       <h2>Subclasses · Level 5</h2>
       {specs[h.role].map((s) => (
         <button
@@ -484,7 +488,7 @@ export function Profile({ h, go }: Props) {
           Resume combat
         </button>
       )}
-      <button className="create" onClick={() => go("Menu")}>
+      <button className="create" onClick={() => go("Switch Profile")}>
         Hero roster
       </button>
     </>

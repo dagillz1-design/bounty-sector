@@ -195,6 +195,7 @@ export function kit() {
     claimed: false,
     missions: 0,
     emblem: false,
+    crewRank: 0,
   };
 }
 export const rollBonus = (rating: number) =>
@@ -348,8 +349,11 @@ export function boost(h: Hero, key: "XP" | "Credits") {
   return key === "XP"
     ? (h.faction === 2 ? 10 : 0) +
         Number(h.badges.includes(0)) +
-        Number(h.badges.includes(3))
-    : (h.faction === 0 ? 10 : 0) + Number(h.badges.includes(1));
+        Number(h.badges.includes(3)) +
+        Number(h.crewRank >= 2)
+    : (h.faction === 0 ? 10 : 0) +
+        Number(h.badges.includes(1)) +
+        Number(h.crewRank >= 1);
 }
 export function nav(h: Hero, amount: number) {
   const tenths =

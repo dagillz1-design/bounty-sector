@@ -15,7 +15,10 @@ try {
   p.setDefaultTimeout(4000);
   const tap = (s) => p.getByText(s, { exact: true }).first().tap();
   const skip = () => tap("Skip Intro >>");
-  const menu = () => p.getByLabel("Menu", { exact: true }).tap();
+  const menu = async () => {
+    await p.getByLabel("Menu", { exact: true }).tap();
+    await p.getByRole("navigation").getByText("Settings").tap();
+  };
   const goto = () => p.goto(process.env.TEST_URL || "http://127.0.0.1:3000/");
   const title = "Star Wars: Bounty Sector";
   const checkStart = async () => {

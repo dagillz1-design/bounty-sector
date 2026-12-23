@@ -58,6 +58,7 @@ try {
   await p.goto(process.env.TEST_URL || "http://127.0.0.1:3000");
   await tap("Create Hero");
   await p.getByLabel("Menu", { exact: true }).tap();
+  await p.getByRole("navigation").getByText("Settings").tap();
   const sound = p.getByLabel("Sound", { exact: true });
   assert(await sound.isChecked());
   await sound.uncheck();
@@ -103,6 +104,7 @@ try {
   assert.equal(await p.evaluate(() => pews), 0);
   await tap("Home");
   await p.getByLabel("Menu", { exact: true }).tap();
+  await p.getByRole("navigation").getByText("Settings").tap();
   await sound.check();
   await seed(10000);
   await p.evaluate(() => (Math.random = () => 0.5));

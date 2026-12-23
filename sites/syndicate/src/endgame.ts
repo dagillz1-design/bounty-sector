@@ -20,12 +20,16 @@ const bosses = [
   ["Rogue AT-AT Walker", "Corellia"],
   ["Hutt Armored Gunship", "Nar Shaddaa"],
 ];
+export function bossAt(hour: number) {
+  const [name, planet] = bosses[hour % 3];
+  return { name, planet };
+}
 // Never below the 2% share, so no hero is capped out before qualifying.
 export const raidLimit = (level: number) =>
   level < 20 ? 12000 : Math.min(bossHP, level * 3000);
 export function event(h: Hero, now: number) {
   const hour = Math.floor(now / hourMs);
-  const [name, planet] = bosses[hour % 3];
+  const { name, planet } = bossAt(hour);
   const mine = h.raid.hour === hour ? h.raid : { damage: 0, hits: 0 };
   const { damage, hits } = mine;
   const hunters = Math.min(

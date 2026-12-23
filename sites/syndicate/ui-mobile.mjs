@@ -89,6 +89,7 @@ try {
   await check("mission", () => tap("Claim mission"));
   await tap("Home");
   await p.getByLabel("Menu", { exact: true }).tap();
+  await p.getByRole("navigation").getByText("Settings").tap();
   await p.getByLabel("Sound", { exact: true }).uncheck();
   await checkMute();
   async function checkMute() {

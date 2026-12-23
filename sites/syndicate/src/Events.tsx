@@ -1,5 +1,5 @@
 import { heavyShot, primaryShot } from "./soundEngine";
-import { maxHP } from "./combat";
+import { defeatMs, maxHP } from "./combat";
 import { Loadouts } from "./Workbench";
 import { useEffect, useState } from "react";
 import { ChevronRight, Crosshair, Skull } from "lucide-react";
@@ -130,8 +130,8 @@ export function Raid({ h, go }: Props) {
           : "Every attack draws return fire. Heavy attacks cost one round."}
       </p>
       <small className="px-4">
-        Burst attacks reduce exposure. Defeat returns you to Mos Eisley for 10
-        seconds.
+        Burst attacks reduce exposure. Defeat returns you to Mos Eisley for{" "}
+        {defeatMs / 1000} seconds.
       </small>
       <h2>Rewards earned this hour</h2>
       <div className="stock">

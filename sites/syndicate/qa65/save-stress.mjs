@@ -13,6 +13,7 @@ const ctx = await browser.newContext({
   viewport: { width: 360, height: 740 },
 });
 ctx.setDefaultTimeout(6000);
+await ctx.addInitScript(() => localStorage.setItem("outer-rim-intro", "off"));
 const p = await ctx.newPage(),
   errors = [];
 p.on("pageerror", (e) => errors.push(e.name));
@@ -86,6 +87,7 @@ try {
   await p.evaluate(() => localStorage.removeItem("pad"));
   await p.reload();
   await p.getByLabel("Menu", { exact: true }).tap();
+  await p.getByRole("navigation").getByText("Settings").tap();
   await tap(p, "Import Save");
   const h = seed.state.heroes[0];
   h.level = 1;

@@ -56,6 +56,7 @@ import { gates, rarityCap } from "./progression";
 import "./market.css";
 export const pages = [
   ...vendors,
+  "My Gear",
   "My Inventory",
   "Dossiers",
   "Sector scan",
@@ -68,6 +69,25 @@ const boostNames: Record<keyof Hero["boosts"], string> = {
   Attack: "Kyber Overcharge",
   Loot: "Contraband Magnet",
 };
+export function HeroStats({ h }: { h: Hero }) {
+  return (
+    <div className="stock">
+      {h.hp}/{maxHP(h)} HP · {h.cells} Special Cells · {h.ordnance} Heavy
+      Ordnance
+      <small>
+        {Object.entries(stats(h))
+          .map(([k, v]) => k + " " + v + (k === "Defense" ? "" : "%"))
+          .join(" · ")}
+      </small>
+      <small>
+        Attack {attackPower(h)} · Defense reduces hits by{" "}
+        {Math.min(80, Math.round(100 - 10000 / (100 + 1.4 * stats(h).Defense)))}
+        % · Evade cap 15%
+      </small>
+      <small>{h.inventory.join(" · ")}</small>
+    </div>
+  );
+}
 function Hangar({ h, run }: { h: Hero; run: (t: Transaction) => void }) {
   return (
     <>
@@ -247,7 +267,7 @@ export function Market({
       ? { credits: h.credits, lp: h.lp }
       : page === vendors[8]
         ? { lp: h.lp }
-        : page === vendors[9]
+        : page === vendors[9] || page === "My Gear"
           ? { credits: h.credits, salvage: h.salvage, beskar: h.beskar }
           : { credits: h.credits, marks: h.marks, beskar: h.beskar };
   const funds = balanceText(held);
@@ -256,6 +276,36 @@ export function Market({
     <section className="market">
       <div className="funds">{funds}</div>
       {message && <div role="status">{message}</div>}
+      {page === "My Gear" && (
+        <>
+          <Loadouts h={h} />
+          <h2>Equipped loadout · Power {power(h)}</h2>
+          <p>Open an item to upgrade, infuse or reroll it at the workbench.</p>
+          {slots.map((name, i) => {
+            const g = equipped(h, i);
+            return g ? (
+              <Item key={i} g={g} h={h} run={run} />
+            ) : (
+              <button
+                key={i}
+                className="row"
+                onClick={() => go("My Inventory")}
+              >
+                <span>
+                  Standard issue
+                  <small>{name} · Choose from the Cargo Hold</small>
+                </span>
+              </button>
+            );
+          })}
+          <button className="row" onClick={() => go("My Inventory")}>
+            Bike · {h.bike === -1 ? "None equipped" : bikes[h.bike].name}
+          </button>
+          <button className="create" onClick={() => go("My Inventory")}>
+            Open Cargo Hold
+          </button>
+        </>
+      )}
       {page === "My Inventory" && (
         <>
           <Loadouts h={h} />
@@ -263,24 +313,7 @@ export function Market({
           <h2>
             Power {power(h)} · K/D {h.wins}/{h.deaths}
           </h2>
-          <div className="stock">
-            {h.hp}/{maxHP(h)} HP · {h.cells} Special Cells · {h.ordnance} Heavy
-            Ordnance
-            <small>
-              {Object.entries(stats(h))
-                .map(([k, v]) => k + " " + v + (k === "Defense" ? "" : "%"))
-                .join(" · ")}
-            </small>
-            <small>
-              Attack {attackPower(h)} · Defense reduces hits by{" "}
-              {Math.min(
-                80,
-                Math.round(100 - 10000 / (100 + 1.4 * stats(h).Defense)),
-              )}
-              % · Evade cap 15%
-            </small>
-            <small>{h.inventory.join(" · ")}</small>
-          </div>
+          <HeroStats h={h} />
           <button className="row" onClick={() => go("The Slicer")}>
             Sealed Contraband · {h.contraband} ›
           </button>

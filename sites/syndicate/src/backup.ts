@@ -11,6 +11,8 @@ import {
   names,
 } from "./combat";
 import { grant, capacity, maxPlus } from "./loot";
+import { crewPerks } from "./crew";
+import { callsignLimit, type Account } from "./profile";
 import { cosmetics } from "./cosmetics";
 import { maxTier } from "./shipyard";
 import { maxRep, ranks } from "./syndicates";
@@ -188,6 +190,7 @@ const hero = z
     claimed: flag,
     missions: n,
     emblem: flag,
+    crewRank: n.max(crewPerks.length).default(0),
   })
   .refine((h) => {
     const equipped = h.gear.filter((g) => g.equipped),
@@ -238,10 +241,52 @@ const hero = z
       new Set(equipped.map((i) => i.slot)).size === equipped.length
     );
   });
+const day = z.string().regex(/^(\d{4}-\d{2}-\d{2})?$/);
+const account = z.object({
+  callsign: z.string().trim().min(1).max(callsignLimit),
+  enlistedDate: day,
+  totalBattles: n,
+  respectCount: n.default(0),
+  streakDays: n,
+  lastLoginDate: day,
+  holoMail: z
+    .array(
+      z.object({
+        id: positive,
+        kind: z.enum(["system", "boss", "streak", "player"]),
+        from: str,
+        subject: str,
+        body: z.string().max(2000),
+        sent: n,
+        read: flag,
+        credits: n,
+        beskar: n,
+        claimed: flag,
+      }),
+    )
+    .refine((list) => new Set(list.map((m) => m.id)).size === list.length),
+  mailSerial: n,
+  reported: z.record(str, n).default({}),
+  crew: z
+    .object({
+      name: z.string().min(2).max(24),
+      tag: z.string().regex(/^[A-Z0-9]{2,4}$/),
+      motto: z.string().max(80),
+      founded: day,
+    })
+    .nullable()
+    .default(null),
+});
 const schema = z
   .object({
     version: z.literal([5, 6, 7]),
-    state: z.object({ heroes: z.array(hero), active: positive.nullable() }),
+    state: z.object({
+      heroes: z.array(hero),
+      active: positive.nullable(),
+      // Missing before the Holo-Net update. A damaged profile must never lock
+      // a player out of their heroes, so it is enlisted again instead.
+      profile: account.optional().catch(undefined),
+    }),
   })
   .refine(
     ({ state: s }) =>
@@ -251,10 +296,15 @@ const schema = z
         : s.active === null),
   );
 
-export type Save = { heroes: Hero[]; active: number | null };
+export type Save = {
+  heroes: Hero[];
+  active: number | null;
+  profile?: Account;
+};
 export function validate(raw: unknown): Save {
-  const { active, heroes } = schema.parse(raw).state;
+  const { active, heroes, profile } = schema.parse(raw).state;
   const parsed: Save = { active, heroes: heroes.map(upgrade) };
+  if (profile) parsed.profile = profile;
   for (const h of parsed.heroes) if (h.spec !== "Heavy Gunner") h.burst = 0;
   const badges = [...new Set(parsed.heroes.flatMap((h) => h.badges))];
   for (const h of parsed.heroes) {

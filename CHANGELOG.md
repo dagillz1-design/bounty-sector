@@ -1,5 +1,17 @@
 # Changelog
 
+## Holo-Net Update
+
+- Added the slide-out Navigation drawer, opened from the header menu or by swiping from the left edge.
+- Added the Mercenary Profile with career stats, an editable callsign, the hero roster and Holo-Alerts.
+- Added Holo-Mail with claimable attachments, a Guildmaster welcome and World Boss payout summaries.
+- Added an account-wide daily login streak. It pays 100 to 700 Credits, plus 1 Beskar every seventh day.
+- Added My Gear, My Crew, Most Wanted, Cantina Board, Field Manual, Rim Database and Patch Logs.
+- Crews give small perks to every hero: +1% Credits, +1% XP from 2,500 kills and +1% Contraband drop rate from 15,000 kills.
+- The Hub greeting shows the callsign. The hero and inventory pages are headed My Mercenary and Cargo Hold.
+- Corrected the World Boss text, which gave the wait after defeat as 10 seconds instead of 15.
+- Existing saves gain a profile automatically and keep everything else.
+
 ## Phase 10C
 
 - Defeat now blocks new patrol and World Boss fights for 15 seconds.

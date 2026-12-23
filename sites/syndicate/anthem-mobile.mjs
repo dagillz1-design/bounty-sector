@@ -59,6 +59,7 @@ try {
   await tap("Create Hero");
   await p.context().setOffline(true);
   await p.getByLabel("Menu", { exact: true }).tap();
+  await p.getByRole("navigation").getByText("Settings").tap();
   await tap("Replay Opening Crawl");
   await tap("Tap to Start");
   await p.waitForFunction(() => starts.length === 2);
