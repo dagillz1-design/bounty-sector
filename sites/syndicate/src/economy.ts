@@ -1,5 +1,6 @@
 import { expendable } from "./workbench.ts";
 import type { Hero } from "./store";
+import { iconOf, type Archetype } from "./data/lootCatalog.ts";
 import { gates, rarityCap } from "./progression.ts";
 import {
   box,
@@ -30,6 +31,15 @@ export type Offer = {
   // A reason other than level or price that stops the purchase.
   blocked: string;
   apply: (h: Hero) => void;
+  // What the shop row shows: a silhouette, or a sealed crate of this rarity.
+  icon: { kind: Archetype; tier?: number };
+  crate?: number;
+  perks?: Perk[];
+};
+const shelf: Record<number, Archetype> = {
+  0: "speeder",
+  3: "insignia",
+  7: "starship",
 };
 export const vendors = [
   "Hutt Black Market",
@@ -57,8 +67,11 @@ export function offers(h: Hero) {
     owned = false,
     level = 1,
     blocked = "",
+    look: Partial<Pick<Offer, "icon" | "crate" | "perks">> = {},
   ) {
     list.push({
+      icon: { kind: shelf[v] ?? "stim" },
+      ...look,
       vendor: vendors[v],
       name,
       detail,
@@ -88,6 +101,8 @@ export function offers(h: Hero) {
       (x) => grant(x, tier, slot, name, perks),
       false,
       gates[tier],
+      "",
+      { icon: iconOf({ name, slot, tier }), perks },
     );
   }
   item(2, "Training Blaster", 0, 0, 10, "credits", []);
@@ -130,6 +145,9 @@ export function offers(h: Hero) {
         { beskar: i + 2 },
         (x) => x.bikes.push(i),
         h.bikes.includes(i),
+        1,
+        "",
+        { perks: b.perks },
       ),
     );
   add(
@@ -181,17 +199,25 @@ export function offers(h: Hero) {
     detail: string,
     lp: number,
     apply: Offer["apply"],
+    look: Parameters<typeof add>[8] = {},
     level = quartermasterLevel,
-  ) => add(8, name, detail, { lp }, apply, false, level, away);
-  cache("Rare Cache", "1 sealed Rare Contraband", 1500, (x) => box(x, 2));
-  cache("Legendary Cache", "1 sealed Legendary Contraband", 6000, (x) =>
-    box(x, 3),
+  ) => add(8, name, detail, { lp }, apply, false, level, away, look);
+  cache("Rare Cache", "1 sealed Rare Contraband", 1500, (x) => box(x, 2), {
+    crate: 2,
+  });
+  cache(
+    "Legendary Cache",
+    "1 sealed Legendary Contraband",
+    6000,
+    (x) => box(x, 3),
+    { crate: 3 },
   );
   cache(
     "Beskar Cache",
     "1 sealed Beskar Contraband",
     40000,
     (x) => box(x, 4),
+    { crate: 4 },
     forgeLevel,
   );
   cache(
@@ -207,6 +233,7 @@ export function offers(h: Hero) {
     "Six deep signals in any fully scanned sector",
     3000,
     (x) => x.chips++,
+    { icon: { kind: "chip" } },
   );
   // Fabricator. Timed items stack duration, like stims.
   const craft = (
@@ -216,7 +243,8 @@ export function offers(h: Hero) {
     apply: Offer["apply"],
     level: number,
     blocked = "",
-  ) => add(9, name, detail, price, apply, false, level, blocked);
+    look: Parameters<typeof add>[8] = {},
+  ) => add(9, name, detail, price, apply, false, level, blocked, look);
   craft(
     "Bacta Reserve",
     "Revives you at 50% HP, once per patrol fight • carry up to " + maxBacta,
@@ -246,6 +274,8 @@ export function offers(h: Hero) {
       { credits: 400000, salvage: 80, beskar: 20 },
       (x) => grant(x, 4, i),
       forgeLevel,
+      "",
+      { icon: iconOf({ name: "", slot: i, tier: 4 }) },
     ),
   );
   return list;
@@ -267,7 +297,9 @@ export function buy(name: string): Transaction {
     );
   };
 }
-export function decode(tier?: number): Transaction {
+// One box of a rarity, or up to amount boxes. No rarity opens every unlocked one.
+export const decodeLimit = 36;
+export function decode(tier?: number, amount = 1): Transaction {
   return (h) => {
     // Boxes above the hero's gate stay sealed until the level is reached.
     const top = rarityCap(h.level);
@@ -277,8 +309,13 @@ export function decode(tier?: number): Transaction {
     const n = h.mail.length;
     const items = [];
     for (let i = top; i >= 0; i--) {
-      const amount = tier === undefined ? h.boxes[i] : Number(tier === i);
-      for (let j = 0; j < amount && items.length < 36; j++) {
+      const count =
+        tier === undefined
+          ? h.boxes[i]
+          : tier === i
+            ? Math.min(amount, h.boxes[i])
+            : 0;
+      for (let j = 0; j < count && items.length < decodeLimit; j++) {
         items.push(grant(h, i));
         h.boxes[i]--;
         h.contraband--;

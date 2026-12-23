@@ -1,6 +1,7 @@
 import { feedback } from "./soundEngine";
 import type { Impact } from "./combat";
 import type { Transaction } from "./economy";
+import { gains, type Gains } from "./loot";
 import {
   combat,
   relocate,
@@ -56,6 +57,8 @@ interface Account extends Save {
   replace: (save: Save, reset?: boolean) => boolean;
   warning: string;
   blocked: boolean;
+  // New gear and sealed boxes from the last action. Never saved.
+  drops: Gains;
 }
 const boot = load();
 // Nothing here is written until this tab holds the save lock.
@@ -99,12 +102,16 @@ export const useAccount = create<Account>()((set, get) => {
       heroes: heroes.map((h) => (h === old ? next : h)),
       profile: afterAction(get().profile, old, next, Date.now()),
     });
-    if (saved) feedback(old, next, impact?.());
+    if (saved) {
+      set({ drops: gains(old, next) });
+      feedback(old, next, impact?.());
+    }
     return saved;
   };
   return {
     ...start,
     blocked: boot.blocked,
+    drops: { gear: [], boxes: [] },
     refresh: () => {
       const { heroes, active, profile, blocked } = get();
       if (!ready || blocked) return;

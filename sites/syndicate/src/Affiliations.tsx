@@ -3,6 +3,9 @@ import { useClock } from "./Events";
 import { factionRedLevel, topRankLevel } from "./progression";
 import { useAccount, type Hero } from "./store";
 import { bikes, slots } from "./loot";
+import { catalogItem, iconOf } from "./data/lootCatalog";
+import { ItemIcon, ItemTag } from "./components/ItemIcon";
+import { Perks, signatureText } from "./components/Perks";
 import {
   factions,
   stock,
@@ -13,6 +16,7 @@ import {
   thresholds,
   pledge,
   redeemStock,
+  rewardKey,
   medals,
   milestones,
 } from "./syndicates";
@@ -124,26 +128,39 @@ export function Affiliations({ h, triumphs }: { h: Hero; triumphs: boolean }) {
                 inventory sends gear to the Holo-Courier.
               </p>
               {stock[h.faction].map(({ name, slot, bike }, i) => {
-                const taken = h.rewards.includes(h.faction * 3 + i),
+                const taken = h.rewards.includes(rewardKey(h.faction, i)),
                   early = bike === undefined && h.level < factionRedLevel,
-                  locked = early || rank(h.rep[h.faction]) < thresholds[i];
+                  locked = early || rank(h.rep[h.faction]) < thresholds[i],
+                  icon = iconOf({ name, slot, tier: 4 }),
+                  own = catalogItem(name)?.signature;
                 return (
                   <div className="stock" key={name}>
-                    <strong
-                      style={{
-                        color: bike === undefined ? "#ff7979" : "#ffd675",
-                      }}
-                    >
-                      {name}
-                    </strong>
-                    <small>
-                      {bike === undefined
-                        ? "Red Beskar · " + slots[slot] + " · 8 perks"
-                        : "Speeder · " +
-                          bikes[bike].perks
-                            .map(([k, v]) => "+" + v + "% " + k)
-                            .join(" · ")}
-                    </small>
+                    <div className="item-row">
+                      {bike === undefined ? (
+                        <ItemIcon {...icon} />
+                      ) : (
+                        <ItemIcon kind="speeder" />
+                      )}
+                      <div className="item-copy">
+                        <strong
+                          style={{
+                            color: bike === undefined ? "#ff7979" : "#ffd675",
+                          }}
+                        >
+                          {name}
+                        </strong>{" "}
+                        {bike === undefined && <ItemTag tag={icon.tag} />}
+                        <small>
+                          {bike === undefined
+                            ? "Red Beskar · " + slots[slot] + " · 8 perks"
+                            : "Speeder"}
+                        </small>
+                        <Perks
+                          perks={bike === undefined ? [] : bikes[bike].perks}
+                          extra={own && signatureText(own)}
+                        />
+                      </div>
+                    </div>
                     <button
                       disabled={taken || locked}
                       onClick={() => run((x) => redeemStock(x, i))}

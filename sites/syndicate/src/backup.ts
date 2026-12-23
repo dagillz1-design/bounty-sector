@@ -109,7 +109,7 @@ const hero = z
     faction: z.int().min(-1).max(2).default(-1),
     pledgeUntil: n.default(0),
     rep: z.array(n.max(maxRep)).length(3).default([0, 0, 0]),
-    rewards: z.array(n.max(8)).default([]),
+    rewards: z.array(n.max(14)).default([]),
     badges: z.array(n.max(3)).default([]),
     titleId: z.int().min(-1).max(3).default(-1),
     victories: z.array(n).max(10).default([]),

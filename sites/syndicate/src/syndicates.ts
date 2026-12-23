@@ -1,5 +1,6 @@
 import type { Hero } from "./hero";
 import { bikes, grant } from "./loot.ts";
+import { factionItems } from "./data/lootCatalog.ts";
 import { factionRedLevel, topRankLevel } from "./progression.ts";
 
 export const factions = [
@@ -53,8 +54,9 @@ export function reputation(h: Hero, n: number) {
     (rank(before) < rank(h.rep[i]) ? " • Rank " + rank(h.rep[i]) : "")
   );
 }
-type Reward = { name: string; slot: number; bike?: number };
-export const thresholds = [3, 6, 10];
+export type Reward = { name: string; slot: number; bike?: number };
+// The last two are the catalog's Rank 10 exclusives.
+export const thresholds = [3, 6, 10, 10, 10];
 export const stock: Reward[][] = [
   [
     { name: "Cartel Siege Rocket", slot: 2 },
@@ -72,9 +74,19 @@ export const stock: Reward[][] = [
     { name: "Midnight Ion Lance", slot: 1 },
   ],
 ];
+stock.forEach((list, i) =>
+  list.push(
+    ...factionItems
+      .filter((item) => item.faction === i)
+      .map(({ name, slot }) => ({ name, slot })),
+  ),
+);
+// Saved in rewards. 0 to 8 were in use before the exclusives arrived.
+export const rewardKey = (faction: number, i: number) =>
+  i < 3 ? faction * 3 + i : 9 + faction * 2 + i - 3;
 export function redeemStock(h: Hero, i: number) {
   const item = stock[h.faction]?.[i],
-    key = h.faction * 3 + i;
+    key = rewardKey(h.faction, i);
   if (
     !item ||
     h.rewards.includes(key) ||

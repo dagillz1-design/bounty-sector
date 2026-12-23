@@ -1,8 +1,19 @@
-export const version = "Holo-Net Update";
+export const version = "Contraband Catalog";
 // Newest first. The first entry also leads the Cantina Board.
 export const patchLogs = [
   {
     name: version,
+    date: "December 2026",
+    notes: [
+      "150 named weapons and armor pieces. Sealed Contraband now decodes into them.",
+      "Two new Rank 10 exclusives in every Syndicate Quartermaster.",
+      "Six new Level 99 exclusives in Coruscant 1313 and The Maw.",
+      "Gear and Contraband icons, with perks shown as tags under each item.",
+      "Bulk Decrypt opens up to 36 boxes of one color at once.",
+    ],
+  },
+  {
+    name: "Holo-Net Update",
     date: "December 2026",
     notes: [
       "Slide-out Navigation drawer. Tap the menu or swipe from the left edge.",

@@ -7,6 +7,9 @@ import {
   equipped,
   roll,
   box,
+  dropBonus,
+  endgameShare,
+  grantEndgame,
   grantExclusive,
   exclusiveChance,
   rarity,
@@ -559,7 +562,10 @@ export function combat(
         record(h, key + " cleared");
       if (random() < exclusiveChance[e.tier] * (1 + prestigeBonus(h) / 100)) {
         h.gear = [...h.gear];
-        const item = grantExclusive(h, random);
+        const item =
+          random() < endgameShare
+            ? grantEndgame(h, random)
+            : grantExclusive(h, random);
         if (item)
           record(
             h,
@@ -611,7 +617,8 @@ export function combat(
         (1 + h.heat * 0.005) *
         (h.faction === 1 ? 1.1 : 1) *
         (1 + 0.03 * h.modules[cargo]) *
-        (h.crewRank >= 3 ? 1.01 : 1)
+        (h.crewRank >= 3 ? 1.01 : 1) *
+        dropBonus(h)
     )
       loot++;
     h.heat = Math.min(100, h.heat + 10);

@@ -24,6 +24,7 @@ import {
   RimDatabase,
 } from "./Reference";
 import { unread } from "./profile";
+import { LootToast } from "./components/Drops";
 import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import {
@@ -91,6 +92,7 @@ function App() {
     warning,
     blocked,
     refresh,
+    drops,
   } = useAccount();
   const mail = unread(profile);
   const hero = heroes.find((h) => h.id === active);
@@ -143,6 +145,9 @@ function App() {
             ? trail.slice(0, trail.indexOf(target))
             : [...trail, page],
     );
+    // Patrol lists what the last fight dropped, not earlier shop deliveries.
+    if (target === "Patrol")
+      useAccount.setState({ drops: { gear: [], boxes: [] } });
     set(target);
   };
   const previous = () => {
@@ -171,7 +176,7 @@ function App() {
             return;
           uiSound("tap");
         }}
-        className="shell mx-auto flex flex-col max-w-[480px]"
+        className="shell relative mx-auto flex flex-col max-w-[480px]"
       >
         {page === "My Profile" ? (
           <ProfileBar back={previous} go={navigate} />
@@ -422,6 +427,10 @@ function App() {
             </>
           )}
         </main>
+        <LootToast
+          drops={drops}
+          quiet={page === "Patrol" || page === "The Slicer"}
+        />
         <footer className="flex items-center gap-2">
           <span className="mr-auto">
             XP to {next.short}: {next.left.toLocaleString("en-US")}
