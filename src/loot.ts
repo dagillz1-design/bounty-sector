@@ -1,0 +1,264 @@
+import type { Hero } from "./store";
+export const rarity = [
+  "Common",
+  "Uncommon",
+  "Rare",
+  "Legendary",
+  "Beskar / Triumphant",
+];
+export const colors = ["#fff", "#56ec91", "#6ebaff", "#ce91ff", "#ff6367"];
+export const rolls = [2, 2, 4, 6, 8];
+export const slots = [
+  "Primary Weapon",
+  "Special Weapon",
+  "Heavy Weapon",
+  "Armor",
+  "Helmet",
+  "Cloak/Utility",
+];
+const bases = [
+  "Carbine",
+  "Disruptor",
+  "Thermal Detonator",
+  "Battle Plate",
+  "Visor",
+  "Field Cloak",
+];
+export const traits = [
+  "HP",
+  "Attack",
+  "Defense",
+  "Credits",
+  "XP",
+  "Crit",
+  "Evade",
+] as const;
+export type Stat = (typeof traits)[number];
+export type Perk = [Stat, number];
+export type Gear = {
+  id: number;
+  name: string;
+  slot: number;
+  tier: number;
+  perks: Perk[];
+  locked: boolean;
+  equipped: boolean;
+  value: number;
+  rating?: number;
+  mod?: { index: number; count: number };
+  training?: boolean;
+};
+export const bikes = [
+  {
+    name: "Dustrunner",
+    perks: [
+      ["Evade", 4],
+      ["Credits", 10],
+    ] as Perk[],
+  },
+  {
+    name: "Viper Swoop",
+    perks: [
+      ["XP", 15],
+      ["Defense", -5],
+    ] as Perk[],
+  },
+  {
+    name: "Pyke Slipstream",
+    perks: [
+      ["XP", 18],
+      ["Evade", 5],
+    ] as Perk[],
+  },
+  {
+    name: "Obsidian Swoop",
+    perks: [
+      ["Attack", 20],
+      ["Credits", 15],
+    ] as Perk[],
+  },
+];
+export function kit() {
+  return {
+    balance: 1,
+    faction: -1,
+    pledgeUntil: 0,
+    rep: [0, 0, 0],
+    rewards: [] as number[],
+    badges: [] as number[],
+    titleId: -1,
+    victories: [] as number[],
+    lpTenths: 0,
+    clears: {} as Record<string, number>,
+    bossPaid: 0,
+    prestige: 0,
+    raid: {
+      hour: -1,
+      damage: 0,
+      last: 0,
+    } as {
+      hour: number;
+      damage: number;
+      last: number;
+      xp?: number;
+      credits?: number;
+    },
+    streak: 0,
+    checkDay: "",
+    puckDay: "",
+    counts: {} as Record<string, number>,
+    paid: [] as number[],
+    gear: [] as Gear[],
+    mail: [] as Gear[],
+    salvage: 0,
+    scrapped: [] as Gear[],
+    presets: Array<import("./workbench").Preset | null>(3).fill(null),
+    serial: 0,
+    boxes: [0, 0, 0, 0, 0],
+    bike: -1,
+    bikes: [] as number[],
+    deaths: 0,
+    xpCarry: 0,
+    creditCarry: 0,
+    dossiers: {} as Record<string, number>,
+    boosts: { XP: 0, Credits: 0 },
+    day: "",
+    dailyKills: 0,
+    claimed: false,
+    missions: 0,
+    emblem: false,
+  };
+}
+export const rollBonus = (rating: number) =>
+  Math.min(7, Math.floor(Math.sqrt(rating / 32)));
+export const itemPower = (g: Gear) =>
+  g.rating ?? g.perks.reduce((sum, [, v]) => sum + v, 0);
+export function rollPerk(tier: number, h: Hero, except?: Stat): Perk {
+  const pool = traits.filter((t) => t !== except);
+  return [
+    pool[Math.floor(Math.random() * pool.length)],
+    [1, 3, 5, 8, 11][tier] +
+      Math.floor(Math.random() * 3) +
+      rollBonus(power(h)),
+  ];
+}
+export const power = (h: Hero) =>
+  Math.round(
+    h.level * 4 +
+      Math.min(100, (5 * h.wins) / Math.max(1, h.deaths)) +
+      h.gear.filter((g) => g.equipped).reduce((n, g) => n + itemPower(g), 0),
+  );
+// Expected equipped Power per slot. Excess combat stats keep a tenth of their
+// value until the wearer grows into the gear. Economy perks remain independent.
+export const benchmark = (level: number) =>
+  11.5 * (Math.sqrt(level) - 1) + 0.16 * (level - 1);
+export function stats(h: Hero) {
+  const s = {
+    HP: 0,
+    Attack: 0,
+    Defense: 0,
+    Credits: 0,
+    XP: 0,
+    Crit: 0,
+    Evade: 0,
+  };
+  for (const g of h.gear) {
+    if (!g.equipped || g.training) continue;
+    const rating = itemPower(g);
+    if (g.slot < 3) s.Attack += rating * 0.45;
+    else {
+      s.HP += rating * 0.36;
+      s.Defense += rating * 0.2;
+    }
+    for (const [k, v] of g.perks) s[k] += v;
+  }
+  const limit = benchmark(h.level);
+  for (const key of ["HP", "Attack", "Defense", "Crit", "Evade"] as const) {
+    const ceiling = {
+      HP: 16 + 2.35 * limit,
+      Attack: 16 + 2.6 * limit,
+      Defense: 12 + 1.75 * limit,
+      Crit: 5 + limit * 0.45,
+      Evade: 4 + limit * 0.32,
+    }[key];
+    s[key] = Math.round(
+      Math.min(s[key], ceiling) + 0.1 * Math.max(0, s[key] - ceiling),
+    );
+  }
+  s.XP = Math.min(65, s.XP);
+  s.Credits = Math.min(80, s.Credits);
+  for (const [k, v] of bikes[h.bike]?.perks ?? []) s[k] += v;
+
+  s.Crit = Math.min(25, s.Crit) + (h.faction === 2 ? 10 : 0);
+  s.XP += boost(h, "XP");
+  s.Credits += boost(h, "Credits");
+  s.Evade = Math.min(15, s.Evade);
+  return s;
+}
+export const equipped = (h: Hero, slot: number) =>
+  h.gear.find((g) => g.slot === slot && g.equipped);
+export const capacity = 36;
+export function grant(
+  h: Hero,
+  tier: number,
+  slot = Math.floor(Math.random() * 6),
+  name = "",
+  fixed?: Perk[],
+  mail = false,
+) {
+  const perks =
+    fixed ?? Array.from({ length: rolls[tier] }, () => rollPerk(tier, h));
+  const item: Gear = {
+    id: ++h.serial,
+    name:
+      name ||
+      ["Frontier", "Scout", "Guild", "Vanguard", "Beskar"][tier] +
+        " " +
+        bases[slot],
+    tier,
+    slot,
+    perks,
+    rating: perks.reduce((sum, [, v]) => sum + v, 0),
+    equipped: false,
+    locked: false,
+    value: name ? 5 : [20, 40, 90, 220, 600][tier],
+    training: name === "Training Blaster",
+  };
+  if (mail || h.gear.length >= capacity) h.mail = [...h.mail, item];
+  else h.gear.push(item);
+  return item;
+}
+export function box(h: Hero, tier: number) {
+  h.boxes = [...h.boxes];
+  h.boxes[tier]++;
+  h.contraband++;
+  h.unread++;
+}
+export function boost(h: Hero, key: "XP" | "Credits") {
+  return key === "XP"
+    ? (h.faction === 2 ? 10 : 0) +
+        Number(h.badges.includes(0)) +
+        Number(h.badges.includes(3))
+    : (h.faction === 0 ? 10 : 0) + Number(h.badges.includes(1));
+}
+export function nav(h: Hero, amount: number) {
+  const tenths = h.lpTenths + (h.faction === 1 ? amount : 0);
+  h.lpTenths = tenths % 10;
+  return amount + Math.floor(tenths / 10);
+}
+export function roll(r: number, end = false, rare = false) {
+  if (end && r < 0.08) return 4;
+  if (end) r -= 0.07;
+  if (rare && r >= 0.23 && r < 0.24) return 2;
+  return r < 0.01 ? 4 : r < 0.06 ? 3 : r < 0.23 ? 2 : r < 0.55 ? 1 : 0;
+}
+export const today = (now: number) => new Date(now).toISOString().slice(0, 10);
+
+export function track(h: Hero, now: number, key: string, count = 1) {
+  if (h.level < 20) return;
+  const stamp = today(now);
+  const counts = h.puckDay === stamp ? h.counts : {};
+  if (h.puckDay !== stamp) h.paid = [];
+  h.puckDay = stamp;
+  h.counts = { ...counts, [key]: (counts[key] ?? 0) + count };
+}

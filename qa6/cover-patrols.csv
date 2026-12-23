@@ -1,0 +1,153 @@
+Zone,Strategy,Mode,Encounter,Fights,Deaths,One-shot wins
+Moisture Farms,Primary,Standard,Regular,4800,0,0
+Moisture Farms,Primary,Standard,Boss,1200,0,0
+Sandcrawler Wreck,Primary,Standard,Regular,4800,0,0
+Sandcrawler Wreck,Primary,Standard,Boss,1200,0,0
+Beggar's Canyon,Primary,Standard,Regular,4800,0,0
+Beggar's Canyon,Primary,Standard,Boss,1200,0,0
+The Docks,Primary,Standard,Regular,4800,0,0
+The Docks,Primary,Standard,Boss,1200,0,0
+Anchorhead Outskirts,Primary,Standard,Regular,4800,0,0
+Anchorhead Outskirts,Primary,Standard,Boss,1200,0,0
+Tusken Camp,Primary,Standard,Regular,4800,0,0
+Tusken Camp,Primary,Standard,Boss,1200,0,0
+Forgotten Ridge,Primary,Standard,Regular,4800,0,0
+Forgotten Ridge,Primary,Standard,Boss,1200,0,0
+Sky Bridge,Primary,Standard,Regular,4800,0,0
+Sky Bridge,Primary,Standard,Boss,1200,0,0
+Droid Rustyards,Primary,Standard,Regular,4800,0,0
+Droid Rustyards,Primary,Standard,Boss,1200,0,0
+Spice Refinery,Primary,Standard,Regular,4800,0,0
+Spice Refinery,Primary,Standard,Boss,1200,0,0
+Sarlacc Pit,Primary,Standard,Regular,4800,0,0
+Sarlacc Pit,Primary,Standard,Boss,1200,0,0
+Jabba's Palace,Primary,Standard,Regular,4800,0,0
+Jabba's Palace,Primary,Standard,Boss,1200,0,0
+Jundland Deep,Primary,Standard,Regular,4800,0,0
+Jundland Deep,Primary,Standard,Boss,1200,0,0
+Jabba's Underworld,Primary,Standard,Regular,4800,0,0
+Jabba's Underworld,Primary,Standard,Boss,1200,0,0
+Krayt Graveyard,Primary,Standard,Regular,4800,0,0
+Krayt Graveyard,Primary,Standard,Boss,1200,0,0
+Nar Shaddaa,Primary,Standard,Regular,4800,0,0
+Nar Shaddaa,Primary,Standard,Boss,1200,0,0
+Corellia,Primary,Standard,Regular,4800,0,0
+Corellia,Primary,Standard,Boss,1200,0,0
+Bespin,Primary,Standard,Regular,4800,0,0
+Bespin,Primary,Standard,Boss,1200,0,0
+Mandalore,Primary,Standard,Regular,4800,0,0
+Mandalore,Primary,Standard,Boss,1200,0,0
+Moisture Farms,Primary,Death Mark,Regular,4802,3,0
+Moisture Farms,Primary,Death Mark,Boss,1198,3,0
+Sandcrawler Wreck,Primary,Death Mark,Regular,4804,4,0
+Sandcrawler Wreck,Primary,Death Mark,Boss,1196,2,0
+Beggar's Canyon,Primary,Death Mark,Regular,4804,4,0
+Beggar's Canyon,Primary,Death Mark,Boss,1196,1,0
+The Docks,Primary,Death Mark,Regular,4805,5,0
+The Docks,Primary,Death Mark,Boss,1195,1,0
+Anchorhead Outskirts,Primary,Death Mark,Regular,4805,5,0
+Anchorhead Outskirts,Primary,Death Mark,Boss,1195,1,0
+Tusken Camp,Primary,Death Mark,Regular,4796,1,0
+Tusken Camp,Primary,Death Mark,Boss,1204,4,0
+Forgotten Ridge,Primary,Death Mark,Regular,4797,6,0
+Forgotten Ridge,Primary,Death Mark,Boss,1203,4,0
+Sky Bridge,Primary,Death Mark,Regular,4800,11,0
+Sky Bridge,Primary,Death Mark,Boss,1200,4,0
+Droid Rustyards,Primary,Death Mark,Regular,4794,11,0
+Droid Rustyards,Primary,Death Mark,Boss,1206,6,0
+Spice Refinery,Primary,Death Mark,Regular,4792,26,0
+Spice Refinery,Primary,Death Mark,Boss,1208,11,0
+Sarlacc Pit,Primary,Death Mark,Regular,4791,72,0
+Sarlacc Pit,Primary,Death Mark,Boss,1209,24,0
+Jabba's Palace,Primary,Death Mark,Regular,4809,114,0
+Jabba's Palace,Primary,Death Mark,Boss,1191,18,0
+Jundland Deep,Primary,Death Mark,Regular,4793,3,0
+Jundland Deep,Primary,Death Mark,Boss,1207,7,0
+Jabba's Underworld,Primary,Death Mark,Regular,4901,470,0
+Jabba's Underworld,Primary,Death Mark,Boss,1099,123,0
+Krayt Graveyard,Primary,Death Mark,Regular,4891,599,0
+Krayt Graveyard,Primary,Death Mark,Boss,1109,159,0
+Nar Shaddaa,Primary,Death Mark,Regular,4804,16,0
+Nar Shaddaa,Primary,Death Mark,Boss,1196,3,0
+Corellia,Primary,Death Mark,Regular,4801,14,0
+Corellia,Primary,Death Mark,Boss,1199,3,0
+Bespin,Primary,Death Mark,Regular,4800,0,0
+Bespin,Primary,Death Mark,Boss,1200,1,0
+Mandalore,Primary,Death Mark,Regular,4800,0,0
+Mandalore,Primary,Death Mark,Boss,1200,0,0
+Moisture Farms,Mixed,Standard,Regular,4800,0,1059
+Moisture Farms,Mixed,Standard,Boss,1200,0,0
+Sandcrawler Wreck,Mixed,Standard,Regular,4800,0,918
+Sandcrawler Wreck,Mixed,Standard,Boss,1200,0,0
+Beggar's Canyon,Mixed,Standard,Regular,4800,0,838
+Beggar's Canyon,Mixed,Standard,Boss,1200,0,0
+The Docks,Mixed,Standard,Regular,4800,0,783
+The Docks,Mixed,Standard,Boss,1200,0,0
+Anchorhead Outskirts,Mixed,Standard,Regular,4800,0,678
+Anchorhead Outskirts,Mixed,Standard,Boss,1200,0,0
+Tusken Camp,Mixed,Standard,Regular,4800,0,288
+Tusken Camp,Mixed,Standard,Boss,1200,0,0
+Forgotten Ridge,Mixed,Standard,Regular,4800,0,81
+Forgotten Ridge,Mixed,Standard,Boss,1200,0,0
+Sky Bridge,Mixed,Standard,Regular,4800,0,60
+Sky Bridge,Mixed,Standard,Boss,1200,0,0
+Droid Rustyards,Mixed,Standard,Regular,4800,0,49
+Droid Rustyards,Mixed,Standard,Boss,1200,0,0
+Spice Refinery,Mixed,Standard,Regular,4800,0,13
+Spice Refinery,Mixed,Standard,Boss,1200,0,0
+Sarlacc Pit,Mixed,Standard,Regular,4800,0,3
+Sarlacc Pit,Mixed,Standard,Boss,1200,0,0
+Jabba's Palace,Mixed,Standard,Regular,4800,0,0
+Jabba's Palace,Mixed,Standard,Boss,1200,0,0
+Jundland Deep,Mixed,Standard,Regular,4800,0,546
+Jundland Deep,Mixed,Standard,Boss,1200,0,0
+Jabba's Underworld,Mixed,Standard,Regular,4800,0,0
+Jabba's Underworld,Mixed,Standard,Boss,1200,0,0
+Krayt Graveyard,Mixed,Standard,Regular,4800,0,0
+Krayt Graveyard,Mixed,Standard,Boss,1200,0,0
+Nar Shaddaa,Mixed,Standard,Regular,4800,0,187
+Nar Shaddaa,Mixed,Standard,Boss,1200,0,0
+Corellia,Mixed,Standard,Regular,4800,0,97
+Corellia,Mixed,Standard,Boss,1200,0,0
+Bespin,Mixed,Standard,Regular,4800,0,194
+Bespin,Mixed,Standard,Boss,1200,0,0
+Mandalore,Mixed,Standard,Regular,4800,0,1374
+Mandalore,Mixed,Standard,Boss,1200,0,0
+Moisture Farms,Mixed,Death Mark,Regular,4800,0,1055
+Moisture Farms,Mixed,Death Mark,Boss,1200,0,0
+Sandcrawler Wreck,Mixed,Death Mark,Regular,4801,1,952
+Sandcrawler Wreck,Mixed,Death Mark,Boss,1199,1,0
+Beggar's Canyon,Mixed,Death Mark,Regular,4800,0,854
+Beggar's Canyon,Mixed,Death Mark,Boss,1200,0,0
+The Docks,Mixed,Death Mark,Regular,4800,0,750
+The Docks,Mixed,Death Mark,Boss,1200,2,0
+Anchorhead Outskirts,Mixed,Death Mark,Regular,4801,1,750
+Anchorhead Outskirts,Mixed,Death Mark,Boss,1199,0,0
+Tusken Camp,Mixed,Death Mark,Regular,4798,0,232
+Tusken Camp,Mixed,Death Mark,Boss,1202,4,0
+Forgotten Ridge,Mixed,Death Mark,Regular,4799,11,90
+Forgotten Ridge,Mixed,Death Mark,Boss,1201,4,0
+Sky Bridge,Mixed,Death Mark,Regular,4798,3,61
+Sky Bridge,Mixed,Death Mark,Boss,1202,3,0
+Droid Rustyards,Mixed,Death Mark,Regular,4790,13,47
+Droid Rustyards,Mixed,Death Mark,Boss,1210,10,0
+Spice Refinery,Mixed,Death Mark,Regular,4799,30,20
+Spice Refinery,Mixed,Death Mark,Boss,1201,13,0
+Sarlacc Pit,Mixed,Death Mark,Regular,4792,91,2
+Sarlacc Pit,Mixed,Death Mark,Boss,1208,27,0
+Jabba's Palace,Mixed,Death Mark,Regular,4787,174,0
+Jabba's Palace,Mixed,Death Mark,Boss,1213,58,0
+Jundland Deep,Mixed,Death Mark,Regular,4800,1,535
+Jundland Deep,Mixed,Death Mark,Boss,1200,0,0
+Jabba's Underworld,Mixed,Death Mark,Regular,4910,299,0
+Jabba's Underworld,Mixed,Death Mark,Boss,1090,79,0
+Krayt Graveyard,Mixed,Death Mark,Regular,4899,383,0
+Krayt Graveyard,Mixed,Death Mark,Boss,1101,120,0
+Nar Shaddaa,Mixed,Death Mark,Regular,4798,2,174
+Nar Shaddaa,Mixed,Death Mark,Boss,1202,2,0
+Corellia,Mixed,Death Mark,Regular,4801,5,92
+Corellia,Mixed,Death Mark,Boss,1199,2,0
+Bespin,Mixed,Death Mark,Regular,4800,0,230
+Bespin,Mixed,Death Mark,Boss,1200,0,0
+Mandalore,Mixed,Death Mark,Regular,4800,0,1344
+Mandalore,Mixed,Death Mark,Boss,1200,0,0

@@ -1,0 +1,1217 @@
+Zone,Strategy,Mode,Role,Heat,Encounter,Samples,Median fights to unlock,Median level,Win %,Mean attacks,One-shot %
+Moisture Farms,Primary,Standard,All,0,Regular,300,0,1,100,5.07,0
+Moisture Farms,Primary,Standard,Bounty Hunter,0,Regular,100,0,1,100,4.98,0
+Moisture Farms,Primary,Standard,Enforcer,0,Regular,100,0,1,100,5.12,0
+Moisture Farms,Primary,Standard,Smuggler,0,Regular,100,0,1,100,5.11,0
+Moisture Farms,Primary,Standard,All,0,Boss,300,0,1,100,24.1,0
+Moisture Farms,Primary,Standard,Bounty Hunter,0,Boss,100,0,1,100,22.94,0
+Moisture Farms,Primary,Standard,Enforcer,0,Boss,100,0,1,100,24.93,0
+Moisture Farms,Primary,Standard,Smuggler,0,Boss,100,0,1,100,24.44,0
+Moisture Farms,Primary,Standard,All,100,Regular,300,0,1,100,11.14,0
+Moisture Farms,Primary,Standard,Bounty Hunter,100,Regular,100,0,1,100,10.33,0
+Moisture Farms,Primary,Standard,Enforcer,100,Regular,100,0,1,100,11.69,0
+Moisture Farms,Primary,Standard,Smuggler,100,Regular,100,0,1,100,11.4,0
+Moisture Farms,Primary,Standard,All,100,Boss,300,0,1,100,30.47,0
+Moisture Farms,Primary,Standard,Bounty Hunter,100,Boss,100,0,1,100,28.22,0
+Moisture Farms,Primary,Standard,Enforcer,100,Boss,100,0,1,100,31.41,0
+Moisture Farms,Primary,Standard,Smuggler,100,Boss,100,0,1,100,31.79,0
+Sandcrawler Wreck,Primary,Standard,All,0,Regular,300,0,1,100,6.1,0
+Sandcrawler Wreck,Primary,Standard,Bounty Hunter,0,Regular,100,0,1,100,6.02,0
+Sandcrawler Wreck,Primary,Standard,Enforcer,0,Regular,100,0,1,100,5.93,0
+Sandcrawler Wreck,Primary,Standard,Smuggler,0,Regular,100,0,1,100,6.34,0
+Sandcrawler Wreck,Primary,Standard,All,0,Boss,300,0,1,100,24.08,0
+Sandcrawler Wreck,Primary,Standard,Bounty Hunter,0,Boss,100,0,1,100,22.65,0
+Sandcrawler Wreck,Primary,Standard,Enforcer,0,Boss,100,0,1,100,24.73,0
+Sandcrawler Wreck,Primary,Standard,Smuggler,0,Boss,100,0,1,100,24.87,0
+Sandcrawler Wreck,Primary,Standard,All,100,Regular,300,0,1,100,11.95,0
+Sandcrawler Wreck,Primary,Standard,Bounty Hunter,100,Regular,100,0,1,100,11.25,0
+Sandcrawler Wreck,Primary,Standard,Enforcer,100,Regular,100,0,1,100,12.27,0
+Sandcrawler Wreck,Primary,Standard,Smuggler,100,Regular,100,0,1,100,12.32,0
+Sandcrawler Wreck,Primary,Standard,All,100,Boss,300,0,1,100,30.53,0
+Sandcrawler Wreck,Primary,Standard,Bounty Hunter,100,Boss,100,0,1,100,29.4,0
+Sandcrawler Wreck,Primary,Standard,Enforcer,100,Boss,100,0,1,100,31.25,0
+Sandcrawler Wreck,Primary,Standard,Smuggler,100,Boss,100,0,1,100,30.93,0
+Beggar's Canyon,Primary,Standard,All,0,Regular,300,0,1,100,6.57,0
+Beggar's Canyon,Primary,Standard,Bounty Hunter,0,Regular,100,0,1,100,5.53,0
+Beggar's Canyon,Primary,Standard,Enforcer,0,Regular,100,0,1,100,6.67,0
+Beggar's Canyon,Primary,Standard,Smuggler,0,Regular,100,0,1,100,7.5,0
+Beggar's Canyon,Primary,Standard,All,0,Boss,300,0,1,100,24.04,0
+Beggar's Canyon,Primary,Standard,Bounty Hunter,0,Boss,100,0,1,100,22.52,0
+Beggar's Canyon,Primary,Standard,Enforcer,0,Boss,100,0,1,100,25.02,0
+Beggar's Canyon,Primary,Standard,Smuggler,0,Boss,100,0,1,100,24.57,0
+Beggar's Canyon,Primary,Standard,All,100,Regular,300,0,1,100,12.82,0
+Beggar's Canyon,Primary,Standard,Bounty Hunter,100,Regular,100,0,1,100,11.99,0
+Beggar's Canyon,Primary,Standard,Enforcer,100,Regular,100,0,1,100,13.42,0
+Beggar's Canyon,Primary,Standard,Smuggler,100,Regular,100,0,1,100,13.05,0
+Beggar's Canyon,Primary,Standard,All,100,Boss,300,0,1,100,30.82,0
+Beggar's Canyon,Primary,Standard,Bounty Hunter,100,Boss,100,0,1,100,28.71,0
+Beggar's Canyon,Primary,Standard,Enforcer,100,Boss,100,0,1,100,32.16,0
+Beggar's Canyon,Primary,Standard,Smuggler,100,Boss,100,0,1,100,31.59,0
+The Docks,Primary,Standard,All,0,Regular,300,0,1,100,6.82,0
+The Docks,Primary,Standard,Bounty Hunter,0,Regular,100,0,1,100,6.88,0
+The Docks,Primary,Standard,Enforcer,0,Regular,100,0,1,100,6.76,0
+The Docks,Primary,Standard,Smuggler,0,Regular,100,0,1,100,6.82,0
+The Docks,Primary,Standard,All,0,Boss,300,0,1,100,24.26,0
+The Docks,Primary,Standard,Bounty Hunter,0,Boss,100,0,1,100,22.89,0
+The Docks,Primary,Standard,Enforcer,0,Boss,100,0,1,100,24.82,0
+The Docks,Primary,Standard,Smuggler,0,Boss,100,0,1,100,25.06,0
+The Docks,Primary,Standard,All,100,Regular,300,0,1,100,12.74,0
+The Docks,Primary,Standard,Bounty Hunter,100,Regular,100,0,1,100,11.75,0
+The Docks,Primary,Standard,Enforcer,100,Regular,100,0,1,100,13.26,0
+The Docks,Primary,Standard,Smuggler,100,Regular,100,0,1,100,13.22,0
+The Docks,Primary,Standard,All,100,Boss,300,0,1,100,30.52,0
+The Docks,Primary,Standard,Bounty Hunter,100,Boss,100,0,1,100,29.06,0
+The Docks,Primary,Standard,Enforcer,100,Boss,100,0,1,100,31.55,0
+The Docks,Primary,Standard,Smuggler,100,Boss,100,0,1,100,30.96,0
+Anchorhead Outskirts,Primary,Standard,All,0,Regular,300,0,1,100,7.44,0
+Anchorhead Outskirts,Primary,Standard,Bounty Hunter,0,Regular,100,0,1,100,6.71,0
+Anchorhead Outskirts,Primary,Standard,Enforcer,0,Regular,100,0,1,100,7.66,0
+Anchorhead Outskirts,Primary,Standard,Smuggler,0,Regular,100,0,1,100,7.96,0
+Anchorhead Outskirts,Primary,Standard,All,0,Boss,300,0,1,100,24.01,0
+Anchorhead Outskirts,Primary,Standard,Bounty Hunter,0,Boss,100,0,1,100,22.47,0
+Anchorhead Outskirts,Primary,Standard,Enforcer,0,Boss,100,0,1,100,25.13,0
+Anchorhead Outskirts,Primary,Standard,Smuggler,0,Boss,100,0,1,100,24.43,0
+Anchorhead Outskirts,Primary,Standard,All,100,Regular,300,0,1,100,12.91,0
+Anchorhead Outskirts,Primary,Standard,Bounty Hunter,100,Regular,100,0,1,100,12.12,0
+Anchorhead Outskirts,Primary,Standard,Enforcer,100,Regular,100,0,1,100,13.38,0
+Anchorhead Outskirts,Primary,Standard,Smuggler,100,Regular,100,0,1,100,13.24,0
+Anchorhead Outskirts,Primary,Standard,All,100,Boss,300,0,1,100,30.52,0
+Anchorhead Outskirts,Primary,Standard,Bounty Hunter,100,Boss,100,0,1,100,28.67,0
+Anchorhead Outskirts,Primary,Standard,Enforcer,100,Boss,100,0,1,100,31.63,0
+Anchorhead Outskirts,Primary,Standard,Smuggler,100,Boss,100,0,1,100,31.25,0
+Tusken Camp,Primary,Standard,All,0,Regular,300,6,5,100,7.16,0
+Tusken Camp,Primary,Standard,Bounty Hunter,0,Regular,100,6,5,100,6.93,0
+Tusken Camp,Primary,Standard,Enforcer,0,Regular,100,6,5,100,7.44,0
+Tusken Camp,Primary,Standard,Smuggler,0,Regular,100,6,6,100,7.1,0
+Tusken Camp,Primary,Standard,All,0,Boss,300,6,5,100,21.87,0
+Tusken Camp,Primary,Standard,Bounty Hunter,0,Boss,100,6,5,100,22.5,0
+Tusken Camp,Primary,Standard,Enforcer,0,Boss,100,6,5,100,21.43,0
+Tusken Camp,Primary,Standard,Smuggler,0,Boss,100,6,6,100,21.67,0
+Tusken Camp,Primary,Standard,All,100,Regular,300,6,5,100,12.91,0
+Tusken Camp,Primary,Standard,Bounty Hunter,100,Regular,100,6,5,100,13.19,0
+Tusken Camp,Primary,Standard,Enforcer,100,Regular,100,6,5,100,13.02,0
+Tusken Camp,Primary,Standard,Smuggler,100,Regular,100,6,6,100,12.53,0
+Tusken Camp,Primary,Standard,All,100,Boss,300,6,5,100,28.01,0
+Tusken Camp,Primary,Standard,Bounty Hunter,100,Boss,100,6,5,100,27.85,0
+Tusken Camp,Primary,Standard,Enforcer,100,Boss,100,6,5,100,28.13,0
+Tusken Camp,Primary,Standard,Smuggler,100,Boss,100,6,6,100,28.06,0
+Forgotten Ridge,Primary,Standard,All,0,Regular,300,9,7,100,7.42,0
+Forgotten Ridge,Primary,Standard,Bounty Hunter,0,Regular,100,8,7,100,7.42,0
+Forgotten Ridge,Primary,Standard,Enforcer,0,Regular,100,9,7,100,7.69,0
+Forgotten Ridge,Primary,Standard,Smuggler,0,Regular,100,9,8,100,7.16,0
+Forgotten Ridge,Primary,Standard,All,0,Boss,300,9,7,100,22.21,0
+Forgotten Ridge,Primary,Standard,Bounty Hunter,0,Boss,100,8,7,100,22.44,0
+Forgotten Ridge,Primary,Standard,Enforcer,0,Boss,100,9,7,100,22,0
+Forgotten Ridge,Primary,Standard,Smuggler,0,Boss,100,9,8,100,22.2,0
+Forgotten Ridge,Primary,Standard,All,100,Regular,300,9,7,100,13.39,0
+Forgotten Ridge,Primary,Standard,Bounty Hunter,100,Regular,100,8,7,100,13.56,0
+Forgotten Ridge,Primary,Standard,Enforcer,100,Regular,100,9,7,100,13.4,0
+Forgotten Ridge,Primary,Standard,Smuggler,100,Regular,100,9,8,100,13.2,0
+Forgotten Ridge,Primary,Standard,All,100,Boss,300,9,7,91.33,28.94,0
+Forgotten Ridge,Primary,Standard,Bounty Hunter,100,Boss,100,8,7,86,28.63,0
+Forgotten Ridge,Primary,Standard,Enforcer,100,Boss,100,9,7,97,29.56,0
+Forgotten Ridge,Primary,Standard,Smuggler,100,Boss,100,9,8,91,28.64,0
+Sky Bridge,Primary,Standard,All,0,Regular,300,11,9,100,7.37,0
+Sky Bridge,Primary,Standard,Bounty Hunter,0,Regular,100,10,8,100,7.76,0
+Sky Bridge,Primary,Standard,Enforcer,0,Regular,100,11,9,100,7.21,0
+Sky Bridge,Primary,Standard,Smuggler,0,Regular,100,11,9,100,7.13,0
+Sky Bridge,Primary,Standard,All,0,Boss,300,11,9,100,21.81,0
+Sky Bridge,Primary,Standard,Bounty Hunter,0,Boss,100,10,8,100,22.32,0
+Sky Bridge,Primary,Standard,Enforcer,0,Boss,100,11,9,100,21.89,0
+Sky Bridge,Primary,Standard,Smuggler,0,Boss,100,11,9,100,21.23,0
+Sky Bridge,Primary,Standard,All,100,Regular,300,11,9,100,12.82,0
+Sky Bridge,Primary,Standard,Bounty Hunter,100,Regular,100,10,8,100,13.64,0
+Sky Bridge,Primary,Standard,Enforcer,100,Regular,100,11,9,100,12.67,0
+Sky Bridge,Primary,Standard,Smuggler,100,Regular,100,11,9,100,12.15,0
+Sky Bridge,Primary,Standard,All,100,Boss,300,11,9,99.33,28.19,0
+Sky Bridge,Primary,Standard,Bounty Hunter,100,Boss,100,10,8,98,28.35,0
+Sky Bridge,Primary,Standard,Enforcer,100,Boss,100,11,9,100,28.77,0
+Sky Bridge,Primary,Standard,Smuggler,100,Boss,100,11,9,100,27.45,0
+Droid Rustyards,Primary,Standard,All,0,Regular,300,12,10,100,7.07,0
+Droid Rustyards,Primary,Standard,Bounty Hunter,0,Regular,100,12,9,100,7.12,0
+Droid Rustyards,Primary,Standard,Enforcer,0,Regular,100,12,10,100,7.08,0
+Droid Rustyards,Primary,Standard,Smuggler,0,Regular,100,12,10,100,7.01,0
+Droid Rustyards,Primary,Standard,All,0,Boss,300,12,10,100,21.89,0
+Droid Rustyards,Primary,Standard,Bounty Hunter,0,Boss,100,12,9,100,21.9,0
+Droid Rustyards,Primary,Standard,Enforcer,0,Boss,100,12,10,100,22.09,0
+Droid Rustyards,Primary,Standard,Smuggler,0,Boss,100,12,10,100,21.69,0
+Droid Rustyards,Primary,Standard,All,100,Regular,300,12,10,100,13.31,0
+Droid Rustyards,Primary,Standard,Bounty Hunter,100,Regular,100,12,9,100,13.73,0
+Droid Rustyards,Primary,Standard,Enforcer,100,Regular,100,12,10,100,13.08,0
+Droid Rustyards,Primary,Standard,Smuggler,100,Regular,100,12,10,100,13.12,0
+Droid Rustyards,Primary,Standard,All,100,Boss,300,12,10,91.33,29.21,0
+Droid Rustyards,Primary,Standard,Bounty Hunter,100,Boss,100,12,9,90,28.55,0
+Droid Rustyards,Primary,Standard,Enforcer,100,Boss,100,12,10,90,29.8,0
+Droid Rustyards,Primary,Standard,Smuggler,100,Boss,100,12,10,94,29.29,0
+Spice Refinery,Primary,Standard,All,0,Regular,300,16,12,100,7.83,0
+Spice Refinery,Primary,Standard,Bounty Hunter,0,Regular,100,15,12,100,7.86,0
+Spice Refinery,Primary,Standard,Enforcer,0,Regular,100,16,12,100,7.93,0
+Spice Refinery,Primary,Standard,Smuggler,0,Regular,100,16,13,100,7.7,0
+Spice Refinery,Primary,Standard,All,0,Boss,300,16,12,100,23.03,0
+Spice Refinery,Primary,Standard,Bounty Hunter,0,Boss,100,15,12,100,22.79,0
+Spice Refinery,Primary,Standard,Enforcer,0,Boss,100,16,12,100,23.37,0
+Spice Refinery,Primary,Standard,Smuggler,0,Boss,100,16,13,100,22.93,0
+Spice Refinery,Primary,Standard,All,100,Regular,300,16,12,100,14.01,0
+Spice Refinery,Primary,Standard,Bounty Hunter,100,Regular,100,15,12,100,13.89,0
+Spice Refinery,Primary,Standard,Enforcer,100,Regular,100,16,12,100,13.79,0
+Spice Refinery,Primary,Standard,Smuggler,100,Regular,100,16,13,100,14.34,0
+Spice Refinery,Primary,Standard,All,100,Boss,300,16,12,84.33,30.17,0
+Spice Refinery,Primary,Standard,Bounty Hunter,100,Boss,100,15,12,77,29.77,0
+Spice Refinery,Primary,Standard,Enforcer,100,Boss,100,16,12,88,30.54,0
+Spice Refinery,Primary,Standard,Smuggler,100,Boss,100,16,13,88,30.2,0
+Sarlacc Pit,Primary,Standard,All,0,Regular,300,26,17,100,7.84,0
+Sarlacc Pit,Primary,Standard,Bounty Hunter,0,Regular,100,25,17,100,7.75,0
+Sarlacc Pit,Primary,Standard,Enforcer,0,Regular,100,27,17,100,7.63,0
+Sarlacc Pit,Primary,Standard,Smuggler,0,Regular,100,26,18,100,8.14,0
+Sarlacc Pit,Primary,Standard,All,0,Boss,300,26,17,99.33,23.32,0
+Sarlacc Pit,Primary,Standard,Bounty Hunter,0,Boss,100,25,17,99,23.3,0
+Sarlacc Pit,Primary,Standard,Enforcer,0,Boss,100,27,17,100,23.39,0
+Sarlacc Pit,Primary,Standard,Smuggler,0,Boss,100,26,18,99,23.28,0
+Sarlacc Pit,Primary,Standard,All,100,Regular,300,26,17,100,14.52,0
+Sarlacc Pit,Primary,Standard,Bounty Hunter,100,Regular,100,25,17,100,14.32,0
+Sarlacc Pit,Primary,Standard,Enforcer,100,Regular,100,27,17,100,14.9,0
+Sarlacc Pit,Primary,Standard,Smuggler,100,Regular,100,26,18,100,14.34,0
+Sarlacc Pit,Primary,Standard,All,100,Boss,300,26,17,77.67,30.58,0
+Sarlacc Pit,Primary,Standard,Bounty Hunter,100,Boss,100,25,17,70,30.54,0
+Sarlacc Pit,Primary,Standard,Enforcer,100,Boss,100,27,17,82,30.83,0
+Sarlacc Pit,Primary,Standard,Smuggler,100,Boss,100,26,18,81,30.37,0
+Jabba's Palace,Primary,Standard,All,0,Regular,300,46,25,100,8.12,0
+Jabba's Palace,Primary,Standard,Bounty Hunter,0,Regular,100,44,24,100,7.92,0
+Jabba's Palace,Primary,Standard,Enforcer,0,Regular,100,47,25,100,8.04,0
+Jabba's Palace,Primary,Standard,Smuggler,0,Regular,100,47,25,100,8.4,0
+Jabba's Palace,Primary,Standard,All,0,Boss,300,46,25,99.67,23.93,0
+Jabba's Palace,Primary,Standard,Bounty Hunter,0,Boss,100,44,24,99,23.65,0
+Jabba's Palace,Primary,Standard,Enforcer,0,Boss,100,47,25,100,24.42,0
+Jabba's Palace,Primary,Standard,Smuggler,0,Boss,100,47,25,100,23.72,0
+Jabba's Palace,Primary,Standard,All,100,Regular,300,46,25,100,14.49,0
+Jabba's Palace,Primary,Standard,Bounty Hunter,100,Regular,100,44,24,100,14.38,0
+Jabba's Palace,Primary,Standard,Enforcer,100,Regular,100,47,25,100,14.8,0
+Jabba's Palace,Primary,Standard,Smuggler,100,Regular,100,47,25,100,14.29,0
+Jabba's Palace,Primary,Standard,All,100,Boss,300,46,25,77.33,30.12,0
+Jabba's Palace,Primary,Standard,Bounty Hunter,100,Boss,100,44,24,71,29.16,0
+Jabba's Palace,Primary,Standard,Enforcer,100,Boss,100,47,25,84,30.26,0
+Jabba's Palace,Primary,Standard,Smuggler,100,Boss,100,47,25,77,30.93,0
+Jundland Deep,Primary,Standard,All,0,Regular,300,3,2,100,7.49,0
+Jundland Deep,Primary,Standard,Bounty Hunter,0,Regular,100,3,2,100,7.4,0
+Jundland Deep,Primary,Standard,Enforcer,0,Regular,100,3,2,100,7.73,0
+Jundland Deep,Primary,Standard,Smuggler,0,Regular,100,3,2,100,7.33,0
+Jundland Deep,Primary,Standard,All,0,Boss,300,3,2,100,22.65,0
+Jundland Deep,Primary,Standard,Bounty Hunter,0,Boss,100,3,2,100,21.84,0
+Jundland Deep,Primary,Standard,Enforcer,0,Boss,100,3,2,100,22.84,0
+Jundland Deep,Primary,Standard,Smuggler,0,Boss,100,3,2,100,23.27,0
+Jundland Deep,Primary,Standard,All,100,Regular,300,3,2,100,13.1,0
+Jundland Deep,Primary,Standard,Bounty Hunter,100,Regular,100,3,2,100,13,0
+Jundland Deep,Primary,Standard,Enforcer,100,Regular,100,3,2,100,12.95,0
+Jundland Deep,Primary,Standard,Smuggler,100,Regular,100,3,2,100,13.34,0
+Jundland Deep,Primary,Standard,All,100,Boss,300,3,2,100,29,0
+Jundland Deep,Primary,Standard,Bounty Hunter,100,Boss,100,3,2,100,28.46,0
+Jundland Deep,Primary,Standard,Enforcer,100,Boss,100,3,2,100,29.21,0
+Jundland Deep,Primary,Standard,Smuggler,100,Boss,100,3,2,100,29.32,0
+Jabba's Underworld,Primary,Standard,All,0,Regular,300,545,99,100,8.22,0
+Jabba's Underworld,Primary,Standard,Bounty Hunter,0,Regular,100,555,99,100,8.26,0
+Jabba's Underworld,Primary,Standard,Enforcer,0,Regular,100,549,99,100,7.94,0
+Jabba's Underworld,Primary,Standard,Smuggler,0,Regular,100,525,99,100,8.47,0
+Jabba's Underworld,Primary,Standard,All,0,Boss,300,545,99,97.33,24.65,0
+Jabba's Underworld,Primary,Standard,Bounty Hunter,0,Boss,100,555,99,97,23.72,0
+Jabba's Underworld,Primary,Standard,Enforcer,0,Boss,100,549,99,98,24.94,0
+Jabba's Underworld,Primary,Standard,Smuggler,0,Boss,100,525,99,97,25.29,0
+Jabba's Underworld,Primary,Standard,All,100,Regular,300,545,99,100,15.43,0
+Jabba's Underworld,Primary,Standard,Bounty Hunter,100,Regular,100,555,99,100,14.87,0
+Jabba's Underworld,Primary,Standard,Enforcer,100,Regular,100,549,99,100,15.5,0
+Jabba's Underworld,Primary,Standard,Smuggler,100,Regular,100,525,99,100,15.91,0
+Jabba's Underworld,Primary,Standard,All,100,Boss,300,545,99,57,31.1,0
+Jabba's Underworld,Primary,Standard,Bounty Hunter,100,Boss,100,555,99,56,30.55,0
+Jabba's Underworld,Primary,Standard,Enforcer,100,Boss,100,549,99,57,32.22,0
+Jabba's Underworld,Primary,Standard,Smuggler,100,Boss,100,525,99,58,30.52,0
+Krayt Graveyard,Primary,Standard,All,0,Regular,300,545,99,100,8.83,0
+Krayt Graveyard,Primary,Standard,Bounty Hunter,0,Regular,100,555,99,100,8.82,0
+Krayt Graveyard,Primary,Standard,Enforcer,0,Regular,100,549,99,100,8.68,0
+Krayt Graveyard,Primary,Standard,Smuggler,0,Regular,100,525,99,100,9,0
+Krayt Graveyard,Primary,Standard,All,0,Boss,300,545,99,95.67,26.55,0
+Krayt Graveyard,Primary,Standard,Bounty Hunter,0,Boss,100,555,99,95,26.03,0
+Krayt Graveyard,Primary,Standard,Enforcer,0,Boss,100,549,99,98,26.86,0
+Krayt Graveyard,Primary,Standard,Smuggler,0,Boss,100,525,99,94,26.75,0
+Krayt Graveyard,Primary,Standard,All,100,Regular,300,545,99,100,16.09,0
+Krayt Graveyard,Primary,Standard,Bounty Hunter,100,Regular,100,555,99,100,16.07,0
+Krayt Graveyard,Primary,Standard,Enforcer,100,Regular,100,549,99,100,16.21,0
+Krayt Graveyard,Primary,Standard,Smuggler,100,Regular,100,525,99,100,15.99,0
+Krayt Graveyard,Primary,Standard,All,100,Boss,300,545,99,39.67,30.26,0
+Krayt Graveyard,Primary,Standard,Bounty Hunter,100,Boss,100,555,99,35,29.04,0
+Krayt Graveyard,Primary,Standard,Enforcer,100,Boss,100,549,99,57,32.09,0
+Krayt Graveyard,Primary,Standard,Smuggler,100,Boss,100,525,99,27,29.64,0
+Nar Shaddaa,Primary,Standard,All,0,Regular,300,6,5,100,8.02,0
+Nar Shaddaa,Primary,Standard,Bounty Hunter,0,Regular,100,6,5,100,7.46,0
+Nar Shaddaa,Primary,Standard,Enforcer,0,Regular,100,6,5,100,8.04,0
+Nar Shaddaa,Primary,Standard,Smuggler,0,Regular,100,6,5,100,8.55,0
+Nar Shaddaa,Primary,Standard,All,0,Boss,300,6,5,100,23.77,0
+Nar Shaddaa,Primary,Standard,Bounty Hunter,0,Boss,100,6,5,100,22.98,0
+Nar Shaddaa,Primary,Standard,Enforcer,0,Boss,100,6,5,100,24.33,0
+Nar Shaddaa,Primary,Standard,Smuggler,0,Boss,100,6,5,100,23.99,0
+Nar Shaddaa,Primary,Standard,All,100,Regular,300,6,5,100,14.37,0
+Nar Shaddaa,Primary,Standard,Bounty Hunter,100,Regular,100,6,5,100,14.27,0
+Nar Shaddaa,Primary,Standard,Enforcer,100,Regular,100,6,5,100,14.37,0
+Nar Shaddaa,Primary,Standard,Smuggler,100,Regular,100,6,5,100,14.47,0
+Nar Shaddaa,Primary,Standard,All,100,Boss,300,6,5,76.67,30.44,0
+Nar Shaddaa,Primary,Standard,Bounty Hunter,100,Boss,100,6,5,73,29.85,0
+Nar Shaddaa,Primary,Standard,Enforcer,100,Boss,100,6,5,81,31.09,0
+Nar Shaddaa,Primary,Standard,Smuggler,100,Boss,100,6,5,76,30.38,0
+Corellia,Primary,Standard,All,0,Regular,300,8,7,100,7.91,0
+Corellia,Primary,Standard,Bounty Hunter,0,Regular,100,8,6,100,7.7,0
+Corellia,Primary,Standard,Enforcer,0,Regular,100,8,7,100,7.93,0
+Corellia,Primary,Standard,Smuggler,0,Regular,100,8,6,100,8.11,0
+Corellia,Primary,Standard,All,0,Boss,300,8,7,100,23.66,0
+Corellia,Primary,Standard,Bounty Hunter,0,Boss,100,8,6,100,22.83,0
+Corellia,Primary,Standard,Enforcer,0,Boss,100,8,7,100,23.95,0
+Corellia,Primary,Standard,Smuggler,0,Boss,100,8,6,100,24.19,0
+Corellia,Primary,Standard,All,100,Regular,300,8,7,100,14.13,0
+Corellia,Primary,Standard,Bounty Hunter,100,Regular,100,8,6,100,13.59,0
+Corellia,Primary,Standard,Enforcer,100,Regular,100,8,7,100,14.02,0
+Corellia,Primary,Standard,Smuggler,100,Regular,100,8,6,100,14.78,0
+Corellia,Primary,Standard,All,100,Boss,300,8,7,80.33,30.81,0
+Corellia,Primary,Standard,Bounty Hunter,100,Boss,100,8,6,80,29.99,0
+Corellia,Primary,Standard,Enforcer,100,Boss,100,8,7,95,31.5,0
+Corellia,Primary,Standard,Smuggler,100,Boss,100,8,6,66,30.94,0
+Bespin,Primary,Standard,All,0,Regular,300,19,14,100,6.4,0
+Bespin,Primary,Standard,Bounty Hunter,0,Regular,100,19,14,100,5.87,0
+Bespin,Primary,Standard,Enforcer,0,Regular,100,19,14,100,6.63,0
+Bespin,Primary,Standard,Smuggler,0,Regular,100,18,14,100,6.71,0
+Bespin,Primary,Standard,All,0,Boss,300,19,14,100,18.54,0
+Bespin,Primary,Standard,Bounty Hunter,0,Boss,100,19,14,100,17.87,0
+Bespin,Primary,Standard,Enforcer,0,Boss,100,19,14,100,18.86,0
+Bespin,Primary,Standard,Smuggler,0,Boss,100,18,14,100,18.88,0
+Bespin,Primary,Standard,All,100,Regular,300,19,14,100,11.78,0
+Bespin,Primary,Standard,Bounty Hunter,100,Regular,100,19,14,100,11.34,0
+Bespin,Primary,Standard,Enforcer,100,Regular,100,19,14,100,11.77,0
+Bespin,Primary,Standard,Smuggler,100,Regular,100,18,14,100,12.22,0
+Bespin,Primary,Standard,All,100,Boss,300,19,14,100,24.68,0
+Bespin,Primary,Standard,Bounty Hunter,100,Boss,100,19,14,100,23.78,0
+Bespin,Primary,Standard,Enforcer,100,Boss,100,19,14,100,25.1,0
+Bespin,Primary,Standard,Smuggler,100,Boss,100,18,14,100,25.15,0
+Mandalore,Primary,Standard,All,0,Regular,300,42,23,100,5.87,0
+Mandalore,Primary,Standard,Bounty Hunter,0,Regular,100,44,23,100,6.01,0
+Mandalore,Primary,Standard,Enforcer,0,Regular,100,43,23,100,5.95,0
+Mandalore,Primary,Standard,Smuggler,0,Regular,100,40,23,100,5.66,0
+Mandalore,Primary,Standard,All,0,Boss,300,42,23,100,16.53,0
+Mandalore,Primary,Standard,Bounty Hunter,0,Boss,100,44,23,100,16.03,0
+Mandalore,Primary,Standard,Enforcer,0,Boss,100,43,23,100,16.79,0
+Mandalore,Primary,Standard,Smuggler,0,Boss,100,40,23,100,16.78,0
+Mandalore,Primary,Standard,All,100,Regular,300,42,23,100,10.4,0
+Mandalore,Primary,Standard,Bounty Hunter,100,Regular,100,44,23,100,9.74,0
+Mandalore,Primary,Standard,Enforcer,100,Regular,100,43,23,100,10.22,0
+Mandalore,Primary,Standard,Smuggler,100,Regular,100,40,23,100,11.25,0
+Mandalore,Primary,Standard,All,100,Boss,300,42,23,100,21.99,0
+Mandalore,Primary,Standard,Bounty Hunter,100,Boss,100,44,23,100,21.42,0
+Mandalore,Primary,Standard,Enforcer,100,Boss,100,43,23,100,22.51,0
+Mandalore,Primary,Standard,Smuggler,100,Boss,100,40,23,100,22.04,0
+Moisture Farms,Primary,Death Mark,All,0,Regular,300,0,1,96.67,5.1,0
+Moisture Farms,Primary,Death Mark,Bounty Hunter,0,Regular,100,0,1,96,5.45,0
+Moisture Farms,Primary,Death Mark,Enforcer,0,Regular,100,0,1,97,4.8,0
+Moisture Farms,Primary,Death Mark,Smuggler,0,Regular,100,0,1,97,5.05,0
+Moisture Farms,Primary,Death Mark,All,0,Boss,300,0,1,0,14.33,0
+Moisture Farms,Primary,Death Mark,Bounty Hunter,0,Boss,100,0,1,0,14,0
+Moisture Farms,Primary,Death Mark,Enforcer,0,Boss,100,0,1,0,15,0
+Moisture Farms,Primary,Death Mark,Smuggler,0,Boss,100,0,1,0,14,0
+Moisture Farms,Primary,Death Mark,All,100,Regular,300,0,1,53.67,9.12,0
+Moisture Farms,Primary,Death Mark,Bounty Hunter,100,Regular,100,0,1,51,8.74,0
+Moisture Farms,Primary,Death Mark,Enforcer,100,Regular,100,0,1,58,9.62,0
+Moisture Farms,Primary,Death Mark,Smuggler,100,Regular,100,0,1,52,9,0
+Moisture Farms,Primary,Death Mark,All,100,Boss,300,0,1,0,14.33,0
+Moisture Farms,Primary,Death Mark,Bounty Hunter,100,Boss,100,0,1,0,14,0
+Moisture Farms,Primary,Death Mark,Enforcer,100,Boss,100,0,1,0,15,0
+Moisture Farms,Primary,Death Mark,Smuggler,100,Boss,100,0,1,0,14,0
+Sandcrawler Wreck,Primary,Death Mark,All,0,Regular,300,0,1,95.67,5.99,0
+Sandcrawler Wreck,Primary,Death Mark,Bounty Hunter,0,Regular,100,0,1,95,5.74,0
+Sandcrawler Wreck,Primary,Death Mark,Enforcer,0,Regular,100,0,1,96,6.33,0
+Sandcrawler Wreck,Primary,Death Mark,Smuggler,0,Regular,100,0,1,96,5.91,0
+Sandcrawler Wreck,Primary,Death Mark,All,0,Boss,300,0,1,0,14.33,0
+Sandcrawler Wreck,Primary,Death Mark,Bounty Hunter,0,Boss,100,0,1,0,14,0
+Sandcrawler Wreck,Primary,Death Mark,Enforcer,0,Boss,100,0,1,0,15,0
+Sandcrawler Wreck,Primary,Death Mark,Smuggler,0,Boss,100,0,1,0,14,0
+Sandcrawler Wreck,Primary,Death Mark,All,100,Regular,300,0,1,52.67,9.33,0
+Sandcrawler Wreck,Primary,Death Mark,Bounty Hunter,100,Regular,100,0,1,56,8.85,0
+Sandcrawler Wreck,Primary,Death Mark,Enforcer,100,Regular,100,0,1,55,9.64,0
+Sandcrawler Wreck,Primary,Death Mark,Smuggler,100,Regular,100,0,1,47,9.51,0
+Sandcrawler Wreck,Primary,Death Mark,All,100,Boss,300,0,1,0,14.33,0
+Sandcrawler Wreck,Primary,Death Mark,Bounty Hunter,100,Boss,100,0,1,0,14,0
+Sandcrawler Wreck,Primary,Death Mark,Enforcer,100,Boss,100,0,1,0,15,0
+Sandcrawler Wreck,Primary,Death Mark,Smuggler,100,Boss,100,0,1,0,14,0
+Beggar's Canyon,Primary,Death Mark,All,0,Regular,300,0,1,95.67,6.59,0
+Beggar's Canyon,Primary,Death Mark,Bounty Hunter,0,Regular,100,0,1,99,5.47,0
+Beggar's Canyon,Primary,Death Mark,Enforcer,0,Regular,100,0,1,96,7.1,0
+Beggar's Canyon,Primary,Death Mark,Smuggler,0,Regular,100,0,1,92,7.19,0
+Beggar's Canyon,Primary,Death Mark,All,0,Boss,300,0,1,0,14.33,0
+Beggar's Canyon,Primary,Death Mark,Bounty Hunter,0,Boss,100,0,1,0,14,0
+Beggar's Canyon,Primary,Death Mark,Enforcer,0,Boss,100,0,1,0,15,0
+Beggar's Canyon,Primary,Death Mark,Smuggler,0,Boss,100,0,1,0,14,0
+Beggar's Canyon,Primary,Death Mark,All,100,Regular,300,0,1,50,9.97,0
+Beggar's Canyon,Primary,Death Mark,Bounty Hunter,100,Regular,100,0,1,55,9.42,0
+Beggar's Canyon,Primary,Death Mark,Enforcer,100,Regular,100,0,1,44,10.55,0
+Beggar's Canyon,Primary,Death Mark,Smuggler,100,Regular,100,0,1,51,9.93,0
+Beggar's Canyon,Primary,Death Mark,All,100,Boss,300,0,1,0,14.33,0
+Beggar's Canyon,Primary,Death Mark,Bounty Hunter,100,Boss,100,0,1,0,14,0
+Beggar's Canyon,Primary,Death Mark,Enforcer,100,Boss,100,0,1,0,15,0
+Beggar's Canyon,Primary,Death Mark,Smuggler,100,Boss,100,0,1,0,14,0
+The Docks,Primary,Death Mark,All,0,Regular,300,0,1,95.67,6.92,0
+The Docks,Primary,Death Mark,Bounty Hunter,0,Regular,100,0,1,98,6.72,0
+The Docks,Primary,Death Mark,Enforcer,0,Regular,100,0,1,97,7.04,0
+The Docks,Primary,Death Mark,Smuggler,0,Regular,100,0,1,92,7.01,0
+The Docks,Primary,Death Mark,All,0,Boss,300,0,1,0,14.33,0
+The Docks,Primary,Death Mark,Bounty Hunter,0,Boss,100,0,1,0,14,0
+The Docks,Primary,Death Mark,Enforcer,0,Boss,100,0,1,0,15,0
+The Docks,Primary,Death Mark,Smuggler,0,Boss,100,0,1,0,14,0
+The Docks,Primary,Death Mark,All,100,Regular,300,0,1,50.67,9.98,0
+The Docks,Primary,Death Mark,Bounty Hunter,100,Regular,100,0,1,63,9.67,0
+The Docks,Primary,Death Mark,Enforcer,100,Regular,100,0,1,50,10.41,0
+The Docks,Primary,Death Mark,Smuggler,100,Regular,100,0,1,39,9.87,0
+The Docks,Primary,Death Mark,All,100,Boss,300,0,1,0,14.33,0
+The Docks,Primary,Death Mark,Bounty Hunter,100,Boss,100,0,1,0,14,0
+The Docks,Primary,Death Mark,Enforcer,100,Boss,100,0,1,0,15,0
+The Docks,Primary,Death Mark,Smuggler,100,Boss,100,0,1,0,14,0
+Anchorhead Outskirts,Primary,Death Mark,All,0,Regular,300,0,1,94.67,7.57,0
+Anchorhead Outskirts,Primary,Death Mark,Bounty Hunter,0,Regular,100,0,1,94,7.26,0
+Anchorhead Outskirts,Primary,Death Mark,Enforcer,0,Regular,100,0,1,95,7.64,0
+Anchorhead Outskirts,Primary,Death Mark,Smuggler,0,Regular,100,0,1,95,7.81,0
+Anchorhead Outskirts,Primary,Death Mark,All,0,Boss,300,0,1,0,14.33,0
+Anchorhead Outskirts,Primary,Death Mark,Bounty Hunter,0,Boss,100,0,1,0,14,0
+Anchorhead Outskirts,Primary,Death Mark,Enforcer,0,Boss,100,0,1,0,15,0
+Anchorhead Outskirts,Primary,Death Mark,Smuggler,0,Boss,100,0,1,0,14,0
+Anchorhead Outskirts,Primary,Death Mark,All,100,Regular,300,0,1,53.33,10.24,0
+Anchorhead Outskirts,Primary,Death Mark,Bounty Hunter,100,Regular,100,0,1,60,9.92,0
+Anchorhead Outskirts,Primary,Death Mark,Enforcer,100,Regular,100,0,1,51,10.61,0
+Anchorhead Outskirts,Primary,Death Mark,Smuggler,100,Regular,100,0,1,49,10.18,0
+Anchorhead Outskirts,Primary,Death Mark,All,100,Boss,300,0,1,0,14.33,0
+Anchorhead Outskirts,Primary,Death Mark,Bounty Hunter,100,Boss,100,0,1,0,14,0
+Anchorhead Outskirts,Primary,Death Mark,Enforcer,100,Boss,100,0,1,0,15,0
+Anchorhead Outskirts,Primary,Death Mark,Smuggler,100,Boss,100,0,1,0,14,0
+Tusken Camp,Primary,Death Mark,All,0,Regular,300,9,6,95.67,6.61,0
+Tusken Camp,Primary,Death Mark,Bounty Hunter,0,Regular,100,9,6,98,6.4,0
+Tusken Camp,Primary,Death Mark,Enforcer,0,Regular,100,10,6,95,6.76,0
+Tusken Camp,Primary,Death Mark,Smuggler,0,Regular,100,9,6,94,6.67,0
+Tusken Camp,Primary,Death Mark,All,0,Boss,300,9,6,68.33,18.21,0
+Tusken Camp,Primary,Death Mark,Bounty Hunter,0,Boss,100,9,6,45,17.64,0
+Tusken Camp,Primary,Death Mark,Enforcer,0,Boss,100,10,6,76,18.51,0
+Tusken Camp,Primary,Death Mark,Smuggler,0,Boss,100,9,6,84,18.47,0
+Tusken Camp,Primary,Death Mark,All,100,Regular,300,9,6,53.67,10.42,0
+Tusken Camp,Primary,Death Mark,Bounty Hunter,100,Regular,100,9,6,48,10.11,0
+Tusken Camp,Primary,Death Mark,Enforcer,100,Regular,100,10,6,59,10.75,0
+Tusken Camp,Primary,Death Mark,Smuggler,100,Regular,100,9,6,54,10.39,0
+Tusken Camp,Primary,Death Mark,All,100,Boss,300,9,6,1.33,14.57,0
+Tusken Camp,Primary,Death Mark,Bounty Hunter,100,Boss,100,9,6,1,13.77,0
+Tusken Camp,Primary,Death Mark,Enforcer,100,Boss,100,10,6,1,15.05,0
+Tusken Camp,Primary,Death Mark,Smuggler,100,Boss,100,9,6,2,14.89,0
+Forgotten Ridge,Primary,Death Mark,All,0,Regular,300,13,8,96,6.75,0
+Forgotten Ridge,Primary,Death Mark,Bounty Hunter,0,Regular,100,13,8,98,6.7,0
+Forgotten Ridge,Primary,Death Mark,Enforcer,0,Regular,100,13,8,95,6.75,0
+Forgotten Ridge,Primary,Death Mark,Smuggler,0,Regular,100,13,9,95,6.79,0
+Forgotten Ridge,Primary,Death Mark,All,0,Boss,300,13,8,13,16.66,0
+Forgotten Ridge,Primary,Death Mark,Bounty Hunter,0,Boss,100,13,8,4,16.14,0
+Forgotten Ridge,Primary,Death Mark,Enforcer,0,Boss,100,13,8,14,17.18,0
+Forgotten Ridge,Primary,Death Mark,Smuggler,0,Boss,100,13,9,21,16.65,0
+Forgotten Ridge,Primary,Death Mark,All,100,Regular,300,13,8,47.33,10.27,0
+Forgotten Ridge,Primary,Death Mark,Bounty Hunter,100,Regular,100,13,8,46,9.8,0
+Forgotten Ridge,Primary,Death Mark,Enforcer,100,Regular,100,13,8,54,10.73,0
+Forgotten Ridge,Primary,Death Mark,Smuggler,100,Regular,100,13,9,42,10.29,0
+Forgotten Ridge,Primary,Death Mark,All,100,Boss,300,13,8,1,14.17,0
+Forgotten Ridge,Primary,Death Mark,Bounty Hunter,100,Boss,100,13,8,0,13.66,0
+Forgotten Ridge,Primary,Death Mark,Enforcer,100,Boss,100,13,8,2,14.81,0
+Forgotten Ridge,Primary,Death Mark,Smuggler,100,Boss,100,13,9,1,14.03,0
+Sky Bridge,Primary,Death Mark,All,0,Regular,300,16,10,97,6.65,0
+Sky Bridge,Primary,Death Mark,Bounty Hunter,0,Regular,100,16,9,94,6.85,0
+Sky Bridge,Primary,Death Mark,Enforcer,0,Regular,100,16,10,98,6.6,0
+Sky Bridge,Primary,Death Mark,Smuggler,0,Regular,100,16,10,99,6.49,0
+Sky Bridge,Primary,Death Mark,All,0,Boss,300,16,10,35.33,17.49,0
+Sky Bridge,Primary,Death Mark,Bounty Hunter,0,Boss,100,16,9,13,16.94,0
+Sky Bridge,Primary,Death Mark,Enforcer,0,Boss,100,16,10,58,17.99,0
+Sky Bridge,Primary,Death Mark,Smuggler,0,Boss,100,16,10,35,17.54,0
+Sky Bridge,Primary,Death Mark,All,100,Regular,300,16,10,62.33,10.22,0
+Sky Bridge,Primary,Death Mark,Bounty Hunter,100,Regular,100,16,9,55,9.82,0
+Sky Bridge,Primary,Death Mark,Enforcer,100,Regular,100,16,10,68,10.77,0
+Sky Bridge,Primary,Death Mark,Smuggler,100,Regular,100,16,10,64,10.07,0
+Sky Bridge,Primary,Death Mark,All,100,Boss,300,16,10,0,14.3,0
+Sky Bridge,Primary,Death Mark,Bounty Hunter,100,Boss,100,16,9,0,13.73,0
+Sky Bridge,Primary,Death Mark,Enforcer,100,Boss,100,16,10,0,14.89,0
+Sky Bridge,Primary,Death Mark,Smuggler,100,Boss,100,16,10,0,14.29,0
+Droid Rustyards,Primary,Death Mark,All,0,Regular,300,17,11,97.67,6.47,0
+Droid Rustyards,Primary,Death Mark,Bounty Hunter,0,Regular,100,17,11,97,6.38,0
+Droid Rustyards,Primary,Death Mark,Enforcer,0,Regular,100,18,11,99,6.42,0
+Droid Rustyards,Primary,Death Mark,Smuggler,0,Regular,100,17,11,97,6.6,0
+Droid Rustyards,Primary,Death Mark,All,0,Boss,300,17,11,56,18.12,0
+Droid Rustyards,Primary,Death Mark,Bounty Hunter,0,Boss,100,17,11,54,17.58,0
+Droid Rustyards,Primary,Death Mark,Enforcer,0,Boss,100,18,11,71,18.71,0
+Droid Rustyards,Primary,Death Mark,Smuggler,0,Boss,100,17,11,43,18.08,0
+Droid Rustyards,Primary,Death Mark,All,100,Regular,300,17,11,51.33,10.5,0
+Droid Rustyards,Primary,Death Mark,Bounty Hunter,100,Regular,100,17,11,49,10.16,0
+Droid Rustyards,Primary,Death Mark,Enforcer,100,Regular,100,18,11,47,10.96,0
+Droid Rustyards,Primary,Death Mark,Smuggler,100,Regular,100,17,11,58,10.39,0
+Droid Rustyards,Primary,Death Mark,All,100,Boss,300,17,11,0,14.43,0
+Droid Rustyards,Primary,Death Mark,Bounty Hunter,100,Boss,100,17,11,0,14.09,0
+Droid Rustyards,Primary,Death Mark,Enforcer,100,Boss,100,18,11,0,14.74,0
+Droid Rustyards,Primary,Death Mark,Smuggler,100,Boss,100,17,11,0,14.46,0
+Spice Refinery,Primary,Death Mark,All,0,Regular,300,22,14,93.67,7.06,0
+Spice Refinery,Primary,Death Mark,Bounty Hunter,0,Regular,100,22,13,91,7.11,0
+Spice Refinery,Primary,Death Mark,Enforcer,0,Regular,100,22,14,97,7.13,0
+Spice Refinery,Primary,Death Mark,Smuggler,0,Regular,100,22,14,93,6.94,0
+Spice Refinery,Primary,Death Mark,All,0,Boss,300,22,14,4.67,16.79,0
+Spice Refinery,Primary,Death Mark,Bounty Hunter,0,Boss,100,22,13,0,16.33,0
+Spice Refinery,Primary,Death Mark,Enforcer,0,Boss,100,22,14,11,17.3,0
+Spice Refinery,Primary,Death Mark,Smuggler,0,Boss,100,22,14,3,16.74,0
+Spice Refinery,Primary,Death Mark,All,100,Regular,300,22,14,39.67,10.07,0
+Spice Refinery,Primary,Death Mark,Bounty Hunter,100,Regular,100,22,13,36,9.56,0
+Spice Refinery,Primary,Death Mark,Enforcer,100,Regular,100,22,14,39,10.54,0
+Spice Refinery,Primary,Death Mark,Smuggler,100,Regular,100,22,14,44,10.1,0
+Spice Refinery,Primary,Death Mark,All,100,Boss,300,22,14,0,13.45,0
+Spice Refinery,Primary,Death Mark,Bounty Hunter,100,Boss,100,22,13,0,12.87,0
+Spice Refinery,Primary,Death Mark,Enforcer,100,Boss,100,22,14,0,14.19,0
+Spice Refinery,Primary,Death Mark,Smuggler,100,Boss,100,22,14,0,13.3,0
+Sarlacc Pit,Primary,Death Mark,All,0,Regular,300,32,18,95.33,7.34,0
+Sarlacc Pit,Primary,Death Mark,Bounty Hunter,0,Regular,100,31,18,96,7.31,0
+Sarlacc Pit,Primary,Death Mark,Enforcer,0,Regular,100,32,18,95,7.52,0
+Sarlacc Pit,Primary,Death Mark,Smuggler,0,Regular,100,32,19,95,7.18,0
+Sarlacc Pit,Primary,Death Mark,All,0,Boss,300,32,18,0,14.78,0
+Sarlacc Pit,Primary,Death Mark,Bounty Hunter,0,Boss,100,31,18,0,13.96,0
+Sarlacc Pit,Primary,Death Mark,Enforcer,0,Boss,100,32,18,0,15.88,0
+Sarlacc Pit,Primary,Death Mark,Smuggler,0,Boss,100,32,19,0,14.51,0
+Sarlacc Pit,Primary,Death Mark,All,100,Regular,300,32,18,31.33,9.41,0
+Sarlacc Pit,Primary,Death Mark,Bounty Hunter,100,Regular,100,31,18,31,8.92,0
+Sarlacc Pit,Primary,Death Mark,Enforcer,100,Regular,100,32,18,30,9.9,0
+Sarlacc Pit,Primary,Death Mark,Smuggler,100,Regular,100,32,19,33,9.4,0
+Sarlacc Pit,Primary,Death Mark,All,100,Boss,300,32,18,0,12.95,0
+Sarlacc Pit,Primary,Death Mark,Bounty Hunter,100,Boss,100,31,18,0,12.21,0
+Sarlacc Pit,Primary,Death Mark,Enforcer,100,Boss,100,32,18,0,13.7,0
+Sarlacc Pit,Primary,Death Mark,Smuggler,100,Boss,100,32,19,0,12.95,0
+Jabba's Palace,Primary,Death Mark,All,0,Regular,300,52,25,91.33,7.56,0
+Jabba's Palace,Primary,Death Mark,Bounty Hunter,0,Regular,100,51,24,92,7.41,0
+Jabba's Palace,Primary,Death Mark,Enforcer,0,Regular,100,52,25,89,7.82,0
+Jabba's Palace,Primary,Death Mark,Smuggler,0,Regular,100,53,26,93,7.44,0
+Jabba's Palace,Primary,Death Mark,All,0,Boss,300,52,25,0,15.77,0
+Jabba's Palace,Primary,Death Mark,Bounty Hunter,0,Boss,100,51,24,0,14.98,0
+Jabba's Palace,Primary,Death Mark,Enforcer,0,Boss,100,52,25,0,16.57,0
+Jabba's Palace,Primary,Death Mark,Smuggler,0,Boss,100,53,26,0,15.77,0
+Jabba's Palace,Primary,Death Mark,All,100,Regular,300,52,25,29.67,9.23,0
+Jabba's Palace,Primary,Death Mark,Bounty Hunter,100,Regular,100,51,24,26,8.78,0
+Jabba's Palace,Primary,Death Mark,Enforcer,100,Regular,100,52,25,24,9.96,0
+Jabba's Palace,Primary,Death Mark,Smuggler,100,Regular,100,53,26,39,8.95,0
+Jabba's Palace,Primary,Death Mark,All,100,Boss,300,52,25,0,12.62,0
+Jabba's Palace,Primary,Death Mark,Bounty Hunter,100,Boss,100,51,24,0,11.95,0
+Jabba's Palace,Primary,Death Mark,Enforcer,100,Boss,100,52,25,0,13.39,0
+Jabba's Palace,Primary,Death Mark,Smuggler,100,Boss,100,53,26,0,12.51,0
+Jundland Deep,Primary,Death Mark,All,0,Regular,300,3,2,97.33,7.07,0
+Jundland Deep,Primary,Death Mark,Bounty Hunter,0,Regular,100,3,2,94,7.27,0
+Jundland Deep,Primary,Death Mark,Enforcer,0,Regular,100,3,2,100,6.96,0
+Jundland Deep,Primary,Death Mark,Smuggler,0,Regular,100,3,2,98,6.98,0
+Jundland Deep,Primary,Death Mark,All,0,Boss,300,3,2,11,15.76,0
+Jundland Deep,Primary,Death Mark,Bounty Hunter,0,Boss,100,3,2,9,15.39,0
+Jundland Deep,Primary,Death Mark,Enforcer,0,Boss,100,3,2,18,16.53,0
+Jundland Deep,Primary,Death Mark,Smuggler,0,Boss,100,3,2,6,15.37,0
+Jundland Deep,Primary,Death Mark,All,100,Regular,300,3,2,39,10.76,0
+Jundland Deep,Primary,Death Mark,Bounty Hunter,100,Regular,100,3,2,24,10.4,0
+Jundland Deep,Primary,Death Mark,Enforcer,100,Regular,100,3,2,46,11.17,0
+Jundland Deep,Primary,Death Mark,Smuggler,100,Regular,100,3,2,47,10.72,0
+Jundland Deep,Primary,Death Mark,All,100,Boss,300,3,2,3.67,14.11,0
+Jundland Deep,Primary,Death Mark,Bounty Hunter,100,Boss,100,3,2,2,13.51,0
+Jundland Deep,Primary,Death Mark,Enforcer,100,Boss,100,3,2,7,15.13,0
+Jundland Deep,Primary,Death Mark,Smuggler,100,Boss,100,3,2,2,13.69,0
+Jabba's Underworld,Primary,Death Mark,All,0,Regular,300,551,99,90.67,7.38,0
+Jabba's Underworld,Primary,Death Mark,Bounty Hunter,0,Regular,100,557,99,90,7.39,0
+Jabba's Underworld,Primary,Death Mark,Enforcer,0,Regular,100,552,99,92,7.38,0
+Jabba's Underworld,Primary,Death Mark,Smuggler,0,Regular,100,531,99,90,7.38,0
+Jabba's Underworld,Primary,Death Mark,All,0,Boss,300,551,99,0,14.13,0
+Jabba's Underworld,Primary,Death Mark,Bounty Hunter,0,Boss,100,557,99,0,13.76,0
+Jabba's Underworld,Primary,Death Mark,Enforcer,0,Boss,100,552,99,0,14.83,0
+Jabba's Underworld,Primary,Death Mark,Smuggler,0,Boss,100,531,99,0,13.81,0
+Jabba's Underworld,Primary,Death Mark,All,100,Regular,300,551,99,10.33,8.39,0
+Jabba's Underworld,Primary,Death Mark,Bounty Hunter,100,Regular,100,557,99,11,8.17,0
+Jabba's Underworld,Primary,Death Mark,Enforcer,100,Regular,100,552,99,11,8.74,0
+Jabba's Underworld,Primary,Death Mark,Smuggler,100,Regular,100,531,99,9,8.26,0
+Jabba's Underworld,Primary,Death Mark,All,100,Boss,300,551,99,0,11.46,0
+Jabba's Underworld,Primary,Death Mark,Bounty Hunter,100,Boss,100,557,99,0,11.23,0
+Jabba's Underworld,Primary,Death Mark,Enforcer,100,Boss,100,552,99,0,12.08,0
+Jabba's Underworld,Primary,Death Mark,Smuggler,100,Boss,100,531,99,0,11.07,0
+Krayt Graveyard,Primary,Death Mark,All,0,Regular,300,551,99,89.33,8.24,0
+Krayt Graveyard,Primary,Death Mark,Bounty Hunter,0,Regular,100,557,99,87,8.15,0
+Krayt Graveyard,Primary,Death Mark,Enforcer,0,Regular,100,552,99,91,8.32,0
+Krayt Graveyard,Primary,Death Mark,Smuggler,0,Regular,100,531,99,90,8.25,0
+Krayt Graveyard,Primary,Death Mark,All,0,Boss,300,551,99,0,13.13,0
+Krayt Graveyard,Primary,Death Mark,Bounty Hunter,0,Boss,100,557,99,0,12.81,0
+Krayt Graveyard,Primary,Death Mark,Enforcer,0,Boss,100,552,99,0,13.88,0
+Krayt Graveyard,Primary,Death Mark,Smuggler,0,Boss,100,531,99,0,12.71,0
+Krayt Graveyard,Primary,Death Mark,All,100,Regular,300,551,99,12,7.96,0
+Krayt Graveyard,Primary,Death Mark,Bounty Hunter,100,Regular,100,557,99,17,7.61,0
+Krayt Graveyard,Primary,Death Mark,Enforcer,100,Regular,100,552,99,6,8.73,0
+Krayt Graveyard,Primary,Death Mark,Smuggler,100,Regular,100,531,99,13,7.54,0
+Krayt Graveyard,Primary,Death Mark,All,100,Boss,300,551,99,0,11,0
+Krayt Graveyard,Primary,Death Mark,Bounty Hunter,100,Boss,100,557,99,0,10.61,0
+Krayt Graveyard,Primary,Death Mark,Enforcer,100,Boss,100,552,99,0,11.71,0
+Krayt Graveyard,Primary,Death Mark,Smuggler,100,Boss,100,531,99,0,10.67,0
+Nar Shaddaa,Primary,Death Mark,All,0,Regular,300,7,5,93.33,7.51,0
+Nar Shaddaa,Primary,Death Mark,Bounty Hunter,0,Regular,100,7,5,97,7.32,0
+Nar Shaddaa,Primary,Death Mark,Enforcer,0,Regular,100,7,5,90,7.73,0
+Nar Shaddaa,Primary,Death Mark,Smuggler,0,Regular,100,7,5,93,7.47,0
+Nar Shaddaa,Primary,Death Mark,All,0,Boss,300,7,5,3.33,14.01,1
+Nar Shaddaa,Primary,Death Mark,Bounty Hunter,0,Boss,100,7,5,4,13.59,2
+Nar Shaddaa,Primary,Death Mark,Enforcer,0,Boss,100,7,5,2,14.73,0
+Nar Shaddaa,Primary,Death Mark,Smuggler,0,Boss,100,7,5,4,13.71,1
+Nar Shaddaa,Primary,Death Mark,All,100,Regular,300,7,5,30.33,10.59,0
+Nar Shaddaa,Primary,Death Mark,Bounty Hunter,100,Regular,100,7,5,40,10.22,0
+Nar Shaddaa,Primary,Death Mark,Enforcer,100,Regular,100,7,5,25,11.14,0
+Nar Shaddaa,Primary,Death Mark,Smuggler,100,Regular,100,7,5,26,10.41,0
+Nar Shaddaa,Primary,Death Mark,All,100,Boss,300,7,5,3.33,12.76,0.67
+Nar Shaddaa,Primary,Death Mark,Bounty Hunter,100,Boss,100,7,5,4,12.52,2
+Nar Shaddaa,Primary,Death Mark,Enforcer,100,Boss,100,7,5,2,13.52,0
+Nar Shaddaa,Primary,Death Mark,Smuggler,100,Boss,100,7,5,4,12.25,0
+Corellia,Primary,Death Mark,All,0,Regular,300,10,7,93,7.59,0
+Corellia,Primary,Death Mark,Bounty Hunter,0,Regular,100,10,7,93,7.61,0
+Corellia,Primary,Death Mark,Enforcer,0,Regular,100,10,6,97,7.54,0
+Corellia,Primary,Death Mark,Smuggler,0,Regular,100,10,7,89,7.63,0
+Corellia,Primary,Death Mark,All,0,Boss,300,10,7,6.33,14.63,0.33
+Corellia,Primary,Death Mark,Bounty Hunter,0,Boss,100,10,7,9,14.32,1
+Corellia,Primary,Death Mark,Enforcer,0,Boss,100,10,6,4,14.82,0
+Corellia,Primary,Death Mark,Smuggler,0,Boss,100,10,7,6,14.75,0
+Corellia,Primary,Death Mark,All,100,Regular,300,10,7,33.67,10.23,0
+Corellia,Primary,Death Mark,Bounty Hunter,100,Regular,100,10,7,36,9.76,0
+Corellia,Primary,Death Mark,Enforcer,100,Regular,100,10,6,34,10.89,0
+Corellia,Primary,Death Mark,Smuggler,100,Regular,100,10,7,31,10.05,0
+Corellia,Primary,Death Mark,All,100,Boss,300,10,7,6,12.35,0.33
+Corellia,Primary,Death Mark,Bounty Hunter,100,Boss,100,10,7,9,12.09,1
+Corellia,Primary,Death Mark,Enforcer,100,Boss,100,10,6,4,12.5,0
+Corellia,Primary,Death Mark,Smuggler,100,Boss,100,10,7,5,12.46,0
+Bespin,Primary,Death Mark,All,0,Regular,300,22,14,98,6.3,0
+Bespin,Primary,Death Mark,Bounty Hunter,0,Regular,100,22,14,97,5.82,0
+Bespin,Primary,Death Mark,Enforcer,0,Regular,100,22,14,99,6.6,0
+Bespin,Primary,Death Mark,Smuggler,0,Regular,100,21,14,98,6.49,0
+Bespin,Primary,Death Mark,All,0,Boss,300,22,14,50.67,17.15,0
+Bespin,Primary,Death Mark,Bounty Hunter,0,Boss,100,22,14,71,16.85,0
+Bespin,Primary,Death Mark,Enforcer,0,Boss,100,22,14,78,17.7,0
+Bespin,Primary,Death Mark,Smuggler,0,Boss,100,21,14,3,16.89,0
+Bespin,Primary,Death Mark,All,100,Regular,300,22,14,67.67,10.61,0
+Bespin,Primary,Death Mark,Bounty Hunter,100,Regular,100,22,14,67,10.04,0
+Bespin,Primary,Death Mark,Enforcer,100,Regular,100,22,14,67,11.24,0
+Bespin,Primary,Death Mark,Smuggler,100,Regular,100,21,14,69,10.54,0
+Bespin,Primary,Death Mark,All,100,Boss,300,22,14,8,15.42,0
+Bespin,Primary,Death Mark,Bounty Hunter,100,Boss,100,22,14,14,15.11,0
+Bespin,Primary,Death Mark,Enforcer,100,Boss,100,22,14,9,15.95,0
+Bespin,Primary,Death Mark,Smuggler,100,Boss,100,21,14,1,15.2,0
+Mandalore,Primary,Death Mark,All,0,Regular,300,46,23,99.33,5.72,0
+Mandalore,Primary,Death Mark,Bounty Hunter,0,Regular,100,48,23,100,5.75,0
+Mandalore,Primary,Death Mark,Enforcer,0,Regular,100,46,23,100,5.66,0
+Mandalore,Primary,Death Mark,Smuggler,0,Regular,100,44,23,98,5.74,0
+Mandalore,Primary,Death Mark,All,0,Boss,300,46,23,93,16.1,0
+Mandalore,Primary,Death Mark,Bounty Hunter,0,Boss,100,48,23,89,15.83,0
+Mandalore,Primary,Death Mark,Enforcer,0,Boss,100,46,23,93,16.25,0
+Mandalore,Primary,Death Mark,Smuggler,0,Boss,100,44,23,97,16.21,0
+Mandalore,Primary,Death Mark,All,100,Regular,300,46,23,80.33,9.94,0
+Mandalore,Primary,Death Mark,Bounty Hunter,100,Regular,100,48,23,79,9.57,0
+Mandalore,Primary,Death Mark,Enforcer,100,Regular,100,46,23,83,10.23,0
+Mandalore,Primary,Death Mark,Smuggler,100,Regular,100,44,23,79,10.03,0
+Mandalore,Primary,Death Mark,All,100,Boss,300,46,23,17,16.44,0
+Mandalore,Primary,Death Mark,Bounty Hunter,100,Boss,100,48,23,11,16,0
+Mandalore,Primary,Death Mark,Enforcer,100,Boss,100,46,23,23,17.26,0
+Mandalore,Primary,Death Mark,Smuggler,100,Boss,100,44,23,17,16.05,0
+Moisture Farms,Mixed,Standard,All,0,Regular,300,0,1,100,3.8,9.67
+Moisture Farms,Mixed,Standard,Bounty Hunter,0,Regular,100,0,1,100,3.75,7
+Moisture Farms,Mixed,Standard,Enforcer,0,Regular,100,0,1,100,4.07,8
+Moisture Farms,Mixed,Standard,Smuggler,0,Regular,100,0,1,100,3.59,14
+Moisture Farms,Mixed,Standard,All,0,Boss,300,0,1,100,12.64,0
+Moisture Farms,Mixed,Standard,Bounty Hunter,0,Boss,100,0,1,100,11.51,0
+Moisture Farms,Mixed,Standard,Enforcer,0,Boss,100,0,1,100,13.43,0
+Moisture Farms,Mixed,Standard,Smuggler,0,Boss,100,0,1,100,12.99,0
+Moisture Farms,Mixed,Standard,All,100,Regular,300,0,1,100,5.25,1
+Moisture Farms,Mixed,Standard,Bounty Hunter,100,Regular,100,0,1,100,4.69,3
+Moisture Farms,Mixed,Standard,Enforcer,100,Regular,100,0,1,100,5.42,0
+Moisture Farms,Mixed,Standard,Smuggler,100,Regular,100,0,1,100,5.64,0
+Moisture Farms,Mixed,Standard,All,100,Boss,300,0,1,100,18.92,0
+Moisture Farms,Mixed,Standard,Bounty Hunter,100,Boss,100,0,1,100,17.58,0
+Moisture Farms,Mixed,Standard,Enforcer,100,Boss,100,0,1,100,18.83,0
+Moisture Farms,Mixed,Standard,Smuggler,100,Boss,100,0,1,100,20.36,0
+Sandcrawler Wreck,Mixed,Standard,All,0,Regular,300,0,1,100,4.55,0
+Sandcrawler Wreck,Mixed,Standard,Bounty Hunter,0,Regular,100,0,1,100,4.24,0
+Sandcrawler Wreck,Mixed,Standard,Enforcer,0,Regular,100,0,1,100,4.7,0
+Sandcrawler Wreck,Mixed,Standard,Smuggler,0,Regular,100,0,1,100,4.71,0
+Sandcrawler Wreck,Mixed,Standard,All,0,Boss,300,0,1,100,12.76,0
+Sandcrawler Wreck,Mixed,Standard,Bounty Hunter,0,Boss,100,0,1,100,11.62,0
+Sandcrawler Wreck,Mixed,Standard,Enforcer,0,Boss,100,0,1,100,12.98,0
+Sandcrawler Wreck,Mixed,Standard,Smuggler,0,Boss,100,0,1,100,13.68,0
+Sandcrawler Wreck,Mixed,Standard,All,100,Regular,300,0,1,100,5.98,0
+Sandcrawler Wreck,Mixed,Standard,Bounty Hunter,100,Regular,100,0,1,100,5.68,0
+Sandcrawler Wreck,Mixed,Standard,Enforcer,100,Regular,100,0,1,100,6.06,0
+Sandcrawler Wreck,Mixed,Standard,Smuggler,100,Regular,100,0,1,100,6.2,0
+Sandcrawler Wreck,Mixed,Standard,All,100,Boss,300,0,1,100,19.61,0
+Sandcrawler Wreck,Mixed,Standard,Bounty Hunter,100,Boss,100,0,1,100,17.21,0
+Sandcrawler Wreck,Mixed,Standard,Enforcer,100,Boss,100,0,1,100,21.23,0
+Sandcrawler Wreck,Mixed,Standard,Smuggler,100,Boss,100,0,1,100,20.39,0
+Beggar's Canyon,Mixed,Standard,All,0,Regular,300,0,1,100,5.19,0
+Beggar's Canyon,Mixed,Standard,Bounty Hunter,0,Regular,100,0,1,100,4.65,0
+Beggar's Canyon,Mixed,Standard,Enforcer,0,Regular,100,0,1,100,5.28,0
+Beggar's Canyon,Mixed,Standard,Smuggler,0,Regular,100,0,1,100,5.64,0
+Beggar's Canyon,Mixed,Standard,All,0,Boss,300,0,1,100,12.79,0
+Beggar's Canyon,Mixed,Standard,Bounty Hunter,0,Boss,100,0,1,100,11.69,0
+Beggar's Canyon,Mixed,Standard,Enforcer,0,Boss,100,0,1,100,13.1,0
+Beggar's Canyon,Mixed,Standard,Smuggler,0,Boss,100,0,1,100,13.58,0
+Beggar's Canyon,Mixed,Standard,All,100,Regular,300,0,1,100,6.16,0
+Beggar's Canyon,Mixed,Standard,Bounty Hunter,100,Regular,100,0,1,100,5.39,0
+Beggar's Canyon,Mixed,Standard,Enforcer,100,Regular,100,0,1,100,6.62,0
+Beggar's Canyon,Mixed,Standard,Smuggler,100,Regular,100,0,1,100,6.47,0
+Beggar's Canyon,Mixed,Standard,All,100,Boss,300,0,1,100,19.42,0
+Beggar's Canyon,Mixed,Standard,Bounty Hunter,100,Boss,100,0,1,100,17.52,0
+Beggar's Canyon,Mixed,Standard,Enforcer,100,Boss,100,0,1,100,20.52,0
+Beggar's Canyon,Mixed,Standard,Smuggler,100,Boss,100,0,1,100,20.23,0
+The Docks,Mixed,Standard,All,0,Regular,300,0,1,100,5.47,0
+The Docks,Mixed,Standard,Bounty Hunter,0,Regular,100,0,1,100,5.55,0
+The Docks,Mixed,Standard,Enforcer,0,Regular,100,0,1,100,5.56,0
+The Docks,Mixed,Standard,Smuggler,0,Regular,100,0,1,100,5.29,0
+The Docks,Mixed,Standard,All,0,Boss,300,0,1,100,12.83,0
+The Docks,Mixed,Standard,Bounty Hunter,0,Boss,100,0,1,100,11.84,0
+The Docks,Mixed,Standard,Enforcer,0,Boss,100,0,1,100,13.71,0
+The Docks,Mixed,Standard,Smuggler,0,Boss,100,0,1,100,12.95,0
+The Docks,Mixed,Standard,All,100,Regular,300,0,1,100,6.35,0
+The Docks,Mixed,Standard,Bounty Hunter,100,Regular,100,0,1,100,6.06,0
+The Docks,Mixed,Standard,Enforcer,100,Regular,100,0,1,100,6.82,0
+The Docks,Mixed,Standard,Smuggler,100,Regular,100,0,1,100,6.17,0
+The Docks,Mixed,Standard,All,100,Boss,300,0,1,100,18.44,0
+The Docks,Mixed,Standard,Bounty Hunter,100,Boss,100,0,1,100,16.92,0
+The Docks,Mixed,Standard,Enforcer,100,Boss,100,0,1,100,18.89,0
+The Docks,Mixed,Standard,Smuggler,100,Boss,100,0,1,100,19.5,0
+Anchorhead Outskirts,Mixed,Standard,All,0,Regular,300,0,1,100,6.03,0
+Anchorhead Outskirts,Mixed,Standard,Bounty Hunter,0,Regular,100,0,1,100,5.38,0
+Anchorhead Outskirts,Mixed,Standard,Enforcer,0,Regular,100,0,1,100,6.49,0
+Anchorhead Outskirts,Mixed,Standard,Smuggler,0,Regular,100,0,1,100,6.22,0
+Anchorhead Outskirts,Mixed,Standard,All,0,Boss,300,0,1,100,12.77,0
+Anchorhead Outskirts,Mixed,Standard,Bounty Hunter,0,Boss,100,0,1,100,11.42,0
+Anchorhead Outskirts,Mixed,Standard,Enforcer,0,Boss,100,0,1,100,13.78,0
+Anchorhead Outskirts,Mixed,Standard,Smuggler,0,Boss,100,0,1,100,13.1,0
+Anchorhead Outskirts,Mixed,Standard,All,100,Regular,300,0,1,100,7.04,0
+Anchorhead Outskirts,Mixed,Standard,Bounty Hunter,100,Regular,100,0,1,100,6.6,0
+Anchorhead Outskirts,Mixed,Standard,Enforcer,100,Regular,100,0,1,100,7.18,0
+Anchorhead Outskirts,Mixed,Standard,Smuggler,100,Regular,100,0,1,100,7.34,0
+Anchorhead Outskirts,Mixed,Standard,All,100,Boss,300,0,1,100,19.02,0
+Anchorhead Outskirts,Mixed,Standard,Bounty Hunter,100,Boss,100,0,1,100,17.37,0
+Anchorhead Outskirts,Mixed,Standard,Enforcer,100,Boss,100,0,1,100,19.84,0
+Anchorhead Outskirts,Mixed,Standard,Smuggler,100,Boss,100,0,1,100,19.86,0
+Tusken Camp,Mixed,Standard,All,0,Regular,300,6,4,100,6.94,0
+Tusken Camp,Mixed,Standard,Bounty Hunter,0,Regular,100,6,4,100,7.02,0
+Tusken Camp,Mixed,Standard,Enforcer,0,Regular,100,6,4,100,6.89,0
+Tusken Camp,Mixed,Standard,Smuggler,0,Regular,100,6,4,100,6.9,0
+Tusken Camp,Mixed,Standard,All,0,Boss,300,6,4,100,16.79,0
+Tusken Camp,Mixed,Standard,Bounty Hunter,0,Boss,100,6,4,100,16.99,0
+Tusken Camp,Mixed,Standard,Enforcer,0,Boss,100,6,4,100,17.2,0
+Tusken Camp,Mixed,Standard,Smuggler,0,Boss,100,6,4,100,16.17,0
+Tusken Camp,Mixed,Standard,All,100,Regular,300,6,4,100,10.83,0
+Tusken Camp,Mixed,Standard,Bounty Hunter,100,Regular,100,6,4,100,10.37,0
+Tusken Camp,Mixed,Standard,Enforcer,100,Regular,100,6,4,100,11,0
+Tusken Camp,Mixed,Standard,Smuggler,100,Regular,100,6,4,100,11.11,0
+Tusken Camp,Mixed,Standard,All,100,Boss,300,6,4,98.33,24.58,0
+Tusken Camp,Mixed,Standard,Bounty Hunter,100,Boss,100,6,4,97,23.67,0
+Tusken Camp,Mixed,Standard,Enforcer,100,Boss,100,6,4,100,25.2,0
+Tusken Camp,Mixed,Standard,Smuggler,100,Boss,100,6,4,98,24.88,0
+Forgotten Ridge,Mixed,Standard,All,0,Regular,300,9,6,100,7.42,0
+Forgotten Ridge,Mixed,Standard,Bounty Hunter,0,Regular,100,8,5,100,7.67,0
+Forgotten Ridge,Mixed,Standard,Enforcer,0,Regular,100,9,6,100,7.44,0
+Forgotten Ridge,Mixed,Standard,Smuggler,0,Regular,100,9,6,100,7.16,0
+Forgotten Ridge,Mixed,Standard,All,0,Boss,300,9,6,100,19.55,0
+Forgotten Ridge,Mixed,Standard,Bounty Hunter,0,Boss,100,8,5,100,19.12,0
+Forgotten Ridge,Mixed,Standard,Enforcer,0,Boss,100,9,6,100,20.38,0
+Forgotten Ridge,Mixed,Standard,Smuggler,0,Boss,100,9,6,100,19.16,0
+Forgotten Ridge,Mixed,Standard,All,100,Regular,300,9,6,100,11.82,0
+Forgotten Ridge,Mixed,Standard,Bounty Hunter,100,Regular,100,8,5,100,11.23,0
+Forgotten Ridge,Mixed,Standard,Enforcer,100,Regular,100,9,6,100,13.25,0
+Forgotten Ridge,Mixed,Standard,Smuggler,100,Regular,100,9,6,100,10.98,0
+Forgotten Ridge,Mixed,Standard,All,100,Boss,300,9,6,79,25.87,0
+Forgotten Ridge,Mixed,Standard,Bounty Hunter,100,Boss,100,8,5,72,25.67,0
+Forgotten Ridge,Mixed,Standard,Enforcer,100,Boss,100,9,6,79,26.23,0
+Forgotten Ridge,Mixed,Standard,Smuggler,100,Boss,100,9,6,86,25.71,0
+Sky Bridge,Mixed,Standard,All,0,Regular,300,10,7,100,6.63,0
+Sky Bridge,Mixed,Standard,Bounty Hunter,0,Regular,100,10,7,100,7.08,0
+Sky Bridge,Mixed,Standard,Enforcer,0,Regular,100,10,7,100,6.59,0
+Sky Bridge,Mixed,Standard,Smuggler,0,Regular,100,11,7,100,6.22,0
+Sky Bridge,Mixed,Standard,All,0,Boss,300,10,7,100,17.62,0
+Sky Bridge,Mixed,Standard,Bounty Hunter,0,Boss,100,10,7,100,18.47,0
+Sky Bridge,Mixed,Standard,Enforcer,0,Boss,100,10,7,100,17.17,0
+Sky Bridge,Mixed,Standard,Smuggler,0,Boss,100,11,7,100,17.23,0
+Sky Bridge,Mixed,Standard,All,100,Regular,300,10,7,100,11.26,0
+Sky Bridge,Mixed,Standard,Bounty Hunter,100,Regular,100,10,7,100,10.72,0
+Sky Bridge,Mixed,Standard,Enforcer,100,Regular,100,10,7,100,11.51,0
+Sky Bridge,Mixed,Standard,Smuggler,100,Regular,100,11,7,100,11.54,0
+Sky Bridge,Mixed,Standard,All,100,Boss,300,10,7,95,25.44,0
+Sky Bridge,Mixed,Standard,Bounty Hunter,100,Boss,100,10,7,89,26.58,0
+Sky Bridge,Mixed,Standard,Enforcer,100,Boss,100,10,7,98,25.38,0
+Sky Bridge,Mixed,Standard,Smuggler,100,Boss,100,11,7,98,24.36,0
+Droid Rustyards,Mixed,Standard,All,0,Regular,300,12,8,100,7.07,0
+Droid Rustyards,Mixed,Standard,Bounty Hunter,0,Regular,100,12,8,100,6.84,0
+Droid Rustyards,Mixed,Standard,Enforcer,0,Regular,100,12,8,100,7.24,0
+Droid Rustyards,Mixed,Standard,Smuggler,0,Regular,100,12,8,100,7.13,0
+Droid Rustyards,Mixed,Standard,All,0,Boss,300,12,8,99.33,20.08,0
+Droid Rustyards,Mixed,Standard,Bounty Hunter,0,Boss,100,12,8,100,19.87,0
+Droid Rustyards,Mixed,Standard,Enforcer,0,Boss,100,12,8,99,20.25,0
+Droid Rustyards,Mixed,Standard,Smuggler,0,Boss,100,12,8,99,20.13,0
+Droid Rustyards,Mixed,Standard,All,100,Regular,300,12,8,100,12.01,0
+Droid Rustyards,Mixed,Standard,Bounty Hunter,100,Regular,100,12,8,100,11.82,0
+Droid Rustyards,Mixed,Standard,Enforcer,100,Regular,100,12,8,100,12.69,0
+Droid Rustyards,Mixed,Standard,Smuggler,100,Regular,100,12,8,100,11.52,0
+Droid Rustyards,Mixed,Standard,All,100,Boss,300,12,8,84.33,25.52,0
+Droid Rustyards,Mixed,Standard,Bounty Hunter,100,Boss,100,12,8,80,25.79,0
+Droid Rustyards,Mixed,Standard,Enforcer,100,Boss,100,12,8,85,24.86,0
+Droid Rustyards,Mixed,Standard,Smuggler,100,Boss,100,12,8,88,25.92,0
+Spice Refinery,Mixed,Standard,All,0,Regular,300,16,10,100,7.75,0
+Spice Refinery,Mixed,Standard,Bounty Hunter,0,Regular,100,16,10,100,7.6,0
+Spice Refinery,Mixed,Standard,Enforcer,0,Regular,100,16,10,100,7.99,0
+Spice Refinery,Mixed,Standard,Smuggler,0,Regular,100,16,10,100,7.66,0
+Spice Refinery,Mixed,Standard,All,0,Boss,300,16,10,97.67,20.94,0
+Spice Refinery,Mixed,Standard,Bounty Hunter,0,Boss,100,16,10,96,21.65,0
+Spice Refinery,Mixed,Standard,Enforcer,0,Boss,100,16,10,99,20.44,0
+Spice Refinery,Mixed,Standard,Smuggler,0,Boss,100,16,10,98,20.72,0
+Spice Refinery,Mixed,Standard,All,100,Regular,300,16,10,100,12.39,0
+Spice Refinery,Mixed,Standard,Bounty Hunter,100,Regular,100,16,10,100,12.55,0
+Spice Refinery,Mixed,Standard,Enforcer,100,Regular,100,16,10,100,12.76,0
+Spice Refinery,Mixed,Standard,Smuggler,100,Regular,100,16,10,100,11.86,0
+Spice Refinery,Mixed,Standard,All,100,Boss,300,16,10,74.67,27.86,0
+Spice Refinery,Mixed,Standard,Bounty Hunter,100,Boss,100,16,10,69,27.96,0
+Spice Refinery,Mixed,Standard,Enforcer,100,Boss,100,16,10,77,27.26,0
+Spice Refinery,Mixed,Standard,Smuggler,100,Boss,100,16,10,78,28.36,0
+Sarlacc Pit,Mixed,Standard,All,0,Regular,300,26,14,100,7.97,0
+Sarlacc Pit,Mixed,Standard,Bounty Hunter,0,Regular,100,25,14,100,7.79,0
+Sarlacc Pit,Mixed,Standard,Enforcer,0,Regular,100,26,14,100,7.72,0
+Sarlacc Pit,Mixed,Standard,Smuggler,0,Regular,100,27,15,100,8.4,0
+Sarlacc Pit,Mixed,Standard,All,0,Boss,300,26,14,97,21.25,0
+Sarlacc Pit,Mixed,Standard,Bounty Hunter,0,Boss,100,25,14,96,22.08,0
+Sarlacc Pit,Mixed,Standard,Enforcer,0,Boss,100,26,14,97,20.92,0
+Sarlacc Pit,Mixed,Standard,Smuggler,0,Boss,100,27,15,98,20.75,0
+Sarlacc Pit,Mixed,Standard,All,100,Regular,300,26,14,100,12.96,0
+Sarlacc Pit,Mixed,Standard,Bounty Hunter,100,Regular,100,25,14,100,13.48,0
+Sarlacc Pit,Mixed,Standard,Enforcer,100,Regular,100,26,14,100,13.18,0
+Sarlacc Pit,Mixed,Standard,Smuggler,100,Regular,100,27,15,100,12.21,0
+Sarlacc Pit,Mixed,Standard,All,100,Boss,300,26,14,68.33,26.42,0
+Sarlacc Pit,Mixed,Standard,Bounty Hunter,100,Boss,100,25,14,65,25.98,0
+Sarlacc Pit,Mixed,Standard,Enforcer,100,Boss,100,26,14,69,27.58,0
+Sarlacc Pit,Mixed,Standard,Smuggler,100,Boss,100,27,15,71,25.7,0
+Jabba's Palace,Mixed,Standard,All,0,Regular,300,46,21,100,7.69,0
+Jabba's Palace,Mixed,Standard,Bounty Hunter,0,Regular,100,45,20,100,7.71,0
+Jabba's Palace,Mixed,Standard,Enforcer,0,Regular,100,47,21,100,8.01,0
+Jabba's Palace,Mixed,Standard,Smuggler,0,Regular,100,47,21,100,7.36,0
+Jabba's Palace,Mixed,Standard,All,0,Boss,300,46,21,96.67,21.13,0
+Jabba's Palace,Mixed,Standard,Bounty Hunter,0,Boss,100,45,20,97,21.27,0
+Jabba's Palace,Mixed,Standard,Enforcer,0,Boss,100,47,21,98,21.56,0
+Jabba's Palace,Mixed,Standard,Smuggler,0,Boss,100,47,21,95,20.57,0
+Jabba's Palace,Mixed,Standard,All,100,Regular,300,46,21,100,12.47,0
+Jabba's Palace,Mixed,Standard,Bounty Hunter,100,Regular,100,45,20,100,13.03,0
+Jabba's Palace,Mixed,Standard,Enforcer,100,Regular,100,47,21,100,12.74,0
+Jabba's Palace,Mixed,Standard,Smuggler,100,Regular,100,47,21,100,11.63,0
+Jabba's Palace,Mixed,Standard,All,100,Boss,300,46,21,59.33,26.79,0
+Jabba's Palace,Mixed,Standard,Bounty Hunter,100,Boss,100,45,20,59,25.95,0
+Jabba's Palace,Mixed,Standard,Enforcer,100,Boss,100,47,21,61,27.17,0
+Jabba's Palace,Mixed,Standard,Smuggler,100,Boss,100,47,21,58,27.26,0
+Jundland Deep,Mixed,Standard,All,0,Regular,300,3,2,100,6.54,0
+Jundland Deep,Mixed,Standard,Bounty Hunter,0,Regular,100,3,2,100,6.23,0
+Jundland Deep,Mixed,Standard,Enforcer,0,Regular,100,3,2,100,7.04,0
+Jundland Deep,Mixed,Standard,Smuggler,0,Regular,100,3,2,100,6.36,0
+Jundland Deep,Mixed,Standard,All,0,Boss,300,3,2,100,13.22,0
+Jundland Deep,Mixed,Standard,Bounty Hunter,0,Boss,100,3,2,100,13.1,0
+Jundland Deep,Mixed,Standard,Enforcer,0,Boss,100,3,2,100,13.63,0
+Jundland Deep,Mixed,Standard,Smuggler,0,Boss,100,3,2,100,12.94,0
+Jundland Deep,Mixed,Standard,All,100,Regular,300,3,2,100,8.49,0
+Jundland Deep,Mixed,Standard,Bounty Hunter,100,Regular,100,3,2,100,8.26,0
+Jundland Deep,Mixed,Standard,Enforcer,100,Regular,100,3,2,100,8.39,0
+Jundland Deep,Mixed,Standard,Smuggler,100,Regular,100,3,2,100,8.83,0
+Jundland Deep,Mixed,Standard,All,100,Boss,300,3,2,100,19.88,0
+Jundland Deep,Mixed,Standard,Bounty Hunter,100,Boss,100,3,2,100,18.08,0
+Jundland Deep,Mixed,Standard,Enforcer,100,Boss,100,3,2,100,20.8,0
+Jundland Deep,Mixed,Standard,Smuggler,100,Boss,100,3,2,100,20.76,0
+Jabba's Underworld,Mixed,Standard,All,0,Regular,300,595,99,100,6.98,0
+Jabba's Underworld,Mixed,Standard,Bounty Hunter,0,Regular,100,600,99,100,6.85,0
+Jabba's Underworld,Mixed,Standard,Enforcer,0,Regular,100,600,99,100,6.91,0
+Jabba's Underworld,Mixed,Standard,Smuggler,0,Regular,100,575,99,100,7.19,0
+Jabba's Underworld,Mixed,Standard,All,0,Boss,300,595,99,99.33,17.43,0
+Jabba's Underworld,Mixed,Standard,Bounty Hunter,0,Boss,100,600,99,100,17.04,0
+Jabba's Underworld,Mixed,Standard,Enforcer,0,Boss,100,600,99,100,16.96,0
+Jabba's Underworld,Mixed,Standard,Smuggler,0,Boss,100,575,99,98,18.28,0
+Jabba's Underworld,Mixed,Standard,All,100,Regular,300,595,99,100,10.94,0
+Jabba's Underworld,Mixed,Standard,Bounty Hunter,100,Regular,100,600,99,100,10.7,0
+Jabba's Underworld,Mixed,Standard,Enforcer,100,Regular,100,600,99,100,11.86,0
+Jabba's Underworld,Mixed,Standard,Smuggler,100,Regular,100,575,99,100,10.26,0
+Jabba's Underworld,Mixed,Standard,All,100,Boss,300,595,99,84.33,24.32,0
+Jabba's Underworld,Mixed,Standard,Bounty Hunter,100,Boss,100,600,99,79,24.52,0
+Jabba's Underworld,Mixed,Standard,Enforcer,100,Boss,100,600,99,87,25.23,0
+Jabba's Underworld,Mixed,Standard,Smuggler,100,Boss,100,575,99,87,23.22,0
+Krayt Graveyard,Mixed,Standard,All,0,Regular,300,595,99,100,7.64,0
+Krayt Graveyard,Mixed,Standard,Bounty Hunter,0,Regular,100,600,99,100,7.68,0
+Krayt Graveyard,Mixed,Standard,Enforcer,0,Regular,100,600,99,100,7.8,0
+Krayt Graveyard,Mixed,Standard,Smuggler,0,Regular,100,575,99,100,7.45,0
+Krayt Graveyard,Mixed,Standard,All,0,Boss,300,595,99,97.67,19.4,0
+Krayt Graveyard,Mixed,Standard,Bounty Hunter,0,Boss,100,600,99,99,19.59,0
+Krayt Graveyard,Mixed,Standard,Enforcer,0,Boss,100,600,99,97,19.16,0
+Krayt Graveyard,Mixed,Standard,Smuggler,0,Boss,100,575,99,97,19.45,0
+Krayt Graveyard,Mixed,Standard,All,100,Regular,300,595,99,100,11.48,0
+Krayt Graveyard,Mixed,Standard,Bounty Hunter,100,Regular,100,600,99,100,11.51,0
+Krayt Graveyard,Mixed,Standard,Enforcer,100,Regular,100,600,99,100,11.75,0
+Krayt Graveyard,Mixed,Standard,Smuggler,100,Regular,100,575,99,100,11.18,0
+Krayt Graveyard,Mixed,Standard,All,100,Boss,300,595,99,63,25.76,0
+Krayt Graveyard,Mixed,Standard,Bounty Hunter,100,Boss,100,600,99,67,25.52,0
+Krayt Graveyard,Mixed,Standard,Enforcer,100,Boss,100,600,99,62,26.76,0
+Krayt Graveyard,Mixed,Standard,Smuggler,100,Boss,100,575,99,60,25.01,0
+Nar Shaddaa,Mixed,Standard,All,0,Regular,300,7,5,100,6.45,0
+Nar Shaddaa,Mixed,Standard,Bounty Hunter,0,Regular,100,8,5,100,6.25,0
+Nar Shaddaa,Mixed,Standard,Enforcer,0,Regular,100,8,5,100,6.45,0
+Nar Shaddaa,Mixed,Standard,Smuggler,0,Regular,100,7,5,100,6.64,0
+Nar Shaddaa,Mixed,Standard,All,0,Boss,300,7,5,100,17.04,0
+Nar Shaddaa,Mixed,Standard,Bounty Hunter,0,Boss,100,8,5,100,16.8,0
+Nar Shaddaa,Mixed,Standard,Enforcer,0,Boss,100,8,5,100,17.52,0
+Nar Shaddaa,Mixed,Standard,Smuggler,0,Boss,100,7,5,100,16.81,0
+Nar Shaddaa,Mixed,Standard,All,100,Regular,300,7,5,100,10.02,0
+Nar Shaddaa,Mixed,Standard,Bounty Hunter,100,Regular,100,8,5,100,10.21,0
+Nar Shaddaa,Mixed,Standard,Enforcer,100,Regular,100,8,5,100,10.45,0
+Nar Shaddaa,Mixed,Standard,Smuggler,100,Regular,100,7,5,100,9.39,0
+Nar Shaddaa,Mixed,Standard,All,100,Boss,300,7,5,92.33,22.89,0
+Nar Shaddaa,Mixed,Standard,Bounty Hunter,100,Boss,100,8,5,92,22.96,0
+Nar Shaddaa,Mixed,Standard,Enforcer,100,Boss,100,8,5,94,23.69,0
+Nar Shaddaa,Mixed,Standard,Smuggler,100,Boss,100,7,5,91,22.03,0
+Corellia,Mixed,Standard,All,0,Regular,300,10,7,100,6.11,0
+Corellia,Mixed,Standard,Bounty Hunter,0,Regular,100,10,6,100,5.92,0
+Corellia,Mixed,Standard,Enforcer,0,Regular,100,10,7,100,6.12,0
+Corellia,Mixed,Standard,Smuggler,0,Regular,100,10,7,100,6.28,0
+Corellia,Mixed,Standard,All,0,Boss,300,10,7,100,15.27,0
+Corellia,Mixed,Standard,Bounty Hunter,0,Boss,100,10,6,100,15.35,0
+Corellia,Mixed,Standard,Enforcer,0,Boss,100,10,7,100,15.8,0
+Corellia,Mixed,Standard,Smuggler,0,Boss,100,10,7,100,14.65,0
+Corellia,Mixed,Standard,All,100,Regular,300,10,7,100,9.46,0
+Corellia,Mixed,Standard,Bounty Hunter,100,Regular,100,10,6,100,8.8,0
+Corellia,Mixed,Standard,Enforcer,100,Regular,100,10,7,100,10.06,0
+Corellia,Mixed,Standard,Smuggler,100,Regular,100,10,7,100,9.52,0
+Corellia,Mixed,Standard,All,100,Boss,300,10,7,98.33,22.15,0
+Corellia,Mixed,Standard,Bounty Hunter,100,Boss,100,10,6,97,21.26,0
+Corellia,Mixed,Standard,Enforcer,100,Boss,100,10,7,99,22.36,0
+Corellia,Mixed,Standard,Smuggler,100,Boss,100,10,7,99,22.83,0
+Bespin,Mixed,Standard,All,0,Regular,300,25,14,100,5.96,0
+Bespin,Mixed,Standard,Bounty Hunter,0,Regular,100,25,14,100,5.56,0
+Bespin,Mixed,Standard,Enforcer,0,Regular,100,25,14,100,6.27,0
+Bespin,Mixed,Standard,Smuggler,0,Regular,100,25,14,100,6.04,0
+Bespin,Mixed,Standard,All,0,Boss,300,25,14,100,14.18,0
+Bespin,Mixed,Standard,Bounty Hunter,0,Boss,100,25,14,100,13.45,0
+Bespin,Mixed,Standard,Enforcer,0,Boss,100,25,14,100,14.64,0
+Bespin,Mixed,Standard,Smuggler,0,Boss,100,25,14,100,14.44,0
+Bespin,Mixed,Standard,All,100,Regular,300,25,14,100,8.68,0
+Bespin,Mixed,Standard,Bounty Hunter,100,Regular,100,25,14,100,8.34,0
+Bespin,Mixed,Standard,Enforcer,100,Regular,100,25,14,100,8.3,0
+Bespin,Mixed,Standard,Smuggler,100,Regular,100,25,14,100,9.39,0
+Bespin,Mixed,Standard,All,100,Boss,300,25,14,100,20.08,0
+Bespin,Mixed,Standard,Bounty Hunter,100,Boss,100,25,14,100,19.72,0
+Bespin,Mixed,Standard,Enforcer,100,Boss,100,25,14,100,20.24,0
+Bespin,Mixed,Standard,Smuggler,100,Boss,100,25,14,100,20.29,0
+Mandalore,Mixed,Standard,All,0,Regular,300,55,23,100,4,0
+Mandalore,Mixed,Standard,Bounty Hunter,0,Regular,100,59,23,100,4.02,0
+Mandalore,Mixed,Standard,Enforcer,0,Regular,100,56,23,100,4.13,0
+Mandalore,Mixed,Standard,Smuggler,0,Regular,100,55,23,100,3.85,0
+Mandalore,Mixed,Standard,All,0,Boss,300,55,23,100,9.38,0
+Mandalore,Mixed,Standard,Bounty Hunter,0,Boss,100,59,23,100,9.19,0
+Mandalore,Mixed,Standard,Enforcer,0,Boss,100,56,23,100,8.96,0
+Mandalore,Mixed,Standard,Smuggler,0,Boss,100,55,23,100,9.99,0
+Mandalore,Mixed,Standard,All,100,Regular,300,55,23,100,5.55,0
+Mandalore,Mixed,Standard,Bounty Hunter,100,Regular,100,59,23,100,5.32,0
+Mandalore,Mixed,Standard,Enforcer,100,Regular,100,56,23,100,5.78,0
+Mandalore,Mixed,Standard,Smuggler,100,Regular,100,55,23,100,5.55,0
+Mandalore,Mixed,Standard,All,100,Boss,300,55,23,100,13.4,0
+Mandalore,Mixed,Standard,Bounty Hunter,100,Boss,100,59,23,100,14.39,0
+Mandalore,Mixed,Standard,Enforcer,100,Boss,100,56,23,100,12.48,0
+Mandalore,Mixed,Standard,Smuggler,100,Boss,100,55,23,100,13.33,0
+Moisture Farms,Mixed,Death Mark,All,0,Regular,300,0,1,100,3.78,11.33
+Moisture Farms,Mixed,Death Mark,Bounty Hunter,0,Regular,100,0,1,100,3.75,11
+Moisture Farms,Mixed,Death Mark,Enforcer,0,Regular,100,0,1,100,3.83,9
+Moisture Farms,Mixed,Death Mark,Smuggler,0,Regular,100,0,1,100,3.76,14
+Moisture Farms,Mixed,Death Mark,All,0,Boss,300,0,1,90.67,12.61,0
+Moisture Farms,Mixed,Death Mark,Bounty Hunter,0,Boss,100,0,1,93,11.3,0
+Moisture Farms,Mixed,Death Mark,Enforcer,0,Boss,100,0,1,86,13.71,0
+Moisture Farms,Mixed,Death Mark,Smuggler,0,Boss,100,0,1,93,12.83,0
+Moisture Farms,Mixed,Death Mark,All,100,Regular,300,0,1,98.67,5.33,1
+Moisture Farms,Mixed,Death Mark,Bounty Hunter,100,Regular,100,0,1,100,4.88,2
+Moisture Farms,Mixed,Death Mark,Enforcer,100,Regular,100,0,1,100,5.58,1
+Moisture Farms,Mixed,Death Mark,Smuggler,100,Regular,100,0,1,96,5.52,0
+Moisture Farms,Mixed,Death Mark,All,100,Boss,300,0,1,37.33,15.61,0
+Moisture Farms,Mixed,Death Mark,Bounty Hunter,100,Boss,100,0,1,40,15.04,0
+Moisture Farms,Mixed,Death Mark,Enforcer,100,Boss,100,0,1,34,15.97,0
+Moisture Farms,Mixed,Death Mark,Smuggler,100,Boss,100,0,1,38,15.82,0
+Sandcrawler Wreck,Mixed,Death Mark,All,0,Regular,300,0,1,100,4.6,0
+Sandcrawler Wreck,Mixed,Death Mark,Bounty Hunter,0,Regular,100,0,1,100,4.28,0
+Sandcrawler Wreck,Mixed,Death Mark,Enforcer,0,Regular,100,0,1,100,4.68,0
+Sandcrawler Wreck,Mixed,Death Mark,Smuggler,0,Regular,100,0,1,100,4.83,0
+Sandcrawler Wreck,Mixed,Death Mark,All,0,Boss,300,0,1,93.67,12.74,0
+Sandcrawler Wreck,Mixed,Death Mark,Bounty Hunter,0,Boss,100,0,1,95,11.44,0
+Sandcrawler Wreck,Mixed,Death Mark,Enforcer,0,Boss,100,0,1,91,13.38,0
+Sandcrawler Wreck,Mixed,Death Mark,Smuggler,0,Boss,100,0,1,95,13.39,0
+Sandcrawler Wreck,Mixed,Death Mark,All,100,Regular,300,0,1,99.67,5.89,0
+Sandcrawler Wreck,Mixed,Death Mark,Bounty Hunter,100,Regular,100,0,1,100,5.41,0
+Sandcrawler Wreck,Mixed,Death Mark,Enforcer,100,Regular,100,0,1,100,6.2,0
+Sandcrawler Wreck,Mixed,Death Mark,Smuggler,100,Regular,100,0,1,99,6.07,0
+Sandcrawler Wreck,Mixed,Death Mark,All,100,Boss,300,0,1,44,15.28,0
+Sandcrawler Wreck,Mixed,Death Mark,Bounty Hunter,100,Boss,100,0,1,45,14.87,0
+Sandcrawler Wreck,Mixed,Death Mark,Enforcer,100,Boss,100,0,1,36,15.75,0
+Sandcrawler Wreck,Mixed,Death Mark,Smuggler,100,Boss,100,0,1,51,15.22,0
+Beggar's Canyon,Mixed,Death Mark,All,0,Regular,300,0,1,100,5.23,0
+Beggar's Canyon,Mixed,Death Mark,Bounty Hunter,0,Regular,100,0,1,100,4.59,0
+Beggar's Canyon,Mixed,Death Mark,Enforcer,0,Regular,100,0,1,100,5.65,0
+Beggar's Canyon,Mixed,Death Mark,Smuggler,0,Regular,100,0,1,100,5.45,0
+Beggar's Canyon,Mixed,Death Mark,All,0,Boss,300,0,1,96.33,12.38,0
+Beggar's Canyon,Mixed,Death Mark,Bounty Hunter,0,Boss,100,0,1,97,11.32,0
+Beggar's Canyon,Mixed,Death Mark,Enforcer,0,Boss,100,0,1,96,12.9,0
+Beggar's Canyon,Mixed,Death Mark,Smuggler,0,Boss,100,0,1,96,12.93,0
+Beggar's Canyon,Mixed,Death Mark,All,100,Regular,300,0,1,97.33,6.32,0
+Beggar's Canyon,Mixed,Death Mark,Bounty Hunter,100,Regular,100,0,1,100,5.82,0
+Beggar's Canyon,Mixed,Death Mark,Enforcer,100,Regular,100,0,1,98,6.47,0
+Beggar's Canyon,Mixed,Death Mark,Smuggler,100,Regular,100,0,1,94,6.67,0
+Beggar's Canyon,Mixed,Death Mark,All,100,Boss,300,0,1,43.33,15.12,0
+Beggar's Canyon,Mixed,Death Mark,Bounty Hunter,100,Boss,100,0,1,42,14.41,0
+Beggar's Canyon,Mixed,Death Mark,Enforcer,100,Boss,100,0,1,40,15.5,0
+Beggar's Canyon,Mixed,Death Mark,Smuggler,100,Boss,100,0,1,48,15.45,0
+The Docks,Mixed,Death Mark,All,0,Regular,300,0,1,100,5.59,0
+The Docks,Mixed,Death Mark,Bounty Hunter,0,Regular,100,0,1,100,5.54,0
+The Docks,Mixed,Death Mark,Enforcer,0,Regular,100,0,1,100,5.78,0
+The Docks,Mixed,Death Mark,Smuggler,0,Regular,100,0,1,100,5.45,0
+The Docks,Mixed,Death Mark,All,0,Boss,300,0,1,97.33,12.55,0
+The Docks,Mixed,Death Mark,Bounty Hunter,0,Boss,100,0,1,95,11.3,0
+The Docks,Mixed,Death Mark,Enforcer,0,Boss,100,0,1,98,13.29,0
+The Docks,Mixed,Death Mark,Smuggler,0,Boss,100,0,1,99,13.07,0
+The Docks,Mixed,Death Mark,All,100,Regular,300,0,1,95.33,6.71,0
+The Docks,Mixed,Death Mark,Bounty Hunter,100,Regular,100,0,1,97,6.03,0
+The Docks,Mixed,Death Mark,Enforcer,100,Regular,100,0,1,96,6.96,0
+The Docks,Mixed,Death Mark,Smuggler,100,Regular,100,0,1,93,7.14,0
+The Docks,Mixed,Death Mark,All,100,Boss,300,0,1,41.33,15.27,0
+The Docks,Mixed,Death Mark,Bounty Hunter,100,Boss,100,0,1,41,15.2,0
+The Docks,Mixed,Death Mark,Enforcer,100,Boss,100,0,1,42,15.25,0
+The Docks,Mixed,Death Mark,Smuggler,100,Boss,100,0,1,41,15.37,0
+Anchorhead Outskirts,Mixed,Death Mark,All,0,Regular,300,0,1,100,6.07,0
+Anchorhead Outskirts,Mixed,Death Mark,Bounty Hunter,0,Regular,100,0,1,100,5.58,0
+Anchorhead Outskirts,Mixed,Death Mark,Enforcer,0,Regular,100,0,1,100,6.37,0
+Anchorhead Outskirts,Mixed,Death Mark,Smuggler,0,Regular,100,0,1,100,6.25,0
+Anchorhead Outskirts,Mixed,Death Mark,All,0,Boss,300,0,1,92.33,12.79,0
+Anchorhead Outskirts,Mixed,Death Mark,Bounty Hunter,0,Boss,100,0,1,91,11.88,0
+Anchorhead Outskirts,Mixed,Death Mark,Enforcer,0,Boss,100,0,1,90,13.43,0
+Anchorhead Outskirts,Mixed,Death Mark,Smuggler,0,Boss,100,0,1,96,13.07,0
+Anchorhead Outskirts,Mixed,Death Mark,All,100,Regular,300,0,1,91.67,6.88,0
+Anchorhead Outskirts,Mixed,Death Mark,Bounty Hunter,100,Regular,100,0,1,98,6.63,0
+Anchorhead Outskirts,Mixed,Death Mark,Enforcer,100,Regular,100,0,1,96,7.23,0
+Anchorhead Outskirts,Mixed,Death Mark,Smuggler,100,Regular,100,0,1,81,6.78,0
+Anchorhead Outskirts,Mixed,Death Mark,All,100,Boss,300,0,1,48,14.96,0
+Anchorhead Outskirts,Mixed,Death Mark,Bounty Hunter,100,Boss,100,0,1,45,14.68,0
+Anchorhead Outskirts,Mixed,Death Mark,Enforcer,100,Boss,100,0,1,55,14.49,0
+Anchorhead Outskirts,Mixed,Death Mark,Smuggler,100,Boss,100,0,1,44,15.7,0
+Tusken Camp,Mixed,Death Mark,All,0,Regular,300,7,4,96.67,6.64,0
+Tusken Camp,Mixed,Death Mark,Bounty Hunter,0,Regular,100,6,4,97,6.77,0
+Tusken Camp,Mixed,Death Mark,Enforcer,0,Regular,100,7,4,97,6.57,0
+Tusken Camp,Mixed,Death Mark,Smuggler,0,Regular,100,7,4,96,6.59,0
+Tusken Camp,Mixed,Death Mark,All,0,Boss,300,7,4,72.67,15.23,0
+Tusken Camp,Mixed,Death Mark,Bounty Hunter,0,Boss,100,6,4,71,15.37,0
+Tusken Camp,Mixed,Death Mark,Enforcer,0,Boss,100,7,4,77,15.16,0
+Tusken Camp,Mixed,Death Mark,Smuggler,0,Boss,100,7,4,70,15.16,0
+Tusken Camp,Mixed,Death Mark,All,100,Regular,300,7,4,62.67,8.8,0
+Tusken Camp,Mixed,Death Mark,Bounty Hunter,100,Regular,100,6,4,59,8.83,0
+Tusken Camp,Mixed,Death Mark,Enforcer,100,Regular,100,7,4,69,8.65,0
+Tusken Camp,Mixed,Death Mark,Smuggler,100,Regular,100,7,4,60,8.92,0
+Tusken Camp,Mixed,Death Mark,All,100,Boss,300,7,4,14,12.84,0
+Tusken Camp,Mixed,Death Mark,Bounty Hunter,100,Boss,100,6,4,14,12.17,0
+Tusken Camp,Mixed,Death Mark,Enforcer,100,Boss,100,7,4,14,13.59,0
+Tusken Camp,Mixed,Death Mark,Smuggler,100,Boss,100,7,4,14,12.76,0
+Forgotten Ridge,Mixed,Death Mark,All,0,Regular,300,10,6,97,6.73,0
+Forgotten Ridge,Mixed,Death Mark,Bounty Hunter,0,Regular,100,9,5,96,7.21,0
+Forgotten Ridge,Mixed,Death Mark,Enforcer,0,Regular,100,10,6,98,6.52,0
+Forgotten Ridge,Mixed,Death Mark,Smuggler,0,Regular,100,10,6,97,6.45,0
+Forgotten Ridge,Mixed,Death Mark,All,0,Boss,300,10,6,28.67,13.54,0
+Forgotten Ridge,Mixed,Death Mark,Bounty Hunter,0,Boss,100,9,5,23,12.84,0
+Forgotten Ridge,Mixed,Death Mark,Enforcer,0,Boss,100,10,6,34,14.4,0
+Forgotten Ridge,Mixed,Death Mark,Smuggler,0,Boss,100,10,6,29,13.39,0
+Forgotten Ridge,Mixed,Death Mark,All,100,Regular,300,10,6,55.33,8.97,0
+Forgotten Ridge,Mixed,Death Mark,Bounty Hunter,100,Regular,100,9,5,45,8.76,0
+Forgotten Ridge,Mixed,Death Mark,Enforcer,100,Regular,100,10,6,59,9.18,0
+Forgotten Ridge,Mixed,Death Mark,Smuggler,100,Regular,100,10,6,62,8.97,0
+Forgotten Ridge,Mixed,Death Mark,All,100,Boss,300,10,6,14.67,12.07,0
+Forgotten Ridge,Mixed,Death Mark,Bounty Hunter,100,Boss,100,9,5,14,11.65,0
+Forgotten Ridge,Mixed,Death Mark,Enforcer,100,Boss,100,10,6,16,12.5,0
+Forgotten Ridge,Mixed,Death Mark,Smuggler,100,Boss,100,10,6,14,12.05,0
+Sky Bridge,Mixed,Death Mark,All,0,Regular,300,11,7,94.33,6.62,0
+Sky Bridge,Mixed,Death Mark,Bounty Hunter,0,Regular,100,11,7,96,6.84,0
+Sky Bridge,Mixed,Death Mark,Enforcer,0,Regular,100,12,7,94,6.76,0
+Sky Bridge,Mixed,Death Mark,Smuggler,0,Regular,100,12,8,93,6.25,0
+Sky Bridge,Mixed,Death Mark,All,0,Boss,300,11,7,38,14.37,0
+Sky Bridge,Mixed,Death Mark,Bounty Hunter,0,Boss,100,11,7,27,14.1,0
+Sky Bridge,Mixed,Death Mark,Enforcer,0,Boss,100,12,7,50,14.22,0
+Sky Bridge,Mixed,Death Mark,Smuggler,0,Boss,100,12,8,37,14.78,0
+Sky Bridge,Mixed,Death Mark,All,100,Regular,300,11,7,47.33,8.94,0
+Sky Bridge,Mixed,Death Mark,Bounty Hunter,100,Regular,100,11,7,38,8.58,0
+Sky Bridge,Mixed,Death Mark,Enforcer,100,Regular,100,12,7,58,9.29,0
+Sky Bridge,Mixed,Death Mark,Smuggler,100,Regular,100,12,8,46,8.95,0
+Sky Bridge,Mixed,Death Mark,All,100,Boss,300,11,7,14,12.03,0
+Sky Bridge,Mixed,Death Mark,Bounty Hunter,100,Boss,100,11,7,14,11.66,0
+Sky Bridge,Mixed,Death Mark,Enforcer,100,Boss,100,12,7,12,12.5,0
+Sky Bridge,Mixed,Death Mark,Smuggler,100,Boss,100,12,8,16,11.93,0
+Droid Rustyards,Mixed,Death Mark,All,0,Regular,300,13,8,96.33,6.68,0
+Droid Rustyards,Mixed,Death Mark,Bounty Hunter,0,Regular,100,13,7,95,6.96,0
+Droid Rustyards,Mixed,Death Mark,Enforcer,0,Regular,100,14,8,97,6.41,0
+Droid Rustyards,Mixed,Death Mark,Smuggler,0,Regular,100,14,8,97,6.67,0
+Droid Rustyards,Mixed,Death Mark,All,0,Boss,300,13,8,35.67,14.58,0
+Droid Rustyards,Mixed,Death Mark,Bounty Hunter,0,Boss,100,13,7,26,14.41,0
+Droid Rustyards,Mixed,Death Mark,Enforcer,0,Boss,100,14,8,39,14.26,0
+Droid Rustyards,Mixed,Death Mark,Smuggler,0,Boss,100,14,8,42,15.08,0
+Droid Rustyards,Mixed,Death Mark,All,100,Regular,300,13,8,45,8.84,0
+Droid Rustyards,Mixed,Death Mark,Bounty Hunter,100,Regular,100,13,7,35,8.57,0
+Droid Rustyards,Mixed,Death Mark,Enforcer,100,Regular,100,14,8,45,9.49,0
+Droid Rustyards,Mixed,Death Mark,Smuggler,100,Regular,100,14,8,55,8.46,0
+Droid Rustyards,Mixed,Death Mark,All,100,Boss,300,13,8,11.67,12.13,0
+Droid Rustyards,Mixed,Death Mark,Bounty Hunter,100,Boss,100,13,7,9,11.68,0
+Droid Rustyards,Mixed,Death Mark,Enforcer,100,Boss,100,14,8,12,12.61,0
+Droid Rustyards,Mixed,Death Mark,Smuggler,100,Boss,100,14,8,14,12.09,0
+Spice Refinery,Mixed,Death Mark,All,0,Regular,300,18,10,93,7.25,0
+Spice Refinery,Mixed,Death Mark,Bounty Hunter,0,Regular,100,17,10,94,7.37,0
+Spice Refinery,Mixed,Death Mark,Enforcer,0,Regular,100,18,10,91,7.42,0
+Spice Refinery,Mixed,Death Mark,Smuggler,0,Regular,100,18,11,94,6.96,0
+Spice Refinery,Mixed,Death Mark,All,0,Boss,300,18,10,20.33,13.37,0
+Spice Refinery,Mixed,Death Mark,Bounty Hunter,0,Boss,100,17,10,23,12.8,0
+Spice Refinery,Mixed,Death Mark,Enforcer,0,Boss,100,18,10,20,13.92,0
+Spice Refinery,Mixed,Death Mark,Smuggler,0,Boss,100,18,11,18,13.4,0
+Spice Refinery,Mixed,Death Mark,All,100,Regular,300,18,10,39,8.46,0
+Spice Refinery,Mixed,Death Mark,Bounty Hunter,100,Regular,100,17,10,30,8.25,0
+Spice Refinery,Mixed,Death Mark,Enforcer,100,Regular,100,18,10,46,8.85,0
+Spice Refinery,Mixed,Death Mark,Smuggler,100,Regular,100,18,11,41,8.28,0
+Spice Refinery,Mixed,Death Mark,All,100,Boss,300,18,10,11.33,11.72,0
+Spice Refinery,Mixed,Death Mark,Bounty Hunter,100,Boss,100,17,10,12,11.09,0
+Spice Refinery,Mixed,Death Mark,Enforcer,100,Boss,100,18,10,10,12.46,0
+Spice Refinery,Mixed,Death Mark,Smuggler,100,Boss,100,18,11,12,11.61,0
+Sarlacc Pit,Mixed,Death Mark,All,0,Regular,300,28,14,92.33,7.11,0
+Sarlacc Pit,Mixed,Death Mark,Bounty Hunter,0,Regular,100,26,14,95,6.81,0
+Sarlacc Pit,Mixed,Death Mark,Enforcer,0,Regular,100,28,15,91,7.6,0
+Sarlacc Pit,Mixed,Death Mark,Smuggler,0,Regular,100,28,15,91,6.93,0
+Sarlacc Pit,Mixed,Death Mark,All,0,Boss,300,28,14,15.67,12.16,0
+Sarlacc Pit,Mixed,Death Mark,Bounty Hunter,0,Boss,100,26,14,15,11.74,0
+Sarlacc Pit,Mixed,Death Mark,Enforcer,0,Boss,100,28,15,18,12.7,0
+Sarlacc Pit,Mixed,Death Mark,Smuggler,0,Boss,100,28,15,14,12.03,0
+Sarlacc Pit,Mixed,Death Mark,All,100,Regular,300,28,14,20.33,8.22,0
+Sarlacc Pit,Mixed,Death Mark,Bounty Hunter,100,Regular,100,26,14,16,8.1,0
+Sarlacc Pit,Mixed,Death Mark,Enforcer,100,Regular,100,28,15,22,8.5,0
+Sarlacc Pit,Mixed,Death Mark,Smuggler,100,Regular,100,28,15,23,8.05,0
+Sarlacc Pit,Mixed,Death Mark,All,100,Boss,300,28,14,15.67,11.22,0
+Sarlacc Pit,Mixed,Death Mark,Bounty Hunter,100,Boss,100,26,14,22,10.66,0
+Sarlacc Pit,Mixed,Death Mark,Enforcer,100,Boss,100,28,15,12,11.91,0
+Sarlacc Pit,Mixed,Death Mark,Smuggler,100,Boss,100,28,15,13,11.08,0
+Jabba's Palace,Mixed,Death Mark,All,0,Regular,300,47,21,92.67,7.25,0
+Jabba's Palace,Mixed,Death Mark,Bounty Hunter,0,Regular,100,45,20,94,7.49,0
+Jabba's Palace,Mixed,Death Mark,Enforcer,0,Regular,100,48,21,90,7.44,0
+Jabba's Palace,Mixed,Death Mark,Smuggler,0,Regular,100,48,22,94,6.81,0
+Jabba's Palace,Mixed,Death Mark,All,0,Boss,300,47,21,15.67,12.98,0
+Jabba's Palace,Mixed,Death Mark,Bounty Hunter,0,Boss,100,45,20,16,12.22,0
+Jabba's Palace,Mixed,Death Mark,Enforcer,0,Boss,100,48,21,19,13.62,0
+Jabba's Palace,Mixed,Death Mark,Smuggler,0,Boss,100,48,22,12,13.09,0
+Jabba's Palace,Mixed,Death Mark,All,100,Regular,300,47,21,26,7.82,0
+Jabba's Palace,Mixed,Death Mark,Bounty Hunter,100,Regular,100,45,20,30,7.23,0
+Jabba's Palace,Mixed,Death Mark,Enforcer,100,Regular,100,48,21,23,8.41,0
+Jabba's Palace,Mixed,Death Mark,Smuggler,100,Regular,100,48,22,25,7.83,0
+Jabba's Palace,Mixed,Death Mark,All,100,Boss,300,47,21,12.33,10.94,0
+Jabba's Palace,Mixed,Death Mark,Bounty Hunter,100,Boss,100,45,20,9,10.63,0
+Jabba's Palace,Mixed,Death Mark,Enforcer,100,Boss,100,48,21,11,11.44,0
+Jabba's Palace,Mixed,Death Mark,Smuggler,100,Boss,100,48,22,17,10.75,0
+Jundland Deep,Mixed,Death Mark,All,0,Regular,300,3,2,99.67,6.47,0
+Jundland Deep,Mixed,Death Mark,Bounty Hunter,0,Regular,100,3,2,100,5.74,0
+Jundland Deep,Mixed,Death Mark,Enforcer,0,Regular,100,3,2,100,6.85,0
+Jundland Deep,Mixed,Death Mark,Smuggler,0,Regular,100,3,2,99,6.81,0
+Jundland Deep,Mixed,Death Mark,All,0,Boss,300,3,2,74,11.39,0
+Jundland Deep,Mixed,Death Mark,Bounty Hunter,0,Boss,100,3,2,80,10.47,0
+Jundland Deep,Mixed,Death Mark,Enforcer,0,Boss,100,3,2,73,11.42,0
+Jundland Deep,Mixed,Death Mark,Smuggler,0,Boss,100,3,2,69,12.27,0
+Jundland Deep,Mixed,Death Mark,All,100,Regular,300,3,2,72,7.46,0
+Jundland Deep,Mixed,Death Mark,Bounty Hunter,100,Regular,100,3,2,64,7.15,0
+Jundland Deep,Mixed,Death Mark,Enforcer,100,Regular,100,3,2,78,7.66,0
+Jundland Deep,Mixed,Death Mark,Smuggler,100,Regular,100,3,2,74,7.57,0
+Jundland Deep,Mixed,Death Mark,All,100,Boss,300,3,2,36.33,13.57,0
+Jundland Deep,Mixed,Death Mark,Bounty Hunter,100,Boss,100,3,2,37,12.68,0
+Jundland Deep,Mixed,Death Mark,Enforcer,100,Boss,100,3,2,34,13.79,0
+Jundland Deep,Mixed,Death Mark,Smuggler,100,Boss,100,3,2,38,14.23,0
+Jabba's Underworld,Mixed,Death Mark,All,0,Regular,300,595,99,90.33,6.53,0
+Jabba's Underworld,Mixed,Death Mark,Bounty Hunter,0,Regular,100,605,99,91,6.52,0
+Jabba's Underworld,Mixed,Death Mark,Enforcer,0,Regular,100,600,99,93,6.53,0
+Jabba's Underworld,Mixed,Death Mark,Smuggler,0,Regular,100,575,99,87,6.55,0
+Jabba's Underworld,Mixed,Death Mark,All,0,Boss,300,595,99,22,13.01,0
+Jabba's Underworld,Mixed,Death Mark,Bounty Hunter,0,Boss,100,605,99,25,12.69,0
+Jabba's Underworld,Mixed,Death Mark,Enforcer,0,Boss,100,600,99,20,13.62,0
+Jabba's Underworld,Mixed,Death Mark,Smuggler,0,Boss,100,575,99,21,12.73,0
+Jabba's Underworld,Mixed,Death Mark,All,100,Regular,300,595,99,31,7.71,0
+Jabba's Underworld,Mixed,Death Mark,Bounty Hunter,100,Regular,100,605,99,28,7.44,0
+Jabba's Underworld,Mixed,Death Mark,Enforcer,100,Regular,100,600,99,37,8.07,0
+Jabba's Underworld,Mixed,Death Mark,Smuggler,100,Regular,100,575,99,28,7.63,0
+Jabba's Underworld,Mixed,Death Mark,All,100,Boss,300,595,99,18,10.82,0
+Jabba's Underworld,Mixed,Death Mark,Bounty Hunter,100,Boss,100,605,99,18,10.52,0
+Jabba's Underworld,Mixed,Death Mark,Enforcer,100,Boss,100,600,99,16,11.53,0
+Jabba's Underworld,Mixed,Death Mark,Smuggler,100,Boss,100,575,99,20,10.42,0
+Krayt Graveyard,Mixed,Death Mark,All,0,Regular,300,595,99,88.67,7.07,0
+Krayt Graveyard,Mixed,Death Mark,Bounty Hunter,0,Regular,100,605,99,93,6.91,0
+Krayt Graveyard,Mixed,Death Mark,Enforcer,0,Regular,100,600,99,85,7.49,0
+Krayt Graveyard,Mixed,Death Mark,Smuggler,0,Regular,100,575,99,88,6.81,0
+Krayt Graveyard,Mixed,Death Mark,All,0,Boss,300,595,99,13.67,12.32,0
+Krayt Graveyard,Mixed,Death Mark,Bounty Hunter,0,Boss,100,605,99,12,12.05,0
+Krayt Graveyard,Mixed,Death Mark,Enforcer,0,Boss,100,600,99,11,13.1,0
+Krayt Graveyard,Mixed,Death Mark,Smuggler,0,Boss,100,575,99,18,11.8,0
+Krayt Graveyard,Mixed,Death Mark,All,100,Regular,300,595,99,23.67,7.29,0
+Krayt Graveyard,Mixed,Death Mark,Bounty Hunter,100,Regular,100,605,99,19,7.05,0
+Krayt Graveyard,Mixed,Death Mark,Enforcer,100,Regular,100,600,99,28,7.68,0
+Krayt Graveyard,Mixed,Death Mark,Smuggler,100,Regular,100,575,99,24,7.13,0
+Krayt Graveyard,Mixed,Death Mark,All,100,Boss,300,595,99,13.33,10.72,0
+Krayt Graveyard,Mixed,Death Mark,Bounty Hunter,100,Boss,100,605,99,13,10.43,0
+Krayt Graveyard,Mixed,Death Mark,Enforcer,100,Boss,100,600,99,13,11.24,0
+Krayt Graveyard,Mixed,Death Mark,Smuggler,100,Boss,100,575,99,14,10.5,0
+Nar Shaddaa,Mixed,Death Mark,All,0,Regular,300,8,5,95,6.18,0
+Nar Shaddaa,Mixed,Death Mark,Bounty Hunter,0,Regular,100,8,5,94,6.08,0
+Nar Shaddaa,Mixed,Death Mark,Enforcer,0,Regular,100,8,5,94,6.48,0
+Nar Shaddaa,Mixed,Death Mark,Smuggler,0,Regular,100,8,5,97,5.98,0
+Nar Shaddaa,Mixed,Death Mark,All,0,Boss,300,8,5,29.67,12.47,0.33
+Nar Shaddaa,Mixed,Death Mark,Bounty Hunter,0,Boss,100,8,5,26,12.45,0
+Nar Shaddaa,Mixed,Death Mark,Enforcer,0,Boss,100,8,5,31,12.74,1
+Nar Shaddaa,Mixed,Death Mark,Smuggler,0,Boss,100,8,5,32,12.22,0
+Nar Shaddaa,Mixed,Death Mark,All,100,Regular,300,8,5,60.67,8.64,0
+Nar Shaddaa,Mixed,Death Mark,Bounty Hunter,100,Regular,100,8,5,56,8.61,0
+Nar Shaddaa,Mixed,Death Mark,Enforcer,100,Regular,100,8,5,62,8.87,0
+Nar Shaddaa,Mixed,Death Mark,Smuggler,100,Regular,100,8,5,64,8.45,0
+Nar Shaddaa,Mixed,Death Mark,All,100,Boss,300,8,5,21.67,12.37,0
+Nar Shaddaa,Mixed,Death Mark,Bounty Hunter,100,Boss,100,8,5,21,12.25,0
+Nar Shaddaa,Mixed,Death Mark,Enforcer,100,Boss,100,8,5,20,13.03,0
+Nar Shaddaa,Mixed,Death Mark,Smuggler,100,Boss,100,8,5,24,11.83,0
+Corellia,Mixed,Death Mark,All,0,Regular,300,10,6,96.33,6.05,0
+Corellia,Mixed,Death Mark,Bounty Hunter,0,Regular,100,10,7,98,5.68,0
+Corellia,Mixed,Death Mark,Enforcer,0,Regular,100,10,6,93,6.21,0
+Corellia,Mixed,Death Mark,Smuggler,0,Regular,100,10,6,98,6.25,0
+Corellia,Mixed,Death Mark,All,0,Boss,300,10,6,45.33,13.35,1.67
+Corellia,Mixed,Death Mark,Bounty Hunter,0,Boss,100,10,7,60,13.06,3
+Corellia,Mixed,Death Mark,Enforcer,0,Boss,100,10,6,42,14.29,0
+Corellia,Mixed,Death Mark,Smuggler,0,Boss,100,10,6,34,12.7,2
+Corellia,Mixed,Death Mark,All,100,Regular,300,10,6,65,8.2,0
+Corellia,Mixed,Death Mark,Bounty Hunter,100,Regular,100,10,7,68,7.97,0
+Corellia,Mixed,Death Mark,Enforcer,100,Regular,100,10,6,60,8.73,0
+Corellia,Mixed,Death Mark,Smuggler,100,Regular,100,10,6,67,7.9,0
+Corellia,Mixed,Death Mark,All,100,Boss,300,10,6,27.33,11.72,1.33
+Corellia,Mixed,Death Mark,Bounty Hunter,100,Boss,100,10,7,36,11.09,2
+Corellia,Mixed,Death Mark,Enforcer,100,Boss,100,10,6,26,12.24,0
+Corellia,Mixed,Death Mark,Smuggler,100,Boss,100,10,6,20,11.82,2
+Bespin,Mixed,Death Mark,All,0,Regular,300,25,14,99.33,5.83,0
+Bespin,Mixed,Death Mark,Bounty Hunter,0,Regular,100,26,14,99,5.41,0
+Bespin,Mixed,Death Mark,Enforcer,0,Regular,100,26,14,99,6.18,0
+Bespin,Mixed,Death Mark,Smuggler,0,Regular,100,25,14,100,5.91,0
+Bespin,Mixed,Death Mark,All,0,Boss,300,25,14,94.67,13.76,0
+Bespin,Mixed,Death Mark,Bounty Hunter,0,Boss,100,26,14,96,13.28,0
+Bespin,Mixed,Death Mark,Enforcer,0,Boss,100,26,14,91,14.28,0
+Bespin,Mixed,Death Mark,Smuggler,0,Boss,100,25,14,97,13.71,0
+Bespin,Mixed,Death Mark,All,100,Regular,300,25,14,93,8.46,0
+Bespin,Mixed,Death Mark,Bounty Hunter,100,Regular,100,26,14,94,8.02,0
+Bespin,Mixed,Death Mark,Enforcer,100,Regular,100,26,14,93,8.8,0
+Bespin,Mixed,Death Mark,Smuggler,100,Regular,100,25,14,92,8.56,0
+Bespin,Mixed,Death Mark,All,100,Boss,300,25,14,31,15.79,0
+Bespin,Mixed,Death Mark,Bounty Hunter,100,Boss,100,26,14,35,15.57,0
+Bespin,Mixed,Death Mark,Enforcer,100,Boss,100,26,14,25,16.18,0
+Bespin,Mixed,Death Mark,Smuggler,100,Boss,100,25,14,33,15.63,0
+Mandalore,Mixed,Death Mark,All,0,Regular,300,57,23,100,4.19,0
+Mandalore,Mixed,Death Mark,Bounty Hunter,0,Regular,100,59,23,100,3.82,0
+Mandalore,Mixed,Death Mark,Enforcer,0,Regular,100,57,23,100,4.67,0
+Mandalore,Mixed,Death Mark,Smuggler,0,Regular,100,56,23,100,4.07,0
+Mandalore,Mixed,Death Mark,All,0,Boss,300,57,23,98.67,9.27,0
+Mandalore,Mixed,Death Mark,Bounty Hunter,0,Boss,100,59,23,99,8.63,0
+Mandalore,Mixed,Death Mark,Enforcer,0,Boss,100,57,23,99,9.81,0
+Mandalore,Mixed,Death Mark,Smuggler,0,Boss,100,56,23,98,9.37,0
+Mandalore,Mixed,Death Mark,All,100,Regular,300,57,23,96.33,6.02,0
+Mandalore,Mixed,Death Mark,Bounty Hunter,100,Regular,100,59,23,96,5.72,0
+Mandalore,Mixed,Death Mark,Enforcer,100,Regular,100,57,23,96,6.27,0
+Mandalore,Mixed,Death Mark,Smuggler,100,Regular,100,56,23,97,6.07,0
+Mandalore,Mixed,Death Mark,All,100,Boss,300,57,23,69.33,12.32,0
+Mandalore,Mixed,Death Mark,Bounty Hunter,100,Boss,100,59,23,71,11.83,0
+Mandalore,Mixed,Death Mark,Enforcer,100,Boss,100,57,23,73,12.76,0
+Mandalore,Mixed,Death Mark,Smuggler,100,Boss,100,56,23,64,12.37,0

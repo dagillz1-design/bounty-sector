@@ -1,0 +1,101 @@
+.kits {
+  background: #101620ed;
+  padding: 0 4% 12px;
+  border-bottom: 1px solid #293342;
+}
+.kit-label,
+.kit-edit {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+}
+.kit-label strong,
+.bench h3,
+.salvage strong {
+  text-transform: uppercase;
+  letter-spacing: 1px;
+  font:
+    700 17px Rajdhani,
+    sans-serif;
+}
+.kits button {
+  min-height: 44px;
+  color: #84c9ff;
+  font-size: 14px;
+  padding: 0 5px;
+}
+.kit-grid {
+  display: grid;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+  gap: 6px;
+}
+.kit-grid button {
+  padding: 7px 0;
+  background: #192432;
+  border: 1px solid #36475b;
+  border-radius: 5px;
+  color: white;
+}
+.kit-grid button[aria-pressed="true"],
+.bench button[aria-pressed="true"] {
+  background: #113932;
+  color: #74ffce;
+  border-color: #32b796;
+}
+.kit-grid small {
+  margin: 0;
+  color: inherit;
+  font-size: 12px;
+}
+.kits svg,
+.salvage svg,
+.bench svg {
+  display: inline;
+  vertical-align: middle;
+}
+.kit-edit {
+  border-top: 1px solid #303946;
+  padding: 10px 0;
+}
+.kit-edit div {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.kits p {
+  font-size: 14px;
+  margin: 12px 0;
+  color: #becbdd;
+}
+.salvage .actions {
+  margin-top: 10px;
+}
+.salvage button small {
+  color: #dae4ea;
+}
+.bench {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  gap: 6px;
+  margin-top: 8px;
+}
+.bench h3 {
+  margin-top: 10px;
+  color: #ffcc5c;
+}
+.bench button {
+  background: #1d2b3d;
+  text-align: left;
+}
+.bench svg {
+  float: right;
+}
+.bench button.forge {
+  background: #106444;
+  border-color: #27ab7d;
+  text-align: center;
+}
+.bench select {
+  background: #1d2b3d;
+  text-align: left;
+}

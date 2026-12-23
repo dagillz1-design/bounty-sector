@@ -1,0 +1,36 @@
+
+> build
+> tsc --noEmit && vite build && node -e "require('node:fs').copyFileSync('dist/index.html','dist/portraits.html')"
+
+vite v8.4.4 building client environment for production...
+transforming...
+✓ 2363 modules transformed.
+rendering chunks...
+computing gzip size...
+dist/registerSW.js                                      0.13 kB
+dist/index.html                                         0.80 kB │ gzip:   0.42 kB
+dist/assets/rajdhani-latin-700-normal-e0Uj8ZlN.woff    12.06 kB
+dist/assets/rajdhani-latin-700-normal-BPDUZo87.woff2   15.68 kB
+dist/assets/settlement-nXa7sprb.webp                   17.23 kB
+dist/assets/ruins-zbPR_Wjc.webp                        20.67 kB
+dist/assets/roboto-latin-400-normal-D27F5sTu.woff      21.06 kB
+dist/assets/roboto-latin-700-normal-YuyVweIx.woff      21.21 kB
+dist/assets/roboto-latin-400-normal-BqEyEoaF.woff2     21.88 kB
+dist/assets/roboto-latin-700-normal-BZpUvMxY.woff2     22.24 kB
+dist/assets/stars-Cw245Fh_.svg                         28.63 kB │ gzip:   4.22 kB
+dist/assets/refinery-DoI15SUO.webp                     33.85 kB
+dist/assets/docks-CAvHvGuy.webp                        34.06 kB
+dist/assets/city-BYGYVXby.webp                         38.33 kB
+dist/assets/index-Czb5kSzT.css                         22.03 kB │ gzip:   6.62 kB
+dist/assets/portraits-a-D62IVnOc.js                   255.70 kB │ gzip: 192.66 kB
+dist/assets/portraits-b-tzOEaTt4.js                   301.71 kB │ gzip: 227.30 kB
+dist/assets/index-D4oeTdnc.js                         397.78 kB │ gzip: 126.00 kB
+
+✓ built in 1.42s
+
+PWA v2.0.0
+mode      generateSW
+precache  17 entries (1184.95 KiB)
+files generated
+  dist/sw.js
+  dist/workbox-9c191d2f.js

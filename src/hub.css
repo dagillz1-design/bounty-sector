@@ -1,0 +1,116 @@
+.hub {
+  padding-bottom: 24px;
+}
+.hub h3,
+.map h3 {
+  font-size: 14px;
+  font-weight: bold;
+  text-transform: uppercase;
+  padding: 24px 14px 10px;
+  text-shadow: 0 1px 4px black;
+}
+.hub h3:first-child {
+  padding-top: 17px;
+  background: #10253a80;
+}
+.hub h3 span {
+  color: #ffd68b;
+}
+.entry {
+  width: 100%;
+  display: flex;
+  align-items: center;
+  background: #14181f74;
+  border-bottom: 1px solid #303640;
+  gap: 8px;
+  padding: 9px 12px;
+  min-height: 46px;
+  text-align: left;
+  font-size: clamp(16px, 4.55cqw, 20px);
+  line-height: 1.35;
+  color: #edf0f4;
+}
+.entry:disabled {
+  color: #969ca7;
+  cursor: default;
+  background: #11141a99;
+}
+.entry:disabled .value {
+  font-size: clamp(13px, 3.7cqw, 16px);
+  max-width: 49%;
+}
+.entry svg {
+  flex: none;
+}
+.entry .symbol {
+  width: 25px;
+  flex: none;
+  display: grid;
+  place-items: center;
+}
+.copy {
+  flex: 1;
+  overflow-wrap: anywhere;
+}
+.entry small {
+  font-size: clamp(13px, 3.55cqw, 16px);
+  margin-top: 2px;
+  color: #bbc1ca;
+}
+.value {
+  color: #c4c9d0;
+}
+.entry:disabled .value {
+  color: inherit;
+}
+.diamond {
+  display: grid;
+  place-items: center;
+  transform: rotate(45deg);
+  width: 18px;
+  height: 18px;
+  background: linear-gradient(140deg, #fff, #929ba8);
+  color: #202733;
+}
+.diamond svg {
+  transform: rotate(-45deg);
+  width: 14px;
+  height: 14px;
+}
+.badge {
+  background: #374252;
+  padding: 2px 8px;
+  border-radius: 12px;
+  font-size: 14px;
+}
+.entry[aria-current] {
+  background: #18252a;
+  border-left: 3px solid #39ebbc;
+  padding-left: 9px;
+}
+.entry[aria-current] .symbol {
+  color: #39ebbc;
+}
+.map p {
+  margin: 12px auto;
+  color: #d0d6dd;
+}
+.map p + p {
+  color: #66e79f;
+}
+dialog {
+  margin: auto;
+  width: min(90vw, 430px);
+  background: #14181f;
+  border: 1px solid #394453;
+  border-radius: 8px;
+  color: white;
+  padding: 0 8px 18px;
+}
+dialog p {
+  padding: 0 4%;
+  white-space: pre-line;
+}
+dialog::backdrop {
+  background: #000a;
+}

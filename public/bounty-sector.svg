@@ -1,0 +1,25 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="-24 232 864 864">
+<title>Star Wars: Bounty Sector</title>
+<defs>
+<linearGradient id="metal" x2=".35" y2="1">
+<stop stop-color="#fcfcff"/><stop offset=".46" stop-color="#a5afba"/><stop offset="1" stop-color="#414c58"/>
+</linearGradient>
+<linearGradient id="fire" x2="0" y2="1">
+<stop stop-color="#ffe194"/><stop offset=".5" stop-color="#e99d49"/><stop offset="1" stop-color="#986446"/>
+</linearGradient>
+</defs>
+<path fill="#dba96e" d="M535 260A390 390 0 1 0 811 565A311 311 0 1 1 535 260"/>
+<path fill="url(#metal)" d="M436 256A375 375 0 1 0 807 631A325 325 0 1 1 436 256"/>
+<path fill="#f9ffff" opacity=".65" d="M400 261Q135 325 103 559Q142 346 400 261M105 573Q130 976 511 934Q135 955 105 573"/>
+<g stroke="#090e17" stroke-width="14" stroke-linejoin="round">
+<path fill="url(#metal)" d="M395 524L116 505L78 580L293 669L418 799L510 1002L580 925L546 665Z"/>
+<path fill="url(#metal)" d="M-12 633L108 501H178L34 628ZM460 1090L465 1032L579 907L586 969Z"/>
+<path fill="url(#fire)" d="M23 976L239 708L281 743ZM108 1066L330 793L375 827Z"/>
+<path fill="url(#metal)" d="M237 705L274 658L312 701L282 746ZM332 798L378 753L421 801L373 836Z"/>
+<path fill="url(#metal)" d="M293 747L304 610L442 492L555 410L783 256L536 519L395 605L368 681L468 659L547 533L802 282L651 519L575 632L473 765L327 785Z"/>
+<path fill="#141c27" d="M391 607L529 520L471 658L397 698L373 681Z"/>
+</g>
+<path fill="#eff4fa" d="M305 716L316 611L443 501L471 505L773 268L532 512L367 606ZM297 747L384 612L361 680L312 763Z"/>
+<path fill="#778591" d="M380 677L397 632L432 663L398 686ZM351 773L473 685L550 541L792 293L574 528L489 694Z"/>
+<path fill="#eb4243" stroke="#712028" stroke-width="8" d="M196 538L213 519L319 526L292 552ZM442 495L554 416L556 437L470 504ZM574 584L638 502L657 507L575 624ZM533 773L553 751L569 869L546 881Z"/>
+</svg>

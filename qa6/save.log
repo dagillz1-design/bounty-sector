@@ -1,0 +1,36 @@
+Heroes before older tab writes 2
+Heroes after older tab opens Slicer 1
+Corrupt save CREATE CHARACTER
+Enemy Dossiers
+Bounty Hunter
++5% more Attac
+Corrupt overwritten with 1 hero
+Storage full [ 'QuotaExceededError' ] stored heroes 1 visible CREATE CHARACTER
+Bounty Hunter
++5% more Attack and bonus Nav-Data (LP)*
+Enforcer
+Impossible save accepted true
+{
+  mail: 0,
+  chars: 813,
+  medianMs: 0.20000000018626451,
+  p95: 4.300000000279397
+}
+{
+  mail: 1000,
+  chars: 235708,
+  medianMs: 41.8000000002794,
+  p95: 74.89999999990687
+}
+{
+  mail: 5000,
+  chars: 1179708,
+  medianMs: 295.20000000018626,
+  p95: 609.2000000001863
+}
+{
+  mail: 15000,
+  chars: 3544710,
+  medianMs: 373.20000000018626,
+  p95: 476.29999999981374
+}

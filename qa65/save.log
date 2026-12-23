@@ -1,0 +1,15 @@
+Heroes before older tab writes 2
+Heroes after older tab opens Slicer 2
+Corrupt save SAVE RECOVERY
+
+Save unreadable or incompatible. Play paused 
+Recovered previous snapshot
+Storage full [] stored heroes 1 visible CREATE CHARACTER
+Bounty Hunter
++5% more Attack and bonus Nav-Data (LP)*
+Enforcer
+Impossible save accepted false
+{ mail: 0, chars: 866, medianMs: 0, p95: 0.7999999998137355 }
+{ mail: 1000, chars: 235761, medianMs: 0, p95: 0.20000000018626451 }
+{ mail: 5000, chars: 1179761, medianMs: 0, p95: 0.2999999998137355 }
+{ mail: 15000, chars: 3544763, medianMs: 0, p95: 0.20000000018626451 }

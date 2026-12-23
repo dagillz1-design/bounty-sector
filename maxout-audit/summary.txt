@@ -1,0 +1,80 @@
+death free 98
+2000 LP at 10 100
+post99 3004.5
+boss strikes 1000
+all kills 3346555
+total 100
+main wins n 100 min 20065 median 21000.0 max 21937 sum 2086055
+main shots n 100 min 55052 median 57221.0 max 64239 sum 5803522
+main deaths n 100 min 0 median 0.0 max 1 sum 2
+main flee n 100 min 433 median 594.0 max 944 sum 59620
+main cover n 100 min 4782 median 5377.0 max 6676 sum 541081
+main refresh n 100 min 160 median 193.0 max 227 sum 19162
+main reds n 100 min 6 median 6.0 max 6 sum 600
+main firstRed n 100 min 2 median 4.0 max 4 sum 350
+main fullRed n 100 min 15 median 33.0 max 76 sum 3436
+main level n 100 min 101 median 102.0 max 102 sum 10174
+main credits n 100 min 7435469 median 9611926.0 max 10814441 sum 951403765
+main lp n 100 min 608042 median 642845.0 max 685968 sum 64623584
+main maxRepAt n 100 min 23 median 24.0 max 25 sum 2415
+main beskar n 100 min 542 median 584.0 max 618 sum 58373
+main power n 100 min 1335 median 1367.0 max 1381 sum 136513
+main ordnance n 100 min 2 median 3.5 max 5 sum 353
+main storm n 100 min 0 median 0.0 max 0 sum 0
+2 wins 8.0 hours 0.07 reds 0.0 lp 114.0
+5 wins 95.0 hours 0.305 reds 1.0 lp 1043.0
+10 wins 377.5 hours 0.592 reds 1.0 lp 4646.5
+20 wins 1366.0 hours 1.487 reds 4.0 lp 19748.5
+25 wins 2170.0 hours 2.132 reds 5.0 lp 33165.5
+50 wins 6709.5 hours 5.874 reds 6.0 lp 140866.5
+68 wins 10510.5 hours 9.299 reds 6.0 lp 265442.0
+90 wins 15727.0 hours 13.899 reds 6.0 lp 482391.0
+99 wins 18057.0 hours 16.064 reds 6.0 lp 594994.5
+100 wins 19017.0 hours 16.706 reds 6.0 lp 610418.5
+main hours n 100 min 17.62 median 18.09 max 19.22 sum 1817.59
+main Bounty Hunter n 34 min 17.82 median 18.08 max 18.76 sum 614.95
+main Enforcer n 33 min 18.27 median 18.59 max 19.22 sum 613.6
+main Smuggler n 33 min 17.62 median 17.79 max 18.76 sum 589.04
+tiers [1205982, 840475, 39600, 0, 0]
+all red by 50 90
+hard wins n 100 min 12096 median 12761.0 max 13084 sum 1260500
+hard shots n 100 min 22188 median 23970.5 max 25671 sum 2398867
+hard deaths n 100 min 0 median 0.0 max 0 sum 0
+hard flee n 100 min 1642 median 1986.0 max 2235 sum 196301
+hard cover n 100 min 56 median 123.0 max 224 sum 12366
+hard refresh n 100 min 496 median 559.5 max 634 sum 55978
+hard reds n 100 min 5 median 6.0 max 6 sum 598
+hard firstRed n 100 min 2 median 3.0 max 3 sum 294
+hard fullRed n 100 min 0 median 25.0 max 49 sum 2533
+hard level n 100 min 50 median 50.0 max 50 sum 5000
+hard credits n 100 min 2156859 median 2588921.5 max 2829892 sum 257264201
+hard lp n 100 min 188046 median 198418.0 max 220257 sum 20187925
+hard maxRepAt n 100 min 19 median 19.0 max 20 sum 1917
+hard beskar n 100 min 325 median 353.5 max 380 sum 35342
+hard power n 100 min 1064 median 1114.0 max 1131 sum 111260
+hard ordnance n 100 min 1924 median 2237.5 max 2866 sum 232080
+hard storm n 100 min 0 median 0.0 max 0 sum 0
+2 wins 7.0 hours 0.07 reds 0.0 lp 114.0
+5 wins 116.0 hours 0.333 reds 1.0 lp 1195.0
+10 wins 562.0 hours 0.747 reds 2.0 lp 5504.0
+20 wins 2263.0 hours 2.114 reds 5.0 lp 24689.5
+25 wins 3572.0 hours 3.017 reds 5.0 lp 41616.5
+50 wins 12761.0 hours 9.331 reds 6.0 lp 198418.0
+hard hours n 100 min 8.98 median 9.33 max 9.79 sum 938.03
+hard Bounty Hunter n 34 min 9.08 median 9.24 max 9.49 sum 314.31
+hard Enforcer n 33 min 9.39 median 9.65 max 9.79 sum 317.85
+hard Smuggler n 33 min 8.98 median 9.28 max 9.46 sum 305.86
+tiers [1260500, 0, 0, 0, 0]
+all red by 50 98
+account hours n 100 min 26.76 median 27.36 max 28.91 sum 2755.62
+days n 100 min 27 median 28.0 max 29 sum 2818
+checks n 100 min 17 median 17.0 max 17 sum 1700
+bytes n 100 min 22678 median 23720.5 max 24093 sum 2372945
+control-noheal.jsonl n 12 min 0 median 0.0 max 5 sum 10
+wins 2192.0 flee 0.0 hours 2.14 defeated per 100 0.04
+control-random-noheal.jsonl n 12 min 119 median 134.0 max 137 sum 1583
+wins 1433.0 flee 0.0 hours 1.94 defeated per 100 8.47
+control-random.jsonl n 12 min 93 median 112.0 max 128 sum 1343
+wins 1369.5 flee 111.0 hours 1.88 defeated per 100 7.57
+control-select.jsonl n 12 min 0 median 0.0 max 0 sum 0
+wins 2198.0 flee 63.5 hours 2.14 defeated per 100 0.0

@@ -1,0 +1,6 @@
+[{"heat":0,"tier":3,"strategy":"standard","dead":0,"total":1800},{"heat":0,"tier":3,"strategy":"burst","dead":0,"total":1800}]
+[{"heat":0,"tier":4,"strategy":"standard","dead":647,"total":1800},{"heat":0,"tier":4,"strategy":"burst","dead":0,"total":1800}]
+[{"heat":0,"tier":5,"strategy":"standard","dead":1787,"total":1800},{"heat":0,"tier":5,"strategy":"burst","dead":37,"total":1800}]
+[{"heat":100,"tier":3,"strategy":"standard","dead":6,"total":1800},{"heat":100,"tier":3,"strategy":"burst","dead":0,"total":1800}]
+[{"heat":100,"tier":4,"strategy":"standard","dead":966,"total":1800},{"heat":100,"tier":4,"strategy":"burst","dead":0,"total":1800}]
+[{"heat":100,"tier":5,"strategy":"standard","dead":1800,"total":1800},{"heat":100,"tier":5,"strategy":"burst","dead":86,"total":1800}]
