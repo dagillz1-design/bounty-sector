@@ -2,6 +2,7 @@
 
 ## Phase 10C
 
+- Defeat now blocks new patrol and World Boss fights for 15 seconds.
 - Lowered LP on Tatooine and for heroes below Level 25. Sectors now open on total LP charted, so spending LP never locks one.
 - Lowered Credits from Tier I to III enemies in mid and late zones by up to 20%.
 - Added gear upgrades from +1 to +10 for Blue, Purple and Red gear.

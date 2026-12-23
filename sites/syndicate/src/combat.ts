@@ -155,7 +155,10 @@ export function takeHit(h: Hero, attack: number, heavy: boolean) {
   h.shield = Math.max(0, h.shield - hit);
   return hit;
 }
-export function retreat(h: Hero) {
+export const defeatMs = 15000;
+// Losing ends every fight for a while, World Bosses included. Ship modules
+// shorten Flee recovery only.
+export function retreat(h: Hero, now: number) {
   h.deaths++;
   h.enemy = null;
   h.burst = 0;
@@ -163,7 +166,12 @@ export function retreat(h: Hero) {
   h.place = { planet: 0, region: 0, site: 0 };
   h.hp = maxHP(h);
   h.shield = shieldCap(h.level);
-  return "Defeated • Retreated to Mos Eisley Spaceport • Heat reset • Gear retained";
+  h.restUntil = h.ready = now + defeatMs;
+  return (
+    "Defeated • Retreated to Mos Eisley Spaceport • recovering for " +
+    defeatMs / 1000 +
+    "s • Heat reset • Gear retained"
+  );
 }
 export function encounter(
   level: number,
@@ -642,7 +650,7 @@ export function combat(
       h.hp = Math.round(maxHP(h) / 2);
       record(h, "Bacta Reserve • revived at " + h.hp + " HP");
     }
-    if (h.hp <= 0) record(h, retreat(h));
+    if (h.hp <= 0) record(h, retreat(h, now));
   }
   for (let i = 0; i < loot; i++) {
     const tier = box(h, roll(random(), h, now));

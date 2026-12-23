@@ -147,10 +147,7 @@ export function strike(
           heavy,
         );
   const lost = h.hp <= 0;
-  if (lost) {
-    h.ready = now + 10000;
-    retreat(h);
-  }
+  const defeat = lost ? " • " + retreat(h, now) : "";
   levelUp(h);
   return (
     boss.name +
@@ -167,9 +164,7 @@ export function strike(
     (counter
       ? " • " + (heavy ? "Heavy Strike " : "") + "−" + counter + " HP / shield"
       : "") +
-    (lost
-      ? " • Defeated • Retreated to Mos Eisley Spaceport • Heat reset • Gear retained"
-      : "")
+    defeat
   );
 }
 export function pucks(h: Hero, now: number) {

@@ -2,6 +2,10 @@
 
 Status: 10A, 10B and 10C are implemented in `sites/syndicate/`. Later phases have not been started. The live ChatGPT Sites deployment is unchanged until someone publishes a build there.
 
+# Wait after defeat
+
+Losing to a patrol enemy or a World Boss blocks every new fight for 15 seconds, World Bosses included. HP is still restored in full, and nothing is lost. The Hyperdrive shortens Flee recovery only. This was added after the 100-account runs below. Three accounts rerun with it all reached 100%, in 77 to 78 hours.
+
 # Phase 10C: currency and spending
 
 ## Income
@@ -101,7 +105,6 @@ Save keys and `version: 7` are unchanged. Every new field starts empty, so nothi
 - Investing makes levelling faster: 39 hours to Level 99 instead of 49, or 2.4 times the Phase 10A pace instead of 3.
 - LP still piles up. The simulated heroes finished with a median 872,000 LP because they bought no Quartermaster goods. Consumables were tested by rule, not in the full account runs.
 - Existing heroes keep the Credits and LP they already have, so a rich hero can buy a lot on day one.
-- Defeat is still a free full heal with no recovery timer.
 
 # Phase 10B: loot, progression and Prestige
 
@@ -177,7 +180,7 @@ All 100 accounts reached 100% with no softlock. Account time ran from 85.0 to 10
 
 ## Known issues
 
-- Defeat is still a free full heal with no recovery timer. Simulated main heroes lost a median 192 fights, nearly all at Tier III after Level 50.
+- Defeat had no recovery timer until the wait described above. Simulated main heroes lost a median 192 fights, nearly all at Tier III after Level 50.
 - Levels 1–20 keep their XP goals but take about 40 minutes longer, because Beskar and Legendary gear no longer drops there.
 - Legendary gear is common by Level 26, so Levels 34–50 have few upgrades.
 - Exclusive sets are a long chase: the simulated heroes held a median of one piece at 100% completion. Filling both sets was not simulated.
@@ -247,7 +250,7 @@ All 100 simulated accounts reached 100% with no softlock. Median account time wa
 
 ## Known issues
 
-- Defeat costs nothing: full HP, a free trip to Mos Eisley and no recovery timer. Six control accounts that attacked random targets finished no slower than careful ones, despite hundreds of deaths.
+- Defeat cost nothing in this phase: full HP, a free trip to Mos Eisley and no recovery timer. A 15-second wait was added later. Six control accounts that attacked random targets finished no slower than careful ones, despite hundreds of deaths.
 - A hub trip heals more than Flee and takes less than the 15-second timer. The simulated heroes made about 1,950 (Standard) and 3,400 (Death Mark) trips.
 - Tier V with standard tactics is still below the original brief's 25–55% target. The Phase 10A multipliers were used as given.
 - One strong Super can pass 2% of the World Boss, so a geared hero can qualify in a single tap.

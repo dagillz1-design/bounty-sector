@@ -288,6 +288,35 @@ for (const [name, tier] of [
   const lost = combat({ ...fight, ready: 0 }, 0, now, () => 0.5);
   assert.equal(lost.deaths, 1);
   assert.equal(lost.bacta, maxBacta - 1);
+  // Defeat blocks every new fight for 15 seconds, whatever the Hyperdrive tier.
+  const hour = Math.floor(now / 3600000) * 3600000 + 60000;
+  const beaten = combat(
+    { ...fight, ready: 0, modules: [5, 0, 0, 0] },
+    0,
+    hour,
+    () => 0.5,
+  );
+  assert.equal(beaten.restUntil, hour + 15000);
+  assert.match(beaten.log.join(), /Defeated .* recovering for 15s/);
+  beaten.place = at(4);
+  const target = encounter(60, 3, "Rogue IG-Droid", 0, false);
+  for (const action of ["patrol", { target }]) {
+    assert.equal(combat(beaten, action, hour + 14999), beaten);
+    assert(combat(beaten, action, hour + 15000, () => 0.5).enemy);
+  }
+  assert.equal(strike(structuredClone(beaten), hour + 14999), false);
+  assert(strike(structuredClone(beaten), hour + 15000));
+  saved({ ...beaten, place: at(0) });
+  // Losing to a World Boss starts the same wait.
+  const raider = hero({ hp: 1, shield: 0, level: 20 });
+  assert.match(
+    strike(raider, hour, "primary", () => 0.5),
+    /recovering for 15s/,
+  );
+  assert.equal(raider.deaths, 1);
+  raider.place = at(4);
+  assert.equal(combat(raider, "patrol", hour + 14999), raider);
+  assert(combat(raider, "patrol", hour + 15000, () => 0.5).enemy);
 }
 for (const [name, key, length] of [
   ["Boss Hunter stim", "Boss", 15],

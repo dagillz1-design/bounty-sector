@@ -8,4 +8,6 @@ Run with Node 24 against `sites/syndicate/src`.
 - `migrate.mjs dir` loads a folder of Phase 10B saves and checks that every value is kept.
 - `python3 report.py` rebuilds the CSV and prints `summary.txt`.
 
+The committed runs were produced at commit fa40b88, before the 15-second wait after defeat.
+
 These are optimized bots on a virtual clock: 300 ms per action plus cooldowns, 900 ms per search and 2.3 s per trip. Active hours are estimates, and people will be slower. The bot does not buy from the Quartermaster or craft consumables.

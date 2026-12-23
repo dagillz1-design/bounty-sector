@@ -366,6 +366,8 @@ function simulate(seed) {
       }
       if (want && prepared) tick(Math.max(0, h.superAt - now));
       const deaths = h.deaths;
+      // Defeat and Flee both block new fights for a while.
+      tick(Math.max(0, h.restUntil - now));
       act({ target });
       const tier = h.enemy.tier;
       if (h.enemy.ambush) m.ambush++;
