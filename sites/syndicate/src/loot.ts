@@ -90,16 +90,21 @@ export function kit() {
     victories: [] as number[],
     lpTenths: 0,
     clears: {} as Record<string, number>,
+    elites: {} as Record<string, number[]>,
+    grandfathered: [] as string[],
+    restUntil: 0,
     bossPaid: 0,
     prestige: 0,
     raid: {
       hour: -1,
       damage: 0,
       last: 0,
+      hits: 0,
     } as {
       hour: number;
       damage: number;
       last: number;
+      hits: number;
       xp?: number;
       credits?: number;
     },

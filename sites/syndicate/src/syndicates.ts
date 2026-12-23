@@ -18,6 +18,12 @@ export const factions = [
     stock: "Ion rifles and disruptors",
   },
 ];
+export const bossHP = 600000;
+export const raidShare = 2;
+export const raidHits = 25;
+// One attack is not participation. Reach 2% of the boss or 25 attacks.
+export const qualified = (raid: Hero["raid"]) =>
+  raid.damage >= (bossHP * raidShare) / 100 || raid.hits >= raidHits;
 export const rank = (rep: number) => Math.min(10, 1 + Math.floor(rep / 100));
 export function pledge(h: Hero, i: number, now = Date.now()) {
   if (!factions[i] || h.faction === i || now < h.pledgeUntil) return false;
@@ -118,8 +124,8 @@ export function milestones(heroes: Hero[], now: number) {
     for (const hour of h.victories) hours.add(hour);
     // Hunters deal 600,000 damage per hour, one HP every 6 ms.
     if (
-      h.raid.damage &&
-      now >= h.raid.hour * 3600000 + (600000 - h.raid.damage) * 6
+      qualified(h.raid) &&
+      now >= h.raid.hour * 3600000 + (bossHP - h.raid.damage) * 6
     )
       hours.add(h.raid.hour);
   }

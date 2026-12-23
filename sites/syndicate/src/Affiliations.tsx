@@ -48,8 +48,9 @@ export function Affiliations({ h, triumphs }: { h: Hero; triumphs: boolean }) {
               <progress max={goal} value={value} />
               {i === 2 && (
                 <small>
-                  Deal damage to help defeat a boss. Each defeated hourly boss
-                  counts once, even if hunters finish it while you’re away.
+                  Deal 2% of a boss’s HP or land 25 attacks to qualify. Each
+                  defeated hourly boss counts once, even if hunters finish it
+                  while you’re away.
                 </small>
               )}
               <div className="actions">

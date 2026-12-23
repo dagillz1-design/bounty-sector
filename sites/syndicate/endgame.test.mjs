@@ -93,5 +93,8 @@ planets.forEach((p, planet) =>
 h.rep = [900, 900, 900];
 h.badges = [0, 1, 2, 3];
 h.clears = Object.fromEntries(Object.keys(h.scans).map((k) => [k, 5]));
+// Phase 10A: five wins without elite kills no longer clear a sector.
+assert.equal(progress(h).percent, "83.33%");
+h.elites = Object.fromEntries(Object.keys(h.scans).map((k) => [k, [2, 1]]));
 assert.equal(progress(h).percent, "100.00%");
 console.log("Event, progress and UTC reset rules passed");

@@ -42,6 +42,7 @@ const enemy = z.object({
   hp: positive,
   max: positive,
   paidTaps: n.max(25).optional(),
+  ambush: flag.optional(),
   shieldMax: n.optional(),
   shield: n,
   guard: n,
@@ -105,12 +106,17 @@ const hero = z
     victories: z.array(n).max(10).default([]),
     lpTenths: n.max(9).default(0),
     clears: z.record(str, n.max(5)).default({}),
+    // Phase 10A. Missing elites marks a save from before the elite quotas.
+    elites: z.record(str, z.array(n).length(2)).optional(),
+    grandfathered: z.array(str).default([]),
+    restUntil: n.default(0),
     prestige: n.default(0),
     bossPaid: z.number().min(0).max(1).default(0),
     raid: z.object({
       hour: z.int().min(-1),
       damage: n.max(600000),
       last: n,
+      hits: n.optional(),
       xp: n.optional(),
       credits: n.optional(),
     }),
@@ -205,7 +211,8 @@ const schema = z
 
 export type Save = { heroes: Hero[]; active: number | null };
 export function validate(raw: unknown): Save {
-  const parsed = schema.parse(raw).state;
+  const { active, heroes } = schema.parse(raw).state;
+  const parsed: Save = { active, heroes: heroes.map(upgrade) };
   for (const h of parsed.heroes) if (h.spec !== "Heavy Gunner") h.burst = 0;
   const badges = [...new Set(parsed.heroes.flatMap((h) => h.badges))];
   for (const h of parsed.heroes) {
@@ -248,6 +255,27 @@ export function validate(raw: unknown): Save {
     if (!badges.includes(h.titleId)) h.titleId = -1;
   }
   return parsed;
+}
+// Runs once per hero. Later loads find both fields and change nothing.
+function upgrade(h: z.infer<typeof hero>): Hero {
+  const { hits, ...raid } = h.raid;
+  let { victories, grandfathered } = h;
+  if (!h.elites)
+    grandfathered = Object.keys(h.clears).filter((k) => h.clears[k] === 5);
+  // A finished event was earned under the old rule. A live one must qualify.
+  if (
+    hits === undefined &&
+    raid.damage &&
+    raid.hour < Math.floor(Date.now() / 3600000)
+  )
+    victories = [...new Set([...victories, raid.hour])].slice(-10);
+  return {
+    ...h,
+    victories,
+    grandfathered,
+    elites: h.elites ?? {},
+    raid: { ...raid, hits: hits ?? 0 },
+  };
 }
 export function parseBackup(text: string) {
   const raw = JSON.parse(text);

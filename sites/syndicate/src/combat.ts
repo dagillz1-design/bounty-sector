@@ -11,7 +11,7 @@ import {
   today,
   track,
 } from "./loot.ts";
-import { address } from "./world.ts";
+import { address, minTier, quota, sectorStatus, type Place } from "./world.ts";
 import { reputation } from "./syndicates.ts";
 import type { Hero, Draft } from "./store";
 export const specs = {
@@ -42,6 +42,7 @@ export type Impact = {
 };
 export type Enemy = {
   paidTaps?: number;
+  ambush?: boolean;
   shieldMax?: number;
   covers?: number;
   coverWait?: number;
@@ -82,8 +83,8 @@ export function loadout(role: Draft["role"]) {
 }
 export const xpGoal = (level: number) =>
   Math.floor(190 * Math.pow(level, 2.35) + 120 * level);
-export const tierHP = [0, 1, 1.7, 2.8, 4.5, 7.5];
-export const tierAttack = [0, 1, 1.45, 2, 2.75, 3.8];
+export const tierHP = [0, 1, 1.7, 2.8, 4.2, 6];
+export const tierAttack = [0, 1, 1.45, 2, 2.55, 3.1];
 export const tierReward = [0, 1, 1.55, 2.4, 3.8, 6];
 export function threat({ planet, region, site }: Hero["place"]) {
   if (planet)
@@ -215,6 +216,62 @@ export function record(h: Hero, message: string) {
   h.log = [message, ...h.log].slice(0, 60);
   return h;
 }
+export const fleePercent = 25;
+export const recoveryMs = 15000;
+export const ambushHeat = 50;
+export const ambushChance = 0.08;
+// Scouting only looks. It works during recovery and never reveals an ambush.
+export function scout(h: Hero, now = Date.now(), random = Math.random) {
+  const pool = pools[h.place.planet]
+    .map((i) => names[i])
+    .filter((n) => !(h.locks[n] > now));
+  if (!pool.length) return null;
+  const name = pool[Math.floor(random() * pool.length)];
+  const tier = Math.max(
+    minTier(h.marked, h.place),
+    spawnTier(h.place.planet >= 5, h.heat, random()),
+  );
+  const boss = h.wins % 5 === 4;
+  const enemy: Enemy = encounter(threat(h.place), tier, name, h.heat, boss);
+  // Preserve the fraction already cleared on this fifth kill, even after
+  // changing sector or tier. Only the remaining fraction pays out.
+  if (boss && h.bossPaid > 0) {
+    let cleared = Math.floor(
+      (enemy.max + enemy.guard + enemy.shield) * h.bossPaid,
+    );
+    for (const key of ["guard", "shield", "hp"] as const) {
+      const loss = Math.min(enemy[key] - (key === "hp" ? 1 : 0), cleared);
+      enemy[key] -= loss;
+      cleared -= loss;
+    }
+  }
+  return enemy;
+}
+// Hot sectors can swap the chosen target for one a tier above the zone floor.
+function ambush(h: Hero, target: Enemy, random: () => number): Enemy {
+  const tier = Math.min(5, minTier(h.marked, h.place) + 1);
+  if (
+    h.heat <= ambushHeat ||
+    target.boss ||
+    target.tier >= tier ||
+    random() >= ambushChance
+  )
+    return target;
+  return {
+    ...encounter(threat(h.place), tier, target.name, h.heat, false),
+    ambush: true,
+  };
+}
+export function relocate(h: Hero, place: Place, now = Date.now()): Hero {
+  const next = { ...(h.enemy ? combat(h, "flee", now) : h), heat: 0, place };
+  next.visited = [...new Set([...h.visited, address(place)])];
+  const home = !place.planet && !place.region;
+  if (home) next.hp = maxHP(next);
+  return record(
+    next,
+    "Arrived • " + address(place) + (home ? " • HP restored" : ""),
+  );
+}
 export const coverPercent = (h: Hero) =>
   !h.enemy?.covers ? 30 : h.marked ? 25 : 6;
 export function combat(
@@ -228,44 +285,53 @@ export function combat(
   const end = h.place.planet >= 5;
   if (end && h.level < 99) return old;
   if (!h.place.planet && !h.place.region) return old;
-  if (typeof action === "object") {
-    if (h.enemy || h.locks[action.target.name] > now) return old;
-    h.enemy = action.target;
+  function engage(target: Enemy) {
+    const enemy = (h.enemy = ambush(h, target, random));
     h.burst = 0;
-    return record(h, "Contact • " + title(h.enemy));
+    return record(
+      h,
+      (enemy.ambush ? "Ambush • " : "Contact • ") +
+        title(enemy) +
+        (enemy.boss ? " • Boss" : ""),
+    );
+  }
+  if (typeof action === "object") {
+    if (
+      h.enemy ||
+      h.restUntil > now ||
+      h.locks[action.target.name] > now ||
+      action.target.tier < minTier(h.marked, h.place)
+    )
+      return old;
+    return engage(action.target);
   }
   if (action === "patrol") {
-    if (h.enemy) return old;
-    const pool = pools[h.place.planet]
-      .map((i) => names[i])
-      .filter((n) => !(h.locks[n] > now));
-    if (!pool.length) return old;
-    const name = pool[Math.floor(random() * pool.length)];
-    const tier = spawnTier(end, h.heat, random());
-    const boss = h.wins % 5 === 4;
-    h.enemy = encounter(threat(h.place), tier, name, h.heat, boss);
-    const { max, guard, shield } = h.enemy;
-    // Preserve the fraction already cleared on this fifth kill, even after
-    // changing sector or tier. Only the remaining fraction pays out.
-    if (boss && h.bossPaid > 0) {
-      let cleared = Math.floor((max + guard + shield) * h.bossPaid);
-      for (const key of ["guard", "shield", "hp"] as const) {
-        const loss = Math.min(h.enemy[key] - (key === "hp" ? 1 : 0), cleared);
-        h.enemy[key] -= loss;
-        cleared -= loss;
-      }
-    }
-    h.burst = 0;
-    return record(h, "Contact • " + title(h.enemy) + (boss ? " • Boss" : ""));
+    if (h.enemy || h.restUntil > now) return old;
+    const target = scout(h, now, random);
+    return target ? engage(target) : old;
   }
   if (!h.enemy) return old;
   const e = (h.enemy = { ...h.enemy });
   if (action === "flee") {
-    h.hp = maxHP(h);
+    const before = h.hp;
+    h.hp = Math.min(
+      maxHP(h),
+      h.hp + Math.floor((maxHP(h) * fleePercent) / 100),
+    );
+    h.restUntil = now + recoveryMs;
     h.locks = { ...h.locks, [e.name]: now + 10000 };
     h.enemy = null;
     h.burst = 0;
-    return record(h, "Fled " + title(e) + " • HP restored • blocked for 10s");
+    return record(
+      h,
+      "Fled " +
+        title(e) +
+        " • +" +
+        (h.hp - before) +
+        " HP • recovering for " +
+        recoveryMs / 1000 +
+        "s",
+    );
   }
   if (h.ready > now) return old;
   const perks = stats(h);
@@ -429,11 +495,17 @@ export function combat(
     if (rep) record(h, rep);
     if (end) {
       const key = address(h.place),
-        count = h.clears[key] ?? 0;
-      if (count < 5) {
-        h.clears = { ...h.clears, [key]: count + 1 };
-        if (count === 4) record(h, key + " cleared");
-      }
+        before = sectorStatus(h, key);
+      h.clears = { ...h.clears, [key]: Math.min(quota.wins, before.wins + 1) };
+      h.elites = {
+        ...h.elites,
+        [key]: [
+          Math.min(quota.iv, before.iv + Number(e.tier === 4)),
+          Math.min(quota.v, before.v + Number(e.tier === 5)),
+        ],
+      };
+      if (!before.cleared && sectorStatus(h, key).cleared)
+        record(h, key + " cleared");
     }
     h.bossPaid = 0;
     h.prestige += h.marked ? 2 : 1;

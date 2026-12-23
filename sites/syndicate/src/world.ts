@@ -120,7 +120,39 @@ export function scenery(place?: Place) {
     return "settlement";
   return "ruins";
 }
-export function clearText(h: { clears: Record<string, number> }, place: Place) {
-  const n = h.clears[address(place)] ?? 0;
-  return n === 5 ? "Sector cleared ✓" : n + " / 5 wins to clear";
+const level99 = ({ planet, region }: Place) =>
+  planet >= 5 || planets[planet].regions[region].level === 99;
+// The weakest patrol a sector can field. Death Mark raises the floor sooner.
+export function minTier(marked: boolean, place: Place) {
+  const { planet, region, site } = place;
+  if (level99(place)) return marked ? 4 : 3;
+  if (!marked) return [1, 1, 2, 2, 3][planet];
+  if (planet) return [0, 3, 3, 4, 4][planet];
+  return planets[planet].regions[region].sites === dunes && costs[site] ? 2 : 1;
+}
+// Every win counts once toward the five wins, elites included. Tier IV and
+// Tier V kills fill separate quotas.
+export const quota = { wins: 5, iv: 2, v: 1 };
+type Clears = {
+  clears: Record<string, number>;
+  elites: Record<string, number[]>;
+  grandfathered: string[];
+};
+export function sectorStatus(h: Clears, key: string) {
+  const wins = h.clears[key] ?? 0,
+    [iv, v] = h.elites[key] ?? [0, 0];
+  // Sectors cleared under the old five-win rule stay cleared.
+  const legacy = h.grandfathered.includes(key);
+  return {
+    wins,
+    iv,
+    v,
+    cleared: legacy || (wins >= quota.wins && iv >= quota.iv && v >= quota.v),
+  };
+}
+export function clearText(h: Clears, place: Place) {
+  const s = sectorStatus(h, address(place));
+  return s.cleared
+    ? "Sector cleared ✓"
+    : `${s.wins}/${quota.wins} wins · Tier IV ${s.iv}/${quota.iv} · Tier V ${s.v}/${quota.v}`;
 }

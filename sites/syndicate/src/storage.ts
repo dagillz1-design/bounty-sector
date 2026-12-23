@@ -250,7 +250,9 @@ export function needsMigration() {
     (legacyRaw !== null ||
       !!(
         current &&
-        JSON.parse(current).state.heroes.some((h: Hero) => !h.balance)
+        JSON.parse(current).state.heroes.some(
+          (h: Hero) => !h.balance || !h.elites,
+        )
       ))
   );
 }

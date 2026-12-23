@@ -381,7 +381,7 @@ export function Locations({ hero: h, go }: Props) {
                 if (
                   h.enemy &&
                   !confirm(
-                    "Abandon combat? You will flee, block this enemy type for 10 seconds and reset Heat.",
+                    "Abandon combat? You will flee, recover for 15 seconds before your next patrol and reset Heat.",
                   )
                 )
                   return;

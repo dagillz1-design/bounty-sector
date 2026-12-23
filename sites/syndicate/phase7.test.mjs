@@ -65,8 +65,12 @@ assert.equal(h.gear.length, 7);
 assert(h.gear.every((g) => g.tier === 4 && g.perks.length === 8));
 const other = hero(2);
 for (let i = 0; i < 10; i++) {
-  assert(strike(h, now + i * hourMs));
-  assert(strike(other, now + i * hourMs));
+  // Phase 10A: 25 attacks qualify a hero for World Boss credit.
+  for (let n = 0; n < 25; n++) {
+    h.hp = other.hp = 1080;
+    assert(strike(h, now + i * hourMs + n * 2000));
+    assert(strike(other, now + i * hourMs + n * 2000));
+  }
   assert.equal(milestones([h, other], now + i * hourMs)[2], i);
 }
 const later = now + 10 * hourMs;

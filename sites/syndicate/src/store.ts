@@ -1,7 +1,15 @@
 import { feedback } from "./soundEngine";
 import type { Impact } from "./combat";
 import type { Transaction } from "./economy";
-import { combat, specs, maxHP, record, type Spec, type Action } from "./combat";
+import {
+  combat,
+  relocate,
+  specs,
+  maxHP,
+  record,
+  type Spec,
+  type Action,
+} from "./combat";
 import { create } from "zustand";
 import { address, requirement, type Place } from "./world";
 import { initial, type Hero, type Draft } from "./hero";
@@ -85,16 +93,7 @@ export const useAccount = create<Account>()((set, get) => {
       change((h) => {
         if (requirement(h, place.planet, place.region, place.site)) return h;
         if (address(h.place) === address(place)) return h;
-        const moved = h.enemy ? combat(h, "flee") : h;
-        return record(
-          {
-            ...moved,
-            heat: 0,
-            place,
-            visited: [...new Set([...h.visited, address(place)])],
-          },
-          "Arrived • " + address(place),
-        );
+        return relocate(h, place);
       }),
     transact: (fn) =>
       change((h) => {
