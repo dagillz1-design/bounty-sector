@@ -74,6 +74,7 @@ try {
   );
   await tap("Home");
   await p.getByLabel("Menu", { exact: true }).tap();
+  await p.getByRole("navigation").getByText("Settings").tap();
   await tap("Import Save");
   await p.locator("textarea").fill(JSON.stringify(saved));
   await tap("Confirm Import");

@@ -89,7 +89,7 @@ function Line({
   );
 }
 export function Hub({ hero: h, go }: Props) {
-  const { heroes } = useAccount();
+  const { heroes, profile } = useAccount();
   const ref = useRef<HTMLDialogElement>(null);
   const [info, set] = useState(["", ""]);
   function show(title: string, body: string) {
@@ -153,7 +153,7 @@ export function Hub({ hero: h, go }: Props) {
         </div>
       )}
       <h3>
-        Welcome <span>Player {h.id}</span> - Active Hero
+        Welcome <span>{profile.callsign}</span> - Active Hero
       </h3>
       <Line
         icon={<Helmet i={roles.indexOf(h.role)} />}

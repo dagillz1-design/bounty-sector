@@ -103,7 +103,7 @@ function read(text: string) {
   });
   return result;
 }
-function encode({ heroes, active }: Save, created: string[]) {
+function encode({ heroes, active, profile }: Save, created: string[]) {
   const pages: string[][] = [];
   const roster = heroes.map((h) => {
     if (h.mail.length > 50000) throw Error("Mailbox capacity exceeded");
@@ -130,7 +130,7 @@ function encode({ heroes, active }: Save, created: string[]) {
   return {
     text: JSON.stringify({
       version: 7,
-      state: { heroes: roster, active },
+      state: { heroes: roster, active, profile },
       pages,
     }),
     pages,

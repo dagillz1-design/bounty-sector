@@ -70,7 +70,10 @@ try {
   }
   const tap = (t) => p.getByText(t, { exact: true }).first().tap();
   const home = () => tap("Home");
-  const menu = () => p.getByLabel("Menu", { exact: true }).tap();
+  const menu = async () => {
+    await p.getByLabel("Menu", { exact: true }).tap();
+    await p.getByRole("navigation").getByText("Settings").tap();
+  };
   const state = () =>
     p.evaluate(
       () => JSON.parse(localStorage.getItem("syndicate-account-v7")).state,

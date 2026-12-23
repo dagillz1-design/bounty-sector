@@ -5,6 +5,7 @@ import { ChevronRight, Users, Copy, Download, Trash2 } from "lucide-react";
 import { parseBackup } from "./backup";
 import { hasBackup, recovered, rawSave } from "./storage";
 import { useAccount } from "./store";
+import { version } from "./patchLogs";
 function FeedbackSettings() {
   const [prefs, set] = useState(() => ({
     sound: enabled("sound"),
@@ -54,7 +55,7 @@ export function Settings({
   replay?: () => void;
   go: (s: string) => void;
 }) {
-  const { heroes, active, blocked, replace } = useAccount();
+  const { heroes, active, profile, blocked, replace } = useAccount();
   const [mode, set] = useState(""),
     [json, edit] = useState(""),
     [note, say] = useState("");
@@ -67,7 +68,7 @@ export function Settings({
   async function copy() {
     const text = blocked
       ? rawSave()
-      : JSON.stringify({ version: 7, state: { heroes, active } });
+      : JSON.stringify({ version: 7, state: { heroes, active, profile } });
     choose("Export");
     edit(text);
     try {
@@ -108,7 +109,9 @@ export function Settings({
           Export the raw save before restoring or importing.
         </p>
       ) : (
-        <p>Phase 10C · Auto-save · {heroes.length} heroes</p>
+        <p>
+          {version} · Auto-save · {heroes.length} heroes
+        </p>
       )}
       {!blocked && <FeedbackSettings />}
       <small>UI sounds by JDSherbert · Sci Fi UI SFX Pack</small>
@@ -119,7 +122,7 @@ export function Settings({
         </button>
       )}
       {!blocked && (
-        <button className="row" onClick={() => go("Menu")}>
+        <button className="row" onClick={() => go("Switch Profile")}>
           <Users />
           Switch Hero
           <ChevronRight className="ml-auto" />

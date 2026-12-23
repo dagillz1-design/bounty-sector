@@ -610,7 +610,8 @@ export function combat(
       (0.12 + Math.min(0.1, level * 0.001) + 0.015 * (e.tier - 1)) *
         (1 + h.heat * 0.005) *
         (h.faction === 1 ? 1.1 : 1) *
-        (1 + 0.03 * h.modules[cargo])
+        (1 + 0.03 * h.modules[cargo]) *
+        (h.crewRank >= 3 ? 1.01 : 1)
     )
       loot++;
     h.heat = Math.min(100, h.heat + 10);

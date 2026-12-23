@@ -12,12 +12,25 @@ import { names, title } from "./combat";
 import { scenery, address } from "./world";
 import { Patrol, Comms, Profile } from "./Patrol";
 import { Hub, Locations } from "./Hub";
-import { useState, type CSSProperties } from "react";
+import { CommandDrawer, useEdgeSwipe } from "./CommandDrawer";
+import { PlayerProfile, ProfileBar } from "./PlayerProfile";
+import { HoloMail } from "./HoloMail";
+import { CrewScreen } from "./CrewScreen";
+import {
+  CantinaBoard,
+  FieldManual,
+  MostWanted,
+  PatchLogs,
+  RimDatabase,
+} from "./Reference";
+import { unread } from "./profile";
+import { useEffect, useRef, useState, type CSSProperties } from "react";
 import { createRoot } from "react-dom/client";
 import {
   Menu,
   ChevronLeft,
   RefreshCw,
+  LogOut,
   ChevronRight,
   Check,
   Skull,
@@ -62,13 +75,44 @@ if (openCodex) {
   requested.searchParams.delete("codex");
   history.replaceState(null, "", requested);
 }
+// Page names double as routes. These read better with another heading.
+const headings: Record<string, string> = {
+  Hero: "My Mercenary",
+  "My Inventory": "Cargo Hold",
+  "Patch Logs": "About / Patch Logs",
+};
 function App() {
-  const { heroes, active, recruit, select, warning, blocked } = useAccount();
+  const {
+    heroes,
+    active,
+    profile,
+    recruit,
+    select,
+    warning,
+    blocked,
+    refresh,
+  } = useAccount();
+  const mail = unread(profile);
   const hero = heroes.find((h) => h.id === active);
   const next = nextGoal(hero ?? { level: 1, xp: 0, rimRank: 0, rimXp: 0 });
   const [intro, showIntro] = useState(() => !openCodex && preference());
   const finish = useCallback(() => showIntro(false), []);
   const [drawer, open] = useState(false);
+  const [menu, showMenu] = useState(false);
+  const shell = useRef<HTMLDivElement>(null);
+  useEdgeSwipe(shell, menu, showMenu);
+  // Catches a new day or a finished World Boss while the game stays open.
+  useEffect(() => {
+    const check = () => {
+      if (document.visibilityState === "visible") refresh();
+    };
+    const timer = setInterval(check, 30000);
+    document.addEventListener("visibilitychange", check);
+    return () => {
+      clearInterval(timer);
+      document.removeEventListener("visibilitychange", check);
+    };
+  }, []);
   const [page, set] = useState(
     openCodex
       ? "Dossiers"
@@ -84,20 +128,7 @@ function App() {
     marked: false,
   });
   const creating = page === "Create Character";
-  const back =
-    [
-      "Syndicates",
-      "Triumphs",
-      "Settings",
-      "World Boss",
-      "Bounty Board",
-    ].includes(page) ||
-    pages.includes(page) ||
-    page === "Change Location" ||
-    page === "Menu" ||
-    page === "Hero" ||
-    page === "Patrol" ||
-    (creating && hero);
+  const back = page !== "Home" && !(creating && !hero);
   const [trail, remember] = useState<string[]>([]);
   const navigate = (target: string) => {
     if (target === page) return;
@@ -132,6 +163,7 @@ function App() {
       {" "}
       {intro && <OpeningCrawl finish={finish} />}
       <div
+        ref={shell}
         inert={intro}
         onClick={(e) => {
           const button = (e.target as Element).closest("button, summary");
@@ -141,29 +173,41 @@ function App() {
         }}
         className="shell mx-auto flex flex-col max-w-[480px]"
       >
-        <header className="flex items-center justify-between">
-          <button
-            aria-label={back ? "Back" : "Menu"}
-            onClick={() => (back ? previous() : navigate("Settings"))}
-          >
-            {back ? <ChevronLeft /> : <Menu />}
-          </button>
-          {page === "Patrol" && hero ? (
-            <strong className="text-center">
-              {hero.enemy
-                ? title(hero.enemy)
-                : "Patrolling " + address(hero.place).split(" : ").pop()}
-            </strong>
-          ) : (
-            <div className="brand flex items-center">
-              <img src="/bounty-sector.svg" width="36" height="36" alt="" />
-              Star Wars: <span>Bounty Sector</span>
-            </div>
-          )}
-          <button aria-label="Refresh" onClick={() => location.reload()}>
-            <RefreshCw size={21} />
-          </button>
-        </header>
+        {page === "My Profile" ? (
+          <ProfileBar back={previous} go={navigate} />
+        ) : (
+          <header className="flex items-center justify-between">
+            <button
+              className="menu-button"
+              aria-label="Menu"
+              aria-expanded={menu}
+              onClick={() => showMenu(true)}
+            >
+              <Menu />
+              {mail > 0 && <b aria-label={mail + " unread Holo-Mail"} />}
+            </button>
+            {back && (
+              <button aria-label="Back" onClick={previous}>
+                <ChevronLeft />
+              </button>
+            )}
+            {page === "Patrol" && hero ? (
+              <strong className="grow text-center">
+                {hero.enemy
+                  ? title(hero.enemy)
+                  : "Patrolling " + address(hero.place).split(" : ").pop()}
+              </strong>
+            ) : (
+              <div className="brand flex items-center">
+                <img src="/bounty-sector.svg" width="36" height="36" alt="" />
+                Star Wars: <span>Bounty Sector</span>
+              </div>
+            )}
+            <button aria-label="Refresh" onClick={() => location.reload()}>
+              <RefreshCw size={21} />
+            </button>
+          </header>
+        )}
         {warning && (
           <div className="save-warning" role="alert">
             {warning} <button onClick={() => location.reload()}>Refresh</button>
@@ -171,7 +215,7 @@ function App() {
         )}
         <main
           data-scene={
-            creating || page === "Menu" || page === "Hero"
+            creating || page === "Switch Profile" || page === "Hero"
               ? "city"
               : page === "Change Location"
                 ? "refinery"
@@ -180,7 +224,9 @@ function App() {
           key={page}
           className="flex-1 overflow-y-auto"
         >
-          {page !== "Patrol" && page !== "Home" && <h1>{page}</h1>}
+          {!["Patrol", "Home", "My Profile"].includes(page) && (
+            <h1>{headings[page] ?? page}</h1>
+          )}
           {hero && page === "Patrol" && !hero.enemy && (
             <Banner h={hero} go={navigate} />
           )}
@@ -197,6 +243,22 @@ function App() {
                 Create Character <ChevronRight />
               </button>
             </section>
+          ) : page === "My Profile" ? (
+            <PlayerProfile go={navigate} />
+          ) : page === "Holo-Mail" ? (
+            <HoloMail />
+          ) : page === "My Crew" ? (
+            <CrewScreen />
+          ) : page === "Most Wanted" ? (
+            <MostWanted />
+          ) : page === "Cantina Board" ? (
+            <CantinaBoard h={hero} go={navigate} />
+          ) : page === "Field Manual" ? (
+            <FieldManual />
+          ) : page === "Rim Database" ? (
+            <RimDatabase h={hero} />
+          ) : page === "Patch Logs" ? (
+            <PatchLogs />
           ) : page === "Settings" ? (
             <Settings
               go={navigate}
@@ -343,6 +405,20 @@ function App() {
               >
                 Create Character
               </button>
+              <button
+                data-quiet
+                className="row mt-6"
+                onClick={() => {
+                  navigate(hero ? "Home" : "Create Character");
+                  showIntro(true);
+                }}
+              >
+                <LogOut />
+                <span>
+                  Sign out to title
+                  <small>Your heroes stay saved on this device.</small>
+                </span>
+              </button>
             </>
           )}
         </main>
@@ -364,6 +440,14 @@ function App() {
             Comms
           </button>
         </footer>
+        <CommandDrawer
+          open={menu}
+          close={() => showMenu(false)}
+          go={navigate}
+          page={page}
+          unread={mail}
+          hasHero={!!hero}
+        />
         {drawer && <Comms h={hero} close={() => open(false)} />}
       </div>
     </>
