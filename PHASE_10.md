@@ -1,6 +1,90 @@
+# Phase 10
+
+Status: 10A and 10B are implemented in `sites/syndicate/`. The rest of the brief (economy sinks and later features) has not been started. The live ChatGPT Sites deployment is unchanged until someone publishes a build there.
+
+# Phase 10B: loot, progression and Prestige
+
+## Rarity gates
+
+| Rarity | Minimum hero level |
+| --- | --- |
+| Common | 1 |
+| Uncommon | 3 |
+| Rare | 10 |
+| Legendary | 25 |
+| Beskar | 50 |
+| Syndicate Beskar from the Quartermaster | 60, plus the faction rank |
+| Exclusive sets | 99, in Coruscant 1313 and The Maw only |
+
+- Drops, World Boss crates, bounties and scans are all sealed through one function that lowers the tier to what the hero may own.
+- The Slicer refuses boxes above the gate. They stay sealed until the level is reached, including boxes from older saves.
+- Vendors show the required level. Speeders are not gear, so they need rank only.
+- Beskar odds per drop are 0.5% in most sectors, 1.5% on Mandalore and 4% in Level 99 zones. They were 1% and 8%.
+- Gear already owned is never removed, downgraded or unequipped.
+
+**Exclusive sets.** Underworld Regent drops in Coruscant 1313 and favours Attack. Event Horizon drops in The Maw and favours HP and Defense. Each has six named pieces with a named perk, and bonuses at 2, 4 and 6 equipped. The chance per win is 1.5% at Tier III, 3% at Tier IV and 6% at Tier V. Slots not yet collected drop first. These bonuses sit above the normal gear caps.
+
+## XP
+
+Levels 1–24 keep the old goals. From Level 25 a multiplier ramps up and holds at 2.85× from Level 34. Above Level 20, Standard heroes earn less XP in sectors they have outgrown: the old reduction is squared. Death Mark heroes keep the gentler reduction, because their sectors already start at harder tiers.
+
+## Syndicates
+
+Rank thresholds are 0, 150, 400, 900, 1,800, 4,000, 8,500, 16,000, 28,000 and 45,000. A win pays 10 reputation, 20 for Tier IV and 30 for Tier V. Rank 10 opens at Level 60. Before that, reputation stops one point short.
+
+## Level 99 and Outer Rim Prestige
+
+Level 99 is a hard cap. XP earned there goes to Prestige. Rank 1 costs 12,000,000 XP and each later rank costs 3,000,000 more. Each rank adds 1% Max HP, 1% Attack and 1% Rare Drop Rate (a relative increase in Rare, Legendary, Beskar and exclusive odds). **The bonuses stop at 20%**, and ranks past 20 keep counting on the badge. The badge appears on the Hub, roster, Hero page and Comms. Bonuses belong to the hero that earned them. The old per-kill "prestige" counter is now labelled Renown.
+
+At 40 ranks, a trial without the cap won 98–100% of Tier IV and 44–78% of Tier V fights with everyday tactics, which removes the need to prepare. At 20 those are 80–95% and 16–45%.
+
+## Save migration
+
+Save keys and `version: 7` are unchanged. New fields are `pacing`, `rimRank`, `rimXp` and `set` on gear. A hero without `pacing` is migrated once:
+
+- Below 99, the level and the filled share of the XP bar stay the same.
+- At 99 or above, the hero becomes Level 99 and all XP past the start of Level 99 becomes Prestige XP, one for one.
+- Syndicate ranks and progress within the rank stay the same. Claimed rewards stay claimed.
+- Gear, loadouts, currencies, sealed boxes and everything else are kept, and the previous save is still copied to `syndicate-account-v7-previous`.
+
+A save written by Phase 10B may not import into an older build, including the current live game.
+
+## Results
+
+100 simulated accounts, each with a Standard hero to 100% and a Death Mark hero to Level 50. See [phase10-audit/10b](phase10-audit/10b/README.md).
+
+| Median | Phase 10A | Phase 10B |
+| --- | --- | --- |
+| Level 20 | 1.4 h | 2.0 h |
+| Level 50 | 4.9 h | 13.1 h |
+| Level 99 | 16.2 h | 48.7 h |
+| First Beskar | Level 4 | Level 51 |
+| Beskar in all six slots | Level 35.5 | Level 65 |
+| All three factions at Rank 10 | about Level 24 | Level 63 |
+| Death Mark to Level 50 | 12.3 h | 42.9 h |
+| Whole account | 30.9 h | 94.4 h |
+
+All 100 accounts reached 100% with no softlock. Account time ran from 85.0 to 107.7 hours, and 14 accounts passed 100. All 100 Phase 10A simulated saves (100 heroes at 99 or above and 100 below) migrated correctly.
+
+| Prestige rank | 0 | 10 | 20 |
+| --- | --- | --- | --- |
+| Standard, Tier IV, standard tactics | 58.0% | 79.8% | 92.2% |
+| Standard, Tier V, standard tactics | 4.7% | 14.3% | 30.0% |
+| Standard, Tier V, Super and four Heavy | 100% | 100% | 100% |
+| Death Mark, Tier IV, standard tactics | 6.1% | 14.6% | 25.0% |
+| Death Mark, Tier V, Super and four Heavy | 72.9% | 82.4% | 91.7% |
+
+## Known issues
+
+- Defeat is still a free full heal with no recovery timer. Simulated main heroes lost a median 192 fights, nearly all at Tier III after Level 50.
+- Levels 1–20 keep their XP goals but take about 40 minutes longer, because Beskar and Legendary gear no longer drops there.
+- Legendary gear is common by Level 26, so Levels 34–50 have few upgrades.
+- Exclusive sets are a long chase: the simulated heroes held a median of one piece at 100% completion. Filling both sets was not simulated.
+- Prestige Rank 20 needs 810,000,000 XP. No simulated hero went past Rank 2, so later ranks were tested only by setting the rank.
+
 # Phase 10A: combat exploits and endgame balance
 
-Status: implemented in `sites/syndicate/`. The rest of Phase 10 (rarities, Prestige, economy, Syndicate ranks, XP pacing) has not been started. The live ChatGPT Sites deployment is unchanged until someone publishes a build there.
+The numbers in this section were measured before Phase 10B.
 
 ## Rules
 
@@ -66,7 +150,7 @@ All 100 simulated accounts reached 100% with no softlock. Median account time wa
 - A hub trip heals more than Flee and takes less than the 15-second timer. The simulated heroes made about 1,950 (Standard) and 3,400 (Death Mark) trips.
 - Tier V with standard tactics is still below the original brief's 25–55% target. The Phase 10A multipliers were used as given.
 - One strong Super can pass 2% of the World Boss, so a geared hero can qualify in a single tap.
-- Red gear still arrives at about Level 4, Syndicates and currency are unchanged, and total playtime is well under 60 hours. Those belong to the unstarted parts of Phase 10.
+- Red gear at Level 4, quick Syndicate ranks and short playtime were addressed in Phase 10B. Currency is unchanged.
 
 ## Test commands
 
@@ -78,4 +162,5 @@ node --test *.test.mjs qa65/*.test.mjs
 npm run build
 npx vite preview --port 3000 --host 127.0.0.1
 node phase10a-mobile.mjs path/to/save-from-before-phase-10a.json
+node phase10b-mobile.mjs path/to/save-from-before-phase-10b.json
 ```

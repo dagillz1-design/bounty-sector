@@ -138,10 +138,10 @@ export function Raid({ h, go }: Props) {
         {b.damage ? (h.raid.xp ?? r.xp) : 0} XP ·{" "}
         {b.damage ? (h.raid.credits ?? r.credits) : 0} Cr · {r.beskar} Beskar
         <small className="text-purple-300">
-          {r.purple} Legendary · every 25,000 damage
+          {r.purple} Legendary · every 25,000 damage · Lv 25+
         </small>
         <small className="text-red-300">
-          {r.red} Triumphant · every 150,000 damage
+          {r.red} Triumphant · every 150,000 damage · Lv 50+
         </small>
         <small>
           XP and Credits arrive with each attack. Beskar and Contraband need
@@ -161,8 +161,8 @@ export function Board({ h }: Pick<Props, "h">) {
         {all.filter((p) => p.paid).length}/10 claimed · {h.marks} Guild Marks
       </div>
       <p>
-        Each puck pays 3 Guild Marks and one Legendary Contraband. A pledge adds
-        up to 25 reputation. Resets at midnight UTC.
+        Each puck pays 3 Guild Marks and one Legendary Contraband, or Rare
+        before Lv 25. A pledge adds up to 25 reputation. Resets at midnight UTC.
       </p>
       {all.map((p, i) => (
         <div className="deal stock" key={p.key}>

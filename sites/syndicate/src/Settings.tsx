@@ -108,7 +108,7 @@ export function Settings({
           Export the raw save before restoring or importing.
         </p>
       ) : (
-        <p>Phase 10A · Auto-save · {heroes.length} heroes</p>
+        <p>Phase 10B · Auto-save · {heroes.length} heroes</p>
       )}
       {!blocked && <FeedbackSettings />}
       <small>UI sounds by JDSherbert · Sci Fi UI SFX Pack</small>

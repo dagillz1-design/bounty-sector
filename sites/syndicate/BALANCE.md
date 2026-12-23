@@ -17,3 +17,7 @@ These measure a standard target at a representative location with evenly distrib
 ## Phase 10A
 
 Tier IV is now 4.2× HP and 2.55× Attack, Tier V 6.0× and 3.1×. The table above covers Tiers I–III, whose multipliers did not change. See [PHASE_10.md](../../PHASE_10.md) for tier floors, Flee, quotas and measured win rates.
+
+## Phase 10B
+
+XP goals above Level 24, rarity gates, Beskar odds, Syndicate thresholds and Prestige are in `src/progression.ts`, `src/loot.ts` and `src/syndicates.ts`. The table above is unaffected, because it measures fixed equipment at fixed levels. Measured pacing is in [PHASE_10.md](../../PHASE_10.md).

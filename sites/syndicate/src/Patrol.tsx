@@ -1,8 +1,10 @@
 import { clearText, minTier } from "./world";
 import { Loadouts } from "./Workbench";
 import { PortraitViewer } from "./Portrait";
-import { equipped, power } from "./loot";
-import { shieldCap, xpGoal, threat } from "./combat";
+import { equipped, power, redChance } from "./loot";
+import { nextGoal } from "./progression";
+import { PrestigeBadge, PrestigePanel } from "./Prestige";
+import { shieldCap, threat } from "./combat";
 import type { Impact, Action } from "./combat";
 import { useLayoutEffect, useEffect, useState, useRef } from "react";
 import {
@@ -66,6 +68,7 @@ function Nearby({ h, go }: Props) {
     return () => clearInterval(timer);
   }, []);
   const rest = Math.max(0, Math.ceil((h.restUntil - now) / 1000));
+  const next = nextGoal(h);
   const floor = minTier(h.marked, h.place);
   const locks = Object.entries(h.locks).filter(([, until]) => until > now);
   useEffect(() => {
@@ -76,7 +79,8 @@ function Nearby({ h, go }: Props) {
       <Loadouts h={h} />
       {h.place.planet >= 5 && (
         <p className="px-4 py-2 text-amber-300">
-          {clearText(h, h.place)} · 8% Red per drop
+          {clearText(h, h.place)} · {redChance(h.place) * 100}% Red per drop ·
+          Exclusive gear drops here
         </p>
       )}
       <div className="brief">
@@ -105,8 +109,8 @@ function Nearby({ h, go }: Props) {
           Zone Lv {threat(h.place)}
           {floor > 1 && " · Tier " + ["", "", "II", "III", "IV"][floor] + "+"}
         </span>
-        XP to Level {h.level + 1}: {xpGoal(h.level) - h.xp}
-        <Meter n={h.xp} max={xpGoal(h.level)} color="#ff5826" />
+        XP to {next.long}: {next.left.toLocaleString("en-US")}
+        <Meter n={next.value} max={next.max} color="#ff5826" />
       </div>
       <div className="near">Nearby ({list.length} enemies) </div>
       {h.wins < 3 && (
@@ -448,7 +452,7 @@ export function Profile({ h, go }: Props) {
   return (
     <>
       <div className="row">
-        {h.species} {h.role} · Lv {h.level}
+        {h.species} {h.role} · Lv {h.level} <PrestigeBadge h={h} />
       </div>
       <button className="row" onClick={() => go("My Inventory")}>
         Power {power(h)} · My Inventory ›
@@ -469,8 +473,9 @@ export function Profile({ h, go }: Props) {
           </span>
         </button>
       ))}
+      <PrestigePanel h={h} />
       <p>
-        Prestige · {h.prestige} · {h.marked ? 2 : 1} per kill
+        Renown · {h.prestige} · {h.marked ? 2 : 1} per kill
       </p>
       <p>Supers share a 3-minute cooldown.</p>
       {h.enemy && (
@@ -528,7 +533,8 @@ export function Comms({ h, close }: { h?: Hero; close: () => void }) {
         </div>
         {h && stats && (
           <div className="stats-strip">
-            Lv {h.level} · {h.wins} kills · {h.deaths} deaths · {h.heat}% heat
+            Lv {h.level} <PrestigeBadge h={h} /> · {h.wins} kills · {h.deaths}{" "}
+            deaths · {h.heat}% heat
             <br />
             {h.credits.toLocaleString()} Cr · {h.lp} LP · {h.contraband} sealed
           </div>
@@ -576,7 +582,8 @@ export function Comms({ h, close }: { h?: Hero; close: () => void }) {
         (h ? (
           heroes.map((h) => (
             <div key={h.id} className="row">
-              {h.species} {h.role} joined the syndicate
+              {h.species} {h.role} {h.level} <PrestigeBadge h={h} /> joined the
+              syndicate
               {h.marked ? " with a Death Mark" : ""}.
             </div>
           ))

@@ -11,6 +11,8 @@ import {
   names,
 } from "./combat";
 import { grant, capacity } from "./loot";
+import { maxRep, ranks } from "./syndicates";
+import { addPrestige, baseGoal, maxLevel } from "./progression";
 const n = z.int().nonnegative(),
   positive = z.int().positive(),
   str = z.string().max(512),
@@ -34,6 +36,7 @@ const gear = z.object({
   rating: n.optional(),
   mod: z.object({ index: n.max(7), count: positive }).optional(),
   training: flag.optional(),
+  set: n.max(1).optional(),
 });
 const enemy = z.object({
   name: z.enum(names),
@@ -99,7 +102,7 @@ const hero = z
     log: z.array(str).max(60),
     faction: z.int().min(-1).max(2).default(-1),
     pledgeUntil: n.default(0),
-    rep: z.array(n.max(900)).length(3).default([0, 0, 0]),
+    rep: z.array(n.max(maxRep)).length(3).default([0, 0, 0]),
     rewards: z.array(n.max(8)).default([]),
     badges: z.array(n.max(3)).default([]),
     titleId: z.int().min(-1).max(3).default(-1),
@@ -111,6 +114,10 @@ const hero = z
     grandfathered: z.array(str).default([]),
     restUntil: n.default(0),
     prestige: n.default(0),
+    // Phase 10B. 0 marks the old XP curve, reputation scale and open level cap.
+    pacing: z.literal([0, 1]).default(0),
+    rimRank: n.default(0),
+    rimXp: n.default(0),
     bossPaid: z.number().min(0).max(1).default(0),
     raid: z.object({
       hour: z.int().min(-1),
@@ -189,6 +196,8 @@ const hero = z
           (!h.enemy.budget ||
             h.enemy.budget >= h.enemy.hp + h.enemy.shield + h.enemy.guard))) &&
       h.xp < xpGoal(h.level) &&
+      (!h.pacing || h.level <= maxLevel) &&
+      items.every((g) => g.set === undefined || g.tier === 4) &&
       specs[h.role].some((s) => s === h.spec) &&
       h.boxes.reduce((a, b) => a + b, 0) === h.contraband &&
       new Set(items.map((i) => i.id)).size === items.length &&
@@ -216,6 +225,8 @@ export function validate(raw: unknown): Save {
   for (const h of parsed.heroes) if (h.spec !== "Heavy Gunner") h.burst = 0;
   const badges = [...new Set(parsed.heroes.flatMap((h) => h.badges))];
   for (const h of parsed.heroes) {
+    // Heroes from before the marathon rebalance get the current curve below.
+    const goal = h.balance ? baseGoal : xpGoal;
     if (!h.balance) {
       // Preserve fractional progress and injuries once for every pre-overhaul hero.
       const oldHP = h.gear
@@ -250,6 +261,7 @@ export function validate(raw: unknown): Save {
       }
       h.balance = 1;
     }
+    if (!h.pacing) repace(h, goal);
     h.hp = Math.min(h.hp, maxHP(h));
     h.badges = badges;
     if (!badges.includes(h.titleId)) h.titleId = -1;
@@ -276,6 +288,28 @@ function upgrade(h: z.infer<typeof hero>): Hero {
     elites: h.elites ?? {},
     raid: { ...raid, hits: hits ?? 0 },
   };
+}
+// Keeps the share of the current level, and of the current Syndicate rank.
+// Anything earned past Level 99 becomes Prestige XP one for one.
+function repace(h: Hero, goal: (level: number) => number) {
+  const share = Math.min(1, h.xp / goal(h.level));
+  if (h.level < maxLevel)
+    h.xp = Math.min(xpGoal(h.level) - 1, Math.floor(share * xpGoal(h.level)));
+  else {
+    let earned = Math.round(share * baseGoal(h.level));
+    for (let l = maxLevel; l < h.level; l++) earned += baseGoal(l);
+    h.level = maxLevel;
+    h.xp = 0;
+    addPrestige(h, earned);
+  }
+  h.rep = h.rep.map((rep) => {
+    const i = Math.min(9, Math.floor(rep / 100));
+    if (i === 9) return maxRep;
+    return Math.ceil(
+      ranks[i] + ((rep % 100) / 100) * (ranks[i + 1] - ranks[i]),
+    );
+  });
+  h.pacing = 1;
 }
 export function parseBackup(text: string) {
   const raw = JSON.parse(text);

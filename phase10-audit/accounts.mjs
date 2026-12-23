@@ -6,7 +6,8 @@ import engine, { seeded } from "./engine.mjs";
 const { initial, roles } = engine.hero;
 const { combat, scout, relocate, threat, names, pools, maxHP, shieldCap } =
   engine.combat;
-const { pledge, claim, redeemStock, rank } = engine.syndicates;
+const { pledge, claim, redeemStock, rank, maxRep, repLimit } =
+  engine.syndicates;
 const {
   remaining,
   requirement,
@@ -21,6 +22,7 @@ const { checkIn, progress, strike, redeem, event } = engine.endgame;
 const { explore, story, manage, buy, decode, daily } = engine.economy;
 const { parseBackup } = engine.backup;
 const { power } = engine.loot;
+const { gates } = engine.progression;
 const strategy = process.env.STRATEGY ?? "optimized";
 const dmHours = +(process.env.DM_HOURS ?? 60);
 const hub = { planet: 0, region: 0, site: 0 };
@@ -155,7 +157,9 @@ function simulate(seed) {
       farmAt = null,
       deathsHere = 0,
       firstRed = 0,
+      maxRepAt = 0,
       fullRed = 0;
+    const firstTier = [];
     function act(a) {
       tick(Math.max(0, h.ready - now));
       const n = combat(h, a, now, rng);
@@ -248,9 +252,12 @@ function simulate(seed) {
       if (!marked && !h.badges.includes(2) && h.level >= 5) raid();
       for (const name of ships.slice(1))
         if (!h.inventory.includes(name) && buy(name)(h)) tick(1000);
-      if (h.faction < 0 || (h.rep[h.faction] === 900 && now >= h.pledgeUntil)) {
-        const to = [1, 0, 2].find((i) => h.rep[i] < 900) ?? 2;
-        if (pledge(h, to, now)) tick(1000);
+      if (
+        h.faction < 0 ||
+        (h.rep[h.faction] >= repLimit(h.level) && now >= h.pledgeUntil)
+      ) {
+        const to = [1, 0, 2].find((i) => h.rep[i] < repLimit(h.level));
+        if (to !== undefined && pledge(h, to, now)) tick(1000);
       }
       for (let i = 0; i < 3; i++) if (redeemStock(h, i)) tick(1000);
       if (h.bikes.includes(2)) h.bike = 2;
@@ -265,13 +272,17 @@ function simulate(seed) {
           }
         }
       inventory();
-      while (h.contraband) {
-        assert(decode()(h));
+      while (decode()(h)) {
         tick(1000);
         inventory();
       }
       const reds = h.gear.filter((g) => g.tier === 4).length;
+      for (const g of h.gear) {
+        assert(h.level >= gates[g.tier], "gate broken by " + g.name);
+        firstTier[g.tier] ??= h.level;
+      }
       if (!firstRed && reds) firstRed = h.level;
+      if (!maxRepAt && h.rep.every((n) => n === maxRep)) maxRepAt = h.level;
       if (!fullRed && reds === 6) fullRed = h.level;
       medals();
     }
@@ -339,6 +350,7 @@ function simulate(seed) {
       reds: h.gear.filter((g) => g.equipped && g.tier === 4).length,
       credits: h.credits,
       lp: h.lp,
+      ranks: h.rep.map(rank),
       at: address(h.place),
     });
     let final = false,
@@ -378,7 +390,7 @@ function simulate(seed) {
         !open &&
         h.gear.filter((g) => g.tier === 4).length === 6 &&
         h.badges.length >= 3 &&
-        h.rep.every((n) => n === 900)
+        h.rep.every((n) => n === maxRep)
       )
         break;
       if (missing >= 0 && missing < 9)
@@ -413,6 +425,11 @@ function simulate(seed) {
       ...report(),
       firstRed,
       fullRed,
+      firstTier,
+      maxRepAt,
+      prestige: h.rimRank,
+      exclusives: h.gear.concat(h.mail).filter((g) => g.set !== undefined)
+        .length,
       stalled,
       power: power(h),
     };

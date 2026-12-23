@@ -7,12 +7,15 @@ import {
   equipped,
   roll,
   box,
+  grantExclusive,
+  exclusiveChance,
   rarity,
   today,
   track,
 } from "./loot.ts";
 import { address, minTier, quota, sectorStatus, type Place } from "./world.ts";
 import { reputation } from "./syndicates.ts";
+import { xpGoal, maxLevel, addPrestige, prestigeBonus } from "./progression.ts";
 import type { Hero, Draft } from "./store";
 export const specs = {
   "Bounty Hunter": ["Tracker", "Demolitionist"],
@@ -81,8 +84,7 @@ export function loadout(role: Draft["role"]) {
     log: [] as string[],
   };
 }
-export const xpGoal = (level: number) =>
-  Math.floor(190 * Math.pow(level, 2.35) + 120 * level);
+export { xpGoal } from "./progression.ts";
 export const tierHP = [0, 1, 1.7, 2.8, 4.2, 6];
 export const tierAttack = [0, 1, 1.45, 2, 2.55, 3.1];
 export const tierReward = [0, 1, 1.55, 2.4, 3.8, 6];
@@ -107,12 +109,14 @@ export const maxHP = (h: Hero) =>
   Math.round(
     baseHP(h.level) *
       (1 + stats(h).HP / 100) *
+      (1 + prestigeBonus(h) / 100) *
       (h.role === "Enforcer" ? 1.05 : 1),
   );
 export const attackPower = (h: Hero, perks = stats(h)) =>
   Math.round(
     baseAttack(h.level) *
       (1 + perks.Attack / 100) *
+      (1 + prestigeBonus(h) / 100) *
       (h.role === "Bounty Hunter" ? 1.05 : 1),
   );
 export function mitigate(raw: number, defense: number) {
@@ -453,13 +457,16 @@ export function combat(
     h.bossPaid = Math.max(h.bossPaid, done);
   }
   const relevance = Math.min(1, (level + 3) / h.level);
+  // Sectors a hero has outgrown teach less. Levels 1–20 keep the gentle taper,
+  // and so do Death Mark heroes, whose sectors always start at a harder tier.
+  const xpRelevance = h.level > 20 && !h.marked ? relevance ** 2 : relevance;
   const bonus = h.role === "Smuggler" ? 1.05 : 1;
   const dossier = (h.dossiers[e.name] ?? 0) * 0.5;
   const multiplier = (key: "XP" | "Credits") =>
     1 + (perks[key] + dossier + (h.boosts[key] > now ? 50 : 0)) / 100;
   // Keep sub-unit bonuses across attacks, including low-level dossiers.
   const rawXP =
-    xpUnits * relevance * factor * bonus * multiplier("XP") + h.xpCarry;
+    xpUnits * xpRelevance * factor * bonus * multiplier("XP") + h.xpCarry;
   const rawCredits =
     creditUnits * factor * bonus * multiplier("Credits") + h.creditCarry;
   const xp = Math.round(rawXP),
@@ -488,10 +495,10 @@ export function combat(
       record(
         h,
         "Kill bonus • +" +
-          Math.round(finish * relevance * factor * bonus * multiplier("XP")) +
+          Math.round(finish * xpRelevance * factor * bonus * multiplier("XP")) +
           " XP",
       );
-    const rep = reputation(h, 10);
+    const rep = reputation(h, [0, 10, 10, 10, 20, 30][e.tier]);
     if (rep) record(h, rep);
     if (end) {
       const key = address(h.place),
@@ -506,6 +513,17 @@ export function combat(
       };
       if (!before.cleared && sectorStatus(h, key).cleared)
         record(h, key + " cleared");
+      if (random() < exclusiveChance[e.tier] * (1 + prestigeBonus(h) / 100)) {
+        h.gear = [...h.gear];
+        const item = grantExclusive(h, random);
+        if (item)
+          record(
+            h,
+            "Exclusive Beskar • " +
+              item.name +
+              (h.gear.includes(item) ? "" : " • sent to Holo-Courier"),
+          );
+      }
     }
     h.bossPaid = 0;
     h.prestige += h.marked ? 2 : 1;
@@ -557,7 +575,7 @@ export function combat(
       title(e) +
         " down • +" +
         (h.marked ? 2 : 1) +
-        " prestige • +" +
+        " renown • +" +
         lp +
         " LP • +1 Special Cell" +
         (heavy ? " • +1 Heavy Ordnance" : ""),
@@ -583,8 +601,7 @@ export function combat(
     if (h.hp <= 0) record(h, retreat(h));
   }
   for (let i = 0; i < loot; i++) {
-    const tier = roll(random(), end, h.badges.includes(2));
-    box(h, tier);
+    const tier = box(h, roll(random(), h));
     record(h, "+1 " + rarity[tier] + " Sealed Contraband");
   }
   report?.({
@@ -602,7 +619,7 @@ export function combat(
   return h;
 }
 export function levelUp(h: Hero) {
-  while (h.xp >= xpGoal(h.level)) {
+  while (h.level < maxLevel && h.xp >= xpGoal(h.level)) {
     h.xp -= xpGoal(h.level);
     h.level++;
     h.hp = Math.min(maxHP(h), h.hp + Math.ceil(maxHP(h) * 0.18));
@@ -614,6 +631,11 @@ export function levelUp(h: Hero) {
         " reached" +
         (h.level === 5 ? " • Shipwright and subclasses unlocked" : ""),
     );
+  }
+  if (h.level >= maxLevel && h.xp) {
+    const gained = addPrestige(h, h.xp);
+    h.xp = 0;
+    if (gained) record(h, "Prestige Rank " + h.rimRank + " reached");
   }
   return h;
 }

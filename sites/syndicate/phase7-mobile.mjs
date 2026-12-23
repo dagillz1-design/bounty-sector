@@ -99,7 +99,7 @@ try {
     const k = "syndicate-account-v7",
       s = JSON.parse(localStorage[k]);
     s.state.active = 1;
-    s.state.heroes[0].rep = [200, 0, 0];
+    s.state.heroes[0].rep = [400, 0, 0];
     localStorage[k] = JSON.stringify(s);
   });
   await p.reload();

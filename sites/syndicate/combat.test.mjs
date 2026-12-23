@@ -63,7 +63,7 @@ for (const [role, choices] of Object.entries(specs)) {
   }
 }
 assert.equal(xpGoal(1), 310);
-assert.equal(xpGoal(99), 9312166);
+assert.equal(xpGoal(99), 26539673);
 const covered = act({ ...start, hp: 10 }, "cover");
 assert.equal(act(covered, "cover", 2000), covered);
 const next = act(act(covered, 0, 2000), 0, 2250);

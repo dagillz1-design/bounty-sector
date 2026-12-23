@@ -15,6 +15,8 @@ import {
   power,
   rarity,
   rolls,
+  sets,
+  setCount,
   slots,
   stats,
   today,
@@ -36,6 +38,7 @@ import {
   type Transaction,
 } from "./economy";
 import { remaining } from "./world";
+import { gates, rarityCap } from "./progression";
 import "./market.css";
 export const pages = [
   ...vendors,
@@ -85,6 +88,25 @@ function Item({
         </small>
       </summary>
       <p>{g.training ? "1 Attack • fixed damage" : describe(g.perks)}</p>
+      {g.set !== undefined && (
+        <p>
+          <small className="text-amber-300">
+            {sets[g.set].pieces[g.slot].perk} ·{" "}
+            {describe([sets[g.set].pieces[g.slot].stat])}
+          </small>
+          <small>
+            {sets[g.set].name} set · {setCount(h, g.set)}/6 equipped
+          </small>
+          {sets[g.set].bonuses.map(({ need, perk }) => (
+            <small
+              key={need}
+              className={setCount(h, g.set!) >= need ? "text-green-400" : ""}
+            >
+              {need} pieces · {describe([perk])}
+            </small>
+          ))}
+        </p>
+      )}
       {!g.equipped && (
         <p>
           <small className="text-teal-300">
@@ -146,6 +168,9 @@ export function Market({
   const idx = story(h),
     event = stories[idx],
     left = remaining(h.scans, h.place);
+  const ready = h.boxes
+    .slice(0, rarityCap(h.level) + 1)
+    .reduce((sum, n) => sum + n, 0);
   const todayKills = h.day === today(now) ? h.dailyKills : 0;
   return (
     <section className="market">
@@ -252,19 +277,25 @@ export function Market({
             <div className="stock deal" key={name}>
               <div style={{ color: colors[i] }}>
                 {name} × {h.boxes[i]}
-                <small>{rolls[i]} perks</small>
+                <small>
+                  {rolls[i]} perks
+                  {i > rarityCap(h.level) && " · Unlocks at Lv " + gates[i]}
+                </small>
               </div>
-              <button disabled={!h.boxes[i]} onClick={() => run(decode(i))}>
+              <button
+                disabled={!h.boxes[i] || i > rarityCap(h.level)}
+                onClick={() => run(decode(i))}
+              >
                 Decode
               </button>
             </div>
           ))}
           <button
             className="create"
-            disabled={!h.contraband}
+            disabled={!ready}
             onClick={() => run(decode())}
           >
-            {h.contraband > 36 ? "Decode next 36" : "Decode all"}
+            {ready > 36 ? "Decode next 36" : "Decode all"}
           </button>
         </>
       )}
@@ -330,7 +361,7 @@ export function Market({
       {page === vendors[2] && (
         <div className="stock">
           Guild mission · {h.wins}/{5 * (h.missions + 1)} kills
-          <small>2 Guild Marks and a rare cloak every five kills</small>
+          <small>2 Guild Marks and a cloak, up to Rare, every five kills</small>
           <button
             disabled={h.wins < 5 * (h.missions + 1)}
             onClick={() => run(mission)}
@@ -399,16 +430,14 @@ export function Market({
             </div>
             <button
               disabled={
-                o.owned ||
-                h[o.currency] < o.cost ||
-                (page === vendors[7] && h.level < 5)
+                o.owned || h[o.currency] < o.cost || h.level < (o.level ?? 1)
               }
               onClick={() => run(buy(o.name))}
             >
               {o.owned
                 ? "Owned"
-                : page === vendors[7] && h.level < 5
-                  ? "Lv 5"
+                : h.level < (o.level ?? 1)
+                  ? "Lv " + o.level
                   : o.cost +
                     " " +
                     { credits: "Cr", marks: "Marks", beskar: "Beskar" }[

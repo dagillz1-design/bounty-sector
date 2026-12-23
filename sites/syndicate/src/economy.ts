@@ -1,5 +1,6 @@
 import { expendable } from "./workbench.ts";
 import type { Hero } from "./store";
+import { gates, rarityCap } from "./progression.ts";
 import {
   box,
   grant,
@@ -22,6 +23,7 @@ export type Offer = {
   cost: number;
   currency: Currency;
   owned?: boolean;
+  level?: number;
   apply: (h: Hero) => void;
 };
 export const vendors = [
@@ -44,6 +46,7 @@ export function offers(h: Hero) {
     currency: Currency,
     apply: Offer["apply"],
     owned = false,
+    level = 1,
   ) {
     list.push({
       vendor: vendors[v],
@@ -53,6 +56,7 @@ export function offers(h: Hero) {
       currency,
       apply,
       owned,
+      level,
     });
   }
   function item(
@@ -73,6 +77,8 @@ export function offers(h: Hero) {
       price,
       currency,
       (x) => grant(x, tier, slot, name, perks),
+      false,
+      gates[tier],
     );
   }
   item(2, "Training Blaster", 0, 0, 10, "credits", []);
@@ -146,6 +152,7 @@ export function offers(h: Hero) {
         "credits",
         (x) => x.inventory.push(name),
         h.inventory.includes(name) || h.inventory.includes("Starship"),
+        5,
       );
   });
   return list;
@@ -153,12 +160,7 @@ export function offers(h: Hero) {
 export function buy(name: string): Transaction {
   return (h) => {
     const o = offers(h).find((v) => v.name === name);
-    if (
-      !o ||
-      o.owned ||
-      h[o.currency] < o.cost ||
-      (o.vendor === "Shipwright" && h.level < 5)
-    )
+    if (!o || o.owned || h[o.currency] < o.cost || h.level < (o.level ?? 1))
       return false;
     h[o.currency] -= o.cost;
     const n = h.mail.length;
@@ -170,10 +172,14 @@ export function buy(name: string): Transaction {
 }
 export function decode(tier?: number): Transaction {
   return (h) => {
-    if (!h.contraband || (tier !== undefined && !h.boxes[tier])) return false;
+    // Boxes above the hero's gate stay sealed until the level is reached.
+    const top = rarityCap(h.level);
+    if (tier !== undefined && tier > top) return false;
+    if (!h.boxes.some((n, i) => n && i <= top && (tier ?? i) === i))
+      return false;
     const n = h.mail.length;
     const items = [];
-    for (let i = 4; i >= 0; i--) {
+    for (let i = top; i >= 0; i--) {
       const amount = tier === undefined ? h.boxes[i] : Number(tier === i);
       for (let j = 0; j < amount && items.length < 36; j++) {
         items.push(grant(h, i));
@@ -243,7 +249,8 @@ export const mission: Transaction = (h) => {
   if (h.wins < 5 * (h.missions + 1)) return false;
   h.missions++;
   h.marks += 2;
-  grant(h, 2, 5, "Guild Field Cloak", undefined, true);
+  const tier = Math.min(2, rarityCap(h.level));
+  grant(h, tier, 5, "Guild Field Cloak", undefined, true);
   return "+2 Guild Marks • cloak sent to Holo-Courier";
 };
 export const stories = [
@@ -361,8 +368,10 @@ export function explore(index: number, choice: number): Transaction {
       track(h, Date.now(), "LP", lp);
       result = lp + " LP";
     } else {
-      const tier = Math.random() < (h.badges.includes(2) ? 0.26 : 0.25) ? 2 : 1;
-      box(h, tier);
+      const tier = box(
+        h,
+        Math.random() < (h.badges.includes(2) ? 0.26 : 0.25) ? 2 : 1,
+      );
       result = rarity[tier] + " Sealed Contraband";
     }
     return stories[index][2 + choice * 2] + " • +" + result;

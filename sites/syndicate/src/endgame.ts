@@ -10,7 +10,7 @@ import {
   levelUp,
 } from "./combat.ts";
 import { rank, reputation, bossHP, qualified } from "./syndicates.ts";
-import { boost, today, box, equipped } from "./loot.ts";
+import { boost, today, box, equipped, rarity } from "./loot.ts";
 import { planets, address, requirement, quota, sectorStatus } from "./world.ts";
 
 export const hourMs = 3600000;
@@ -133,8 +133,9 @@ export function strike(
   h.xp += xp;
   h.credits += credits;
   h.beskar += b.beskar - a.beskar;
-  for (let i = a.purple; i < b.purple; i++) box(h, 3);
-  for (let i = a.red; i < b.red; i++) box(h, 4);
+  const loot: number[] = [];
+  for (let i = a.purple; i < b.purple; i++) loot.push(box(h, 3));
+  for (let i = a.red; i < b.red; i++) loot.push(box(h, 4));
   const heavy = random() < 0.12;
   const counter =
     hit === boss.hp
@@ -161,8 +162,7 @@ export function strike(
     " Cr" +
     (joined ? " • Participation qualified" : "") +
     (b.beskar > a.beskar ? " • +" + (b.beskar - a.beskar) + " Beskar" : "") +
-    (b.purple > a.purple ? " • Legendary" : "") +
-    (b.red > a.red ? " • Triumphant" : "") +
+    loot.map((tier) => " • " + rarity[tier]).join("") +
     (counter
       ? " • " + (heavy ? "Heavy Strike " : "") + "−" + counter + " HP / shield"
       : "") +
@@ -185,8 +185,13 @@ export function redeem(h: Hero, i: number, now = Date.now()) {
   if (h.level < 20 || !p || p.done < p.goal || p.paid) return false;
   h.paid = [...h.paid, i];
   h.marks += 3;
-  box(h, 3);
-  return [p.key, "+3 Guild Marks", "Legendary Contraband", reputation(h, 25)]
+  const tier = box(h, 3);
+  return [
+    p.key,
+    "+3 Guild Marks",
+    rarity[tier] + " Contraband",
+    reputation(h, 25),
+  ]
     .filter(Boolean)
     .join(" • ");
 }

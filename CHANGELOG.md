@@ -1,5 +1,15 @@
 # Changelog
 
+## Phase 10B
+
+- Every new drop, decryption, purchase and reward respects a minimum level per rarity. Beskar starts at Level 50, Syndicate Beskar at 60.
+- Sealed boxes above the hero's gate stay sealed at The Slicer.
+- Added two Level 99 sets with named perks and set bonuses, dropped in Coruscant 1313 and The Maw.
+- Raised XP goals from Level 25 and reduced XP in outgrown sectors above Level 20.
+- Extended Syndicate ranks. Rank 10 opens at Level 60.
+- Level 99 is a hard cap. Further XP earns Outer Rim Prestige, whose bonuses stop at 20%.
+- Existing saves migrate automatically and keep their gear, ranks and rewards.
+
 ## Phase 10A
 
 - Flee restores 25% HP and starts a 15-second recovery. Full healing moved to Mos Eisley Spaceport.

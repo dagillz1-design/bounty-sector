@@ -1,5 +1,7 @@
 # Phase 10A audit
 
+Files in this folder are the Phase 10A results, produced at commit 70ee42d. The scripts have since been updated for Phase 10B, whose results are in [10b](10b/README.md).
+
 The scripts call the production modules in `sites/syndicate/src` under Node 24.
 
 - `accounts.mjs first last` plays whole accounts: a Standard hero to 100% and a same-class Death Mark hero to Level 50. `accounts.jsonl` holds seeds 1–100, `accounts.csv` a flat copy.

@@ -1,5 +1,6 @@
 import type { Hero } from "./hero";
 import { bikes, grant } from "./loot.ts";
+import { factionRedLevel, topRankLevel } from "./progression.ts";
 
 export const factions = [
   {
@@ -24,7 +25,13 @@ export const raidHits = 25;
 // One attack is not participation. Reach 2% of the boss or 25 attacks.
 export const qualified = (raid: Hero["raid"]) =>
   raid.damage >= (bossHP * raidShare) / 100 || raid.hits >= raidHits;
-export const rank = (rep: number) => Math.min(10, 1 + Math.floor(rep / 100));
+// Reputation needed for Ranks 1 to 10.
+export const ranks = [0, 150, 400, 900, 1800, 4000, 8500, 16000, 28000, 45000];
+export const maxRep = ranks[9];
+// Rank 10 opens at Level 60. Earlier reputation waits one point short of it.
+export const repLimit = (level: number) =>
+  level >= topRankLevel ? maxRep : maxRep - 1;
+export const rank = (rep: number) => ranks.filter((need) => rep >= need).length;
 export function pledge(h: Hero, i: number, now = Date.now()) {
   if (!factions[i] || h.faction === i || now < h.pledgeUntil) return false;
   h.faction = i;
@@ -33,10 +40,10 @@ export function pledge(h: Hero, i: number, now = Date.now()) {
 }
 export function reputation(h: Hero, n: number) {
   const i = h.faction;
-  if (i < 0 || h.rep[i] >= 900) return "";
+  if (i < 0 || h.rep[i] >= repLimit(h.level)) return "";
   const before = h.rep[i];
   h.rep = [...h.rep];
-  h.rep[i] = Math.min(900, before + n);
+  h.rep[i] = Math.min(repLimit(h.level), before + n);
   return (
     "+" +
     (h.rep[i] - before) +
@@ -71,7 +78,8 @@ export function redeemStock(h: Hero, i: number) {
   if (
     !item ||
     h.rewards.includes(key) ||
-    rank(h.rep[h.faction]) < thresholds[i]
+    rank(h.rep[h.faction]) < thresholds[i] ||
+    (item.bike === undefined && h.level < factionRedLevel)
   )
     return false;
   h.rewards.push(key);

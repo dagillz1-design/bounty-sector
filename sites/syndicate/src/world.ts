@@ -120,7 +120,7 @@ export function scenery(place?: Place) {
     return "settlement";
   return "ruins";
 }
-const level99 = ({ planet, region }: Place) =>
+export const level99 = ({ planet, region }: Place) =>
   planet >= 5 || planets[planet].regions[region].level === 99;
 // The weakest patrol a sector can field. Death Mark raises the floor sooner.
 export function minTier(marked: boolean, place: Place) {

@@ -23,6 +23,7 @@ import {
   Crosshair,
   UserRoundPlus,
 } from "lucide-react";
+import { PrestigeBadge } from "./Prestige";
 import { useAccount, type Hero, roles } from "./store";
 import { Helmet } from "./Helmet";
 import {
@@ -152,7 +153,10 @@ export function Hub({ hero: h, go }: Props) {
       <Line
         icon={<Helmet i={roles.indexOf(h.role)} />}
         title={
-          (h.emblem ? "☀ " : "") + h.species + " " + h.role + " " + h.level
+          <>
+            {(h.emblem ? "☀ " : "") + h.species + " " + h.role + " " + h.level}{" "}
+            <PrestigeBadge h={h} />
+          </>
         }
         sub={medals[h.titleId]?.title}
         value={h.hp + " HP"}
@@ -271,7 +275,8 @@ export function Hub({ hero: h, go }: Props) {
       <h3>Game Stats</h3>
       {Object.entries({
         Generation: "Season 1",
-        Prestige: h.prestige,
+        "Prestige Rank": h.rimRank,
+        Renown: h.prestige,
         "Active Heroes": heroes.length,
         Credits: h.credits,
         Beskar: h.beskar,

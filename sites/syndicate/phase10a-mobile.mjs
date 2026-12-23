@@ -60,9 +60,10 @@ try {
       k,
     );
     const state = await read();
+    // Phase 10B rescales level, XP and reputation. phase10b-mobile checks those.
     old.state.heroes.forEach((h, i) => {
       for (const [key, v] of Object.entries(h))
-        if (!["raid", "victories"].includes(key))
+        if (!["raid", "victories", "level", "xp", "rep"].includes(key))
           assert.deepEqual(state.heroes[i][key], v, key);
     });
     assert.deepEqual(

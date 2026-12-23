@@ -234,5 +234,5 @@ export function feedback(old: Hero, next: Hero, hit?: Impact) {
   ) {
     uiSound("gear");
   }
-  if (next.level > old.level) play("level");
+  if (next.level > old.level || next.rimRank > old.rimRank) play("level");
 }

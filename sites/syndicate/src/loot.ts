@@ -1,4 +1,6 @@
 import type { Hero } from "./store";
+import { rarityCap, prestigeBonus } from "./progression.ts";
+import { level99, type Place } from "./world.ts";
 export const rarity = [
   "Common",
   "Uncommon",
@@ -47,7 +49,55 @@ export type Gear = {
   rating?: number;
   mod?: { index: number; count: number };
   training?: boolean;
+  set?: number;
 };
+// Level 99 sets, dropped only in Coruscant 1313 (0) and The Maw (1). Every
+// piece has a named perk on top of its eight rolls.
+type Bonus = { need: number; perk: Perk };
+export const sets: {
+  name: string;
+  planet: number;
+  pieces: { name: string; perk: string; stat: Perk }[];
+  bonuses: Bonus[];
+}[] = [
+  {
+    name: "Underworld Regent",
+    planet: 5,
+    pieces: [
+      { name: "Regent's Verdict", perk: "Final Word", stat: ["Attack", 3] },
+      { name: "Level 1313 Arbiter", perk: "Blackout", stat: ["Attack", 3] },
+      { name: "Undercity Reckoning", perk: "Collapse", stat: ["Attack", 3] },
+      { name: "Regent's Mantleplate", perk: "Tribute", stat: ["Credits", 5] },
+      { name: "Crown of the Undercity", perk: "Cold Read", stat: ["Crit", 2] },
+      { name: "Neon Shroud", perk: "Vanishing Act", stat: ["Evade", 2] },
+    ],
+    bonuses: [
+      { need: 2, perk: ["Attack", 8] },
+      { need: 4, perk: ["Crit", 4] },
+      { need: 6, perk: ["Attack", 15] },
+    ],
+  },
+  {
+    name: "Event Horizon",
+    planet: 6,
+    pieces: [
+      { name: "Tidal Lance", perk: "Undertow", stat: ["Attack", 2] },
+      { name: "Accretion Rifle", perk: "Red Shift", stat: ["Attack", 2] },
+      { name: "Singularity Charge", perk: "Implosion", stat: ["Attack", 2] },
+      { name: "Hollow Star Plate", perk: "Dense Core", stat: ["HP", 6] },
+      { name: "Riftwatcher Helm", perk: "Lensing", stat: ["Defense", 6] },
+      { name: "Gravity Veil", perk: "Slipstream", stat: ["XP", 3] },
+    ],
+    bonuses: [
+      { need: 2, perk: ["HP", 10] },
+      { need: 4, perk: ["Defense", 15] },
+      { need: 6, perk: ["HP", 20] },
+    ],
+  },
+];
+export const setCount = (h: Hero, set: number) =>
+  h.gear.filter((g) => g.equipped && g.set === set).length;
+export const exclusiveChance = [0, 0, 0, 0.015, 0.03, 0.06];
 export const bikes = [
   {
     name: "Dustrunner",
@@ -95,6 +145,9 @@ export function kit() {
     restUntil: 0,
     bossPaid: 0,
     prestige: 0,
+    pacing: 1,
+    rimRank: 0,
+    rimXp: 0,
     raid: {
       hour: -1,
       damage: 0,
@@ -198,6 +251,17 @@ export function stats(h: Hero) {
   s.XP += boost(h, "XP");
   s.Credits += boost(h, "Credits");
   s.Evade = Math.min(15, s.Evade);
+  // Exclusive perks and set bonuses sit on top of the gear caps.
+  for (const g of h.gear)
+    if (g.equipped && g.set !== undefined) {
+      const [key, value] = sets[g.set].pieces[g.slot].stat;
+      s[key] += value;
+    }
+  sets.forEach(({ bonuses }, i) => {
+    const worn = setCount(h, i);
+    for (const { need, perk } of bonuses)
+      if (worn >= need) s[perk[0]] += perk[1];
+  });
   return s;
 }
 export const equipped = (h: Hero, slot: number) =>
@@ -233,11 +297,29 @@ export function grant(
   else h.gear.push(item);
   return item;
 }
-export function box(h: Hero, tier: number) {
+// Prefers slots this hero has not collected yet.
+export function grantExclusive(h: Hero, random = Math.random) {
+  const set = sets.findIndex((s) => s.planet === h.place.planet);
+  if (set < 0 || h.level < 99) return;
+  const owned = new Set(
+    [...h.gear, ...h.mail].filter((g) => g.set === set).map((g) => g.slot),
+  );
+  const open = slots.map((_, i) => i).filter((i) => !owned.has(i));
+  const pool = open.length ? open : slots.map((_, i) => i);
+  const slot = pool[Math.floor(random() * pool.length)];
+  const item = grant(h, 4, slot, sets[set].pieces[slot].name);
+  item.set = set;
+  item.value = 600;
+  return item;
+}
+// Every sealed reward passes through here, so no source can skip a gate.
+export function box(h: Hero, wanted: number) {
+  const tier = Math.min(wanted, rarityCap(h.level));
   h.boxes = [...h.boxes];
   h.boxes[tier]++;
   h.contraband++;
   h.unread++;
+  return tier;
 }
 export function boost(h: Hero, key: "XP" | "Credits") {
   return key === "XP"
@@ -251,11 +333,15 @@ export function nav(h: Hero, amount: number) {
   h.lpTenths = tenths % 10;
   return amount + Math.floor(tenths / 10);
 }
-export function roll(r: number, end = false, rare = false) {
-  if (end && r < 0.08) return 4;
-  if (end) r -= 0.07;
-  if (rare && r >= 0.23 && r < 0.24) return 2;
-  return r < 0.01 ? 4 : r < 0.06 ? 3 : r < 0.23 ? 2 : r < 0.55 ? 1 : 0;
+// Beskar odds per drop before Prestige. The level gate applies afterwards.
+export const redChance = (place: Place) =>
+  level99(place) ? 0.04 : place.planet === 4 ? 0.015 : 0.005;
+export function roll(r: number, h: Hero) {
+  const lift = 1 + prestigeBonus(h) / 100;
+  const red = redChance(h.place) * lift;
+  const purple = red + 0.05 * lift;
+  const blue = purple + 0.17 * lift + (h.badges.includes(2) ? 0.01 : 0);
+  return r < red ? 4 : r < purple ? 3 : r < blue ? 2 : r < blue + 0.32 ? 1 : 0;
 }
 export const today = (now: number) => new Date(now).toISOString().slice(0, 10);
 

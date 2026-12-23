@@ -49,7 +49,7 @@ for (let i = 0; i < 3; i++) {
     assert.equal(stats(h).Crit, 10);
   }
   assert(!redeemStock(h, 0));
-  for (const [j, threshold] of [200, 500, 900].entries()) {
+  for (const [j, threshold] of [400, 4000, 45000].entries()) {
     reputation(h, threshold - h.rep[i] - 1);
     assert(!redeemStock(h, j));
     reputation(h, 1);
@@ -59,7 +59,7 @@ for (let i = 0; i < 3; i++) {
   reputation(h, 25);
   assert.equal(rank(h.rep[i]), 10);
 }
-assert.deepEqual(h.rep, [900, 900, 900]);
+assert.deepEqual(h.rep, [45000, 45000, 45000]);
 assert.deepEqual(h.bikes, [2, 3]);
 assert.equal(h.gear.length, 7);
 assert(h.gear.every((g) => g.tier === 4 && g.perks.length === 8));
@@ -90,14 +90,22 @@ assert.equal(roster[0].beskar, 20);
 assert.equal(stats(roster[1]).XP, 2);
 assert.equal(stats(roster[1]).Credits, 1);
 assert.deepEqual(JSON.parse(JSON.stringify(roster))[1].badges, [0, 1, 2, 3]);
+// The Rare Drop badge adds one point. Phase 10B: 0.5% Beskar in early sectors
+// and 4% in Level 99 sectors.
 for (const end of [false, true]) {
+  const looter = {
+    ...hero(),
+    badges: [2],
+    place: { planet: end ? 5 : 1, region: 0, site: 0 },
+  };
   const rolls = Array.from({ length: 10000 }, (_, i) =>
-    roll((i + 0.5) / 10000, end, true),
+    roll((i + 0.5) / 10000, looter),
   );
-  assert.equal(rolls.filter((t) => t === 4).length, end ? 800 : 100);
-  assert.equal(rolls.filter((t) => t >= 2).length, end ? 3100 : 2400);
+  assert.equal(rolls.filter((t) => t === 4).length, end ? 400 : 50);
+  assert.equal(rolls.filter((t) => t >= 2).length, end ? 2700 : 2350);
 }
 const seen = new Set();
+let earned = 0;
 let x = hero();
 pledge(x, 1, now);
 for (const planet of [5, 6])
@@ -112,6 +120,7 @@ for (const planet of [5, 6])
       x = combat(x, "patrol", now, () => [0.1, 0.4, 0.9][i % 3]);
       assert(x.enemy.tier >= 3 && x.enemy.tier <= 5);
       seen.add(x.enemy.name);
+      earned += [0, 10, 10, 10, 20, 30][x.enemy.tier];
       x.enemy.hp = 1;
       x.enemy.shield = x.enemy.guard = 0;
       x = combat(x, 0, now + 1000 * x.wins, () => 0.5);
@@ -119,5 +128,6 @@ for (const planet of [5, 6])
     assert.equal(x.clears[address(x.place)], 5);
     assert(Number.parseFloat(progress(x).percent) > before);
   }
-assert.equal(x.rep[1], 360);
+// Phase 10B: 10 rep per win, 20 for Tier IV and 30 for Tier V.
+assert.equal(x.rep[1], earned);
 assert.equal(seen.size, 4);

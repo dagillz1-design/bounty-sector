@@ -19,11 +19,16 @@ const root = pathToFileURL(
     "/",
 ).href;
 const files =
-  "hero combat syndicates world endgame economy backup loot workbench".split(
+  "hero combat syndicates world endgame economy backup loot workbench progression".split(
     " ",
   );
 const modules = {};
-for (const f of files) modules[f] = await import(root + f + ".ts");
+for (const f of files)
+  modules[f] = await import(root + f + ".ts").catch((e) => {
+    // Revisions before Phase 10B have no progression module.
+    if (f !== "progression") throw e;
+    return {};
+  });
 export default modules;
 export function seeded(seed) {
   let x = seed * 7919 + 173;

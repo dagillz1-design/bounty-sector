@@ -1,0 +1,301 @@
+mode,heat,tier,strategy,hero,class,fights,wins,winPercent
+Standard,0,3,primary,seed001,Bounty Hunter,600,534,89.0
+Standard,0,3,primary,seed002,Enforcer,600,258,43.0
+Standard,0,3,primary,seed003,Smuggler,600,219,36.5
+Standard,0,3,primary,seed004,Bounty Hunter,600,486,81.0
+Standard,0,3,primary,seed005,Enforcer,600,450,75.0
+Standard,0,3,primary,seed006,Smuggler,600,393,65.5
+Standard,0,3,standard,seed001,Bounty Hunter,600,600,100.0
+Standard,0,3,standard,seed002,Enforcer,600,600,100.0
+Standard,0,3,standard,seed003,Smuggler,600,600,100.0
+Standard,0,3,standard,seed004,Bounty Hunter,600,600,100.0
+Standard,0,3,standard,seed005,Enforcer,600,600,100.0
+Standard,0,3,standard,seed006,Smuggler,600,600,100.0
+Standard,0,3,defensive,seed001,Bounty Hunter,600,600,100.0
+Standard,0,3,defensive,seed002,Enforcer,600,600,100.0
+Standard,0,3,defensive,seed003,Smuggler,600,600,100.0
+Standard,0,3,defensive,seed004,Bounty Hunter,600,600,100.0
+Standard,0,3,defensive,seed005,Enforcer,600,600,100.0
+Standard,0,3,defensive,seed006,Smuggler,600,600,100.0
+Standard,0,3,super only,seed001,Bounty Hunter,600,600,100.0
+Standard,0,3,super only,seed002,Enforcer,600,600,100.0
+Standard,0,3,super only,seed003,Smuggler,600,594,99.0
+Standard,0,3,super only,seed004,Bounty Hunter,600,600,100.0
+Standard,0,3,super only,seed005,Enforcer,600,600,100.0
+Standard,0,3,super only,seed006,Smuggler,600,600,100.0
+Standard,0,3,prepared,seed001,Bounty Hunter,600,600,100.0
+Standard,0,3,prepared,seed002,Enforcer,600,600,100.0
+Standard,0,3,prepared,seed003,Smuggler,600,600,100.0
+Standard,0,3,prepared,seed004,Bounty Hunter,600,600,100.0
+Standard,0,3,prepared,seed005,Enforcer,600,600,100.0
+Standard,0,3,prepared,seed006,Smuggler,600,600,100.0
+Standard,0,4,primary,seed001,Bounty Hunter,600,52,8.7
+Standard,0,4,primary,seed002,Enforcer,600,2,0.3
+Standard,0,4,primary,seed003,Smuggler,600,0,0.0
+Standard,0,4,primary,seed004,Bounty Hunter,600,22,3.7
+Standard,0,4,primary,seed005,Enforcer,600,9,1.5
+Standard,0,4,primary,seed006,Smuggler,600,9,1.5
+Standard,0,4,standard,seed001,Bounty Hunter,600,562,93.7
+Standard,0,4,standard,seed002,Enforcer,600,410,68.3
+Standard,0,4,standard,seed003,Smuggler,600,399,66.5
+Standard,0,4,standard,seed004,Bounty Hunter,600,533,88.8
+Standard,0,4,standard,seed005,Enforcer,600,503,83.8
+Standard,0,4,standard,seed006,Smuggler,600,466,77.7
+Standard,0,4,defensive,seed001,Bounty Hunter,600,576,96.0
+Standard,0,4,defensive,seed002,Enforcer,600,412,68.7
+Standard,0,4,defensive,seed003,Smuggler,600,404,67.3
+Standard,0,4,defensive,seed004,Bounty Hunter,600,535,89.2
+Standard,0,4,defensive,seed005,Enforcer,600,537,89.5
+Standard,0,4,defensive,seed006,Smuggler,600,499,83.2
+Standard,0,4,super only,seed001,Bounty Hunter,600,547,91.2
+Standard,0,4,super only,seed002,Enforcer,600,597,99.5
+Standard,0,4,super only,seed003,Smuggler,600,287,47.8
+Standard,0,4,super only,seed004,Bounty Hunter,600,517,86.2
+Standard,0,4,super only,seed005,Enforcer,600,600,100.0
+Standard,0,4,super only,seed006,Smuggler,600,385,64.2
+Standard,0,4,prepared,seed001,Bounty Hunter,600,600,100.0
+Standard,0,4,prepared,seed002,Enforcer,600,600,100.0
+Standard,0,4,prepared,seed003,Smuggler,600,600,100.0
+Standard,0,4,prepared,seed004,Bounty Hunter,600,600,100.0
+Standard,0,4,prepared,seed005,Enforcer,600,600,100.0
+Standard,0,4,prepared,seed006,Smuggler,600,600,100.0
+Standard,0,5,primary,seed001,Bounty Hunter,600,0,0.0
+Standard,0,5,primary,seed002,Enforcer,600,0,0.0
+Standard,0,5,primary,seed003,Smuggler,600,0,0.0
+Standard,0,5,primary,seed004,Bounty Hunter,600,0,0.0
+Standard,0,5,primary,seed005,Enforcer,600,0,0.0
+Standard,0,5,primary,seed006,Smuggler,600,0,0.0
+Standard,0,5,standard,seed001,Bounty Hunter,600,173,28.8
+Standard,0,5,standard,seed002,Enforcer,600,36,6.0
+Standard,0,5,standard,seed003,Smuggler,600,35,5.8
+Standard,0,5,standard,seed004,Bounty Hunter,600,122,20.3
+Standard,0,5,standard,seed005,Enforcer,600,80,13.3
+Standard,0,5,standard,seed006,Smuggler,600,68,11.3
+Standard,0,5,defensive,seed001,Bounty Hunter,600,170,28.3
+Standard,0,5,defensive,seed002,Enforcer,600,55,9.2
+Standard,0,5,defensive,seed003,Smuggler,600,49,8.2
+Standard,0,5,defensive,seed004,Bounty Hunter,600,140,23.3
+Standard,0,5,defensive,seed005,Enforcer,600,115,19.2
+Standard,0,5,defensive,seed006,Smuggler,600,69,11.5
+Standard,0,5,super only,seed001,Bounty Hunter,600,126,21.0
+Standard,0,5,super only,seed002,Enforcer,600,286,47.7
+Standard,0,5,super only,seed003,Smuggler,600,10,1.7
+Standard,0,5,super only,seed004,Bounty Hunter,600,107,17.8
+Standard,0,5,super only,seed005,Enforcer,600,402,67.0
+Standard,0,5,super only,seed006,Smuggler,600,29,4.8
+Standard,0,5,prepared,seed001,Bounty Hunter,600,600,100.0
+Standard,0,5,prepared,seed002,Enforcer,600,600,100.0
+Standard,0,5,prepared,seed003,Smuggler,600,600,100.0
+Standard,0,5,prepared,seed004,Bounty Hunter,600,600,100.0
+Standard,0,5,prepared,seed005,Enforcer,600,600,100.0
+Standard,0,5,prepared,seed006,Smuggler,600,600,100.0
+Standard,100,3,primary,seed001,Bounty Hunter,600,351,58.5
+Standard,100,3,primary,seed002,Enforcer,600,89,14.8
+Standard,100,3,primary,seed003,Smuggler,600,80,13.3
+Standard,100,3,primary,seed004,Bounty Hunter,600,317,52.8
+Standard,100,3,primary,seed005,Enforcer,600,245,40.8
+Standard,100,3,primary,seed006,Smuggler,600,199,33.2
+Standard,100,3,standard,seed001,Bounty Hunter,600,600,100.0
+Standard,100,3,standard,seed002,Enforcer,600,598,99.7
+Standard,100,3,standard,seed003,Smuggler,600,597,99.5
+Standard,100,3,standard,seed004,Bounty Hunter,600,600,100.0
+Standard,100,3,standard,seed005,Enforcer,600,600,100.0
+Standard,100,3,standard,seed006,Smuggler,600,600,100.0
+Standard,100,3,defensive,seed001,Bounty Hunter,600,600,100.0
+Standard,100,3,defensive,seed002,Enforcer,600,598,99.7
+Standard,100,3,defensive,seed003,Smuggler,600,594,99.0
+Standard,100,3,defensive,seed004,Bounty Hunter,600,600,100.0
+Standard,100,3,defensive,seed005,Enforcer,600,600,100.0
+Standard,100,3,defensive,seed006,Smuggler,600,599,99.8
+Standard,100,3,super only,seed001,Bounty Hunter,600,600,100.0
+Standard,100,3,super only,seed002,Enforcer,600,600,100.0
+Standard,100,3,super only,seed003,Smuggler,600,577,96.2
+Standard,100,3,super only,seed004,Bounty Hunter,600,599,99.8
+Standard,100,3,super only,seed005,Enforcer,600,600,100.0
+Standard,100,3,super only,seed006,Smuggler,600,596,99.3
+Standard,100,3,prepared,seed001,Bounty Hunter,600,600,100.0
+Standard,100,3,prepared,seed002,Enforcer,600,600,100.0
+Standard,100,3,prepared,seed003,Smuggler,600,600,100.0
+Standard,100,3,prepared,seed004,Bounty Hunter,600,600,100.0
+Standard,100,3,prepared,seed005,Enforcer,600,600,100.0
+Standard,100,3,prepared,seed006,Smuggler,600,600,100.0
+Standard,100,4,primary,seed001,Bounty Hunter,600,3,0.5
+Standard,100,4,primary,seed002,Enforcer,600,0,0.0
+Standard,100,4,primary,seed003,Smuggler,600,0,0.0
+Standard,100,4,primary,seed004,Bounty Hunter,600,5,0.8
+Standard,100,4,primary,seed005,Enforcer,600,1,0.2
+Standard,100,4,primary,seed006,Smuggler,600,0,0.0
+Standard,100,4,standard,seed001,Bounty Hunter,600,485,80.8
+Standard,100,4,standard,seed002,Enforcer,600,267,44.5
+Standard,100,4,standard,seed003,Smuggler,600,283,47.2
+Standard,100,4,standard,seed004,Bounty Hunter,600,432,72.0
+Standard,100,4,standard,seed005,Enforcer,600,416,69.3
+Standard,100,4,standard,seed006,Smuggler,600,344,57.3
+Standard,100,4,defensive,seed001,Bounty Hunter,600,489,81.5
+Standard,100,4,defensive,seed002,Enforcer,600,306,51.0
+Standard,100,4,defensive,seed003,Smuggler,600,286,47.7
+Standard,100,4,defensive,seed004,Bounty Hunter,600,424,70.7
+Standard,100,4,defensive,seed005,Enforcer,600,428,71.3
+Standard,100,4,defensive,seed006,Smuggler,600,369,61.5
+Standard,100,4,super only,seed001,Bounty Hunter,600,434,72.3
+Standard,100,4,super only,seed002,Enforcer,600,586,97.7
+Standard,100,4,super only,seed003,Smuggler,600,170,28.3
+Standard,100,4,super only,seed004,Bounty Hunter,600,423,70.5
+Standard,100,4,super only,seed005,Enforcer,600,596,99.3
+Standard,100,4,super only,seed006,Smuggler,600,272,45.3
+Standard,100,4,prepared,seed001,Bounty Hunter,600,600,100.0
+Standard,100,4,prepared,seed002,Enforcer,600,600,100.0
+Standard,100,4,prepared,seed003,Smuggler,600,600,100.0
+Standard,100,4,prepared,seed004,Bounty Hunter,600,600,100.0
+Standard,100,4,prepared,seed005,Enforcer,600,600,100.0
+Standard,100,4,prepared,seed006,Smuggler,600,600,100.0
+Standard,100,5,primary,seed001,Bounty Hunter,600,0,0.0
+Standard,100,5,primary,seed002,Enforcer,600,0,0.0
+Standard,100,5,primary,seed003,Smuggler,600,0,0.0
+Standard,100,5,primary,seed004,Bounty Hunter,600,0,0.0
+Standard,100,5,primary,seed005,Enforcer,600,0,0.0
+Standard,100,5,primary,seed006,Smuggler,600,0,0.0
+Standard,100,5,standard,seed001,Bounty Hunter,600,65,10.8
+Standard,100,5,standard,seed002,Enforcer,600,16,2.7
+Standard,100,5,standard,seed003,Smuggler,600,19,3.2
+Standard,100,5,standard,seed004,Bounty Hunter,600,48,8.0
+Standard,100,5,standard,seed005,Enforcer,600,42,7.0
+Standard,100,5,standard,seed006,Smuggler,600,29,4.8
+Standard,100,5,defensive,seed001,Bounty Hunter,600,90,15.0
+Standard,100,5,defensive,seed002,Enforcer,600,15,2.5
+Standard,100,5,defensive,seed003,Smuggler,600,12,2.0
+Standard,100,5,defensive,seed004,Bounty Hunter,600,73,12.2
+Standard,100,5,defensive,seed005,Enforcer,600,46,7.7
+Standard,100,5,defensive,seed006,Smuggler,600,27,4.5
+Standard,100,5,super only,seed001,Bounty Hunter,600,60,10.0
+Standard,100,5,super only,seed002,Enforcer,600,198,33.0
+Standard,100,5,super only,seed003,Smuggler,600,1,0.2
+Standard,100,5,super only,seed004,Bounty Hunter,600,57,9.5
+Standard,100,5,super only,seed005,Enforcer,600,285,47.5
+Standard,100,5,super only,seed006,Smuggler,600,9,1.5
+Standard,100,5,prepared,seed001,Bounty Hunter,600,600,100.0
+Standard,100,5,prepared,seed002,Enforcer,600,600,100.0
+Standard,100,5,prepared,seed003,Smuggler,600,600,100.0
+Standard,100,5,prepared,seed004,Bounty Hunter,600,600,100.0
+Standard,100,5,prepared,seed005,Enforcer,600,600,100.0
+Standard,100,5,prepared,seed006,Smuggler,600,600,100.0
+Death Mark,0,4,primary,seed001,Bounty Hunter,600,0,0.0
+Death Mark,0,4,primary,seed002,Enforcer,600,0,0.0
+Death Mark,0,4,primary,seed003,Smuggler,600,0,0.0
+Death Mark,0,4,primary,seed004,Bounty Hunter,600,0,0.0
+Death Mark,0,4,primary,seed005,Enforcer,600,0,0.0
+Death Mark,0,4,primary,seed006,Smuggler,600,0,0.0
+Death Mark,0,4,standard,seed001,Bounty Hunter,600,124,20.7
+Death Mark,0,4,standard,seed002,Enforcer,600,84,14.0
+Death Mark,0,4,standard,seed003,Smuggler,600,66,11.0
+Death Mark,0,4,standard,seed004,Bounty Hunter,600,103,17.2
+Death Mark,0,4,standard,seed005,Enforcer,600,71,11.8
+Death Mark,0,4,standard,seed006,Smuggler,600,79,13.2
+Death Mark,0,4,defensive,seed001,Bounty Hunter,600,150,25.0
+Death Mark,0,4,defensive,seed002,Enforcer,600,66,11.0
+Death Mark,0,4,defensive,seed003,Smuggler,600,65,10.8
+Death Mark,0,4,defensive,seed004,Bounty Hunter,600,157,26.2
+Death Mark,0,4,defensive,seed005,Enforcer,600,118,19.7
+Death Mark,0,4,defensive,seed006,Smuggler,600,98,16.3
+Death Mark,0,4,super only,seed001,Bounty Hunter,600,126,21.0
+Death Mark,0,4,super only,seed002,Enforcer,600,206,34.3
+Death Mark,0,4,super only,seed003,Smuggler,600,23,3.8
+Death Mark,0,4,super only,seed004,Bounty Hunter,600,136,22.7
+Death Mark,0,4,super only,seed005,Enforcer,600,310,51.7
+Death Mark,0,4,super only,seed006,Smuggler,600,24,4.0
+Death Mark,0,4,prepared,seed001,Bounty Hunter,600,600,100.0
+Death Mark,0,4,prepared,seed002,Enforcer,600,600,100.0
+Death Mark,0,4,prepared,seed003,Smuggler,600,573,95.5
+Death Mark,0,4,prepared,seed004,Bounty Hunter,600,600,100.0
+Death Mark,0,4,prepared,seed005,Enforcer,600,600,100.0
+Death Mark,0,4,prepared,seed006,Smuggler,600,589,98.2
+Death Mark,0,5,primary,seed001,Bounty Hunter,600,0,0.0
+Death Mark,0,5,primary,seed002,Enforcer,600,0,0.0
+Death Mark,0,5,primary,seed003,Smuggler,600,0,0.0
+Death Mark,0,5,primary,seed004,Bounty Hunter,600,0,0.0
+Death Mark,0,5,primary,seed005,Enforcer,600,0,0.0
+Death Mark,0,5,primary,seed006,Smuggler,600,0,0.0
+Death Mark,0,5,standard,seed001,Bounty Hunter,600,0,0.0
+Death Mark,0,5,standard,seed002,Enforcer,600,0,0.0
+Death Mark,0,5,standard,seed003,Smuggler,600,0,0.0
+Death Mark,0,5,standard,seed004,Bounty Hunter,600,2,0.3
+Death Mark,0,5,standard,seed005,Enforcer,600,1,0.2
+Death Mark,0,5,standard,seed006,Smuggler,600,0,0.0
+Death Mark,0,5,defensive,seed001,Bounty Hunter,600,3,0.5
+Death Mark,0,5,defensive,seed002,Enforcer,600,0,0.0
+Death Mark,0,5,defensive,seed003,Smuggler,600,0,0.0
+Death Mark,0,5,defensive,seed004,Bounty Hunter,600,2,0.3
+Death Mark,0,5,defensive,seed005,Enforcer,600,1,0.2
+Death Mark,0,5,defensive,seed006,Smuggler,600,1,0.2
+Death Mark,0,5,super only,seed001,Bounty Hunter,600,1,0.2
+Death Mark,0,5,super only,seed002,Enforcer,600,13,2.2
+Death Mark,0,5,super only,seed003,Smuggler,600,0,0.0
+Death Mark,0,5,super only,seed004,Bounty Hunter,600,2,0.3
+Death Mark,0,5,super only,seed005,Enforcer,600,19,3.2
+Death Mark,0,5,super only,seed006,Smuggler,600,0,0.0
+Death Mark,0,5,prepared,seed001,Bounty Hunter,600,530,88.3
+Death Mark,0,5,prepared,seed002,Enforcer,600,570,95.0
+Death Mark,0,5,prepared,seed003,Smuggler,600,349,58.2
+Death Mark,0,5,prepared,seed004,Bounty Hunter,600,524,87.3
+Death Mark,0,5,prepared,seed005,Enforcer,600,594,99.0
+Death Mark,0,5,prepared,seed006,Smuggler,600,399,66.5
+Death Mark,100,4,primary,seed001,Bounty Hunter,600,0,0.0
+Death Mark,100,4,primary,seed002,Enforcer,600,0,0.0
+Death Mark,100,4,primary,seed003,Smuggler,600,0,0.0
+Death Mark,100,4,primary,seed004,Bounty Hunter,600,0,0.0
+Death Mark,100,4,primary,seed005,Enforcer,600,0,0.0
+Death Mark,100,4,primary,seed006,Smuggler,600,0,0.0
+Death Mark,100,4,standard,seed001,Bounty Hunter,600,105,17.5
+Death Mark,100,4,standard,seed002,Enforcer,600,41,6.8
+Death Mark,100,4,standard,seed003,Smuggler,600,42,7.0
+Death Mark,100,4,standard,seed004,Bounty Hunter,600,89,14.8
+Death Mark,100,4,standard,seed005,Enforcer,600,67,11.2
+Death Mark,100,4,standard,seed006,Smuggler,600,61,10.2
+Death Mark,100,4,defensive,seed001,Bounty Hunter,600,95,15.8
+Death Mark,100,4,defensive,seed002,Enforcer,600,45,7.5
+Death Mark,100,4,defensive,seed003,Smuggler,600,44,7.3
+Death Mark,100,4,defensive,seed004,Bounty Hunter,600,93,15.5
+Death Mark,100,4,defensive,seed005,Enforcer,600,63,10.5
+Death Mark,100,4,defensive,seed006,Smuggler,600,52,8.7
+Death Mark,100,4,super only,seed001,Bounty Hunter,600,105,17.5
+Death Mark,100,4,super only,seed002,Enforcer,600,113,18.8
+Death Mark,100,4,super only,seed003,Smuggler,600,8,1.3
+Death Mark,100,4,super only,seed004,Bounty Hunter,600,98,16.3
+Death Mark,100,4,super only,seed005,Enforcer,600,193,32.2
+Death Mark,100,4,super only,seed006,Smuggler,600,14,2.3
+Death Mark,100,4,prepared,seed001,Bounty Hunter,600,600,100.0
+Death Mark,100,4,prepared,seed002,Enforcer,600,600,100.0
+Death Mark,100,4,prepared,seed003,Smuggler,600,531,88.5
+Death Mark,100,4,prepared,seed004,Bounty Hunter,600,590,98.3
+Death Mark,100,4,prepared,seed005,Enforcer,600,600,100.0
+Death Mark,100,4,prepared,seed006,Smuggler,600,545,90.8
+Death Mark,100,5,primary,seed001,Bounty Hunter,600,0,0.0
+Death Mark,100,5,primary,seed002,Enforcer,600,0,0.0
+Death Mark,100,5,primary,seed003,Smuggler,600,0,0.0
+Death Mark,100,5,primary,seed004,Bounty Hunter,600,0,0.0
+Death Mark,100,5,primary,seed005,Enforcer,600,0,0.0
+Death Mark,100,5,primary,seed006,Smuggler,600,0,0.0
+Death Mark,100,5,standard,seed001,Bounty Hunter,600,0,0.0
+Death Mark,100,5,standard,seed002,Enforcer,600,0,0.0
+Death Mark,100,5,standard,seed003,Smuggler,600,0,0.0
+Death Mark,100,5,standard,seed004,Bounty Hunter,600,0,0.0
+Death Mark,100,5,standard,seed005,Enforcer,600,0,0.0
+Death Mark,100,5,standard,seed006,Smuggler,600,0,0.0
+Death Mark,100,5,defensive,seed001,Bounty Hunter,600,0,0.0
+Death Mark,100,5,defensive,seed002,Enforcer,600,0,0.0
+Death Mark,100,5,defensive,seed003,Smuggler,600,0,0.0
+Death Mark,100,5,defensive,seed004,Bounty Hunter,600,1,0.2
+Death Mark,100,5,defensive,seed005,Enforcer,600,0,0.0
+Death Mark,100,5,defensive,seed006,Smuggler,600,0,0.0
+Death Mark,100,5,super only,seed001,Bounty Hunter,600,1,0.2
+Death Mark,100,5,super only,seed002,Enforcer,600,2,0.3
+Death Mark,100,5,super only,seed003,Smuggler,600,0,0.0
+Death Mark,100,5,super only,seed004,Bounty Hunter,600,0,0.0
+Death Mark,100,5,super only,seed005,Enforcer,600,10,1.7
+Death Mark,100,5,super only,seed006,Smuggler,600,0,0.0
+Death Mark,100,5,prepared,seed001,Bounty Hunter,600,445,74.2
+Death Mark,100,5,prepared,seed002,Enforcer,600,528,88.0
+Death Mark,100,5,prepared,seed003,Smuggler,600,234,39.0
+Death Mark,100,5,prepared,seed004,Bounty Hunter,600,393,65.5
+Death Mark,100,5,prepared,seed005,Enforcer,600,568,94.7
+Death Mark,100,5,prepared,seed006,Smuggler,600,286,47.7

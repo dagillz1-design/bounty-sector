@@ -1,11 +1,15 @@
 import { useState } from "react";
 import { useClock } from "./Events";
+import { factionRedLevel, topRankLevel } from "./progression";
 import { useAccount, type Hero } from "./store";
 import { bikes, slots } from "./loot";
 import {
   factions,
   stock,
   rank,
+  ranks,
+  maxRep,
+  repLimit,
   thresholds,
   pledge,
   redeemStock,
@@ -119,7 +123,8 @@ export function Affiliations({ h, triumphs }: { h: Hero; triumphs: boolean }) {
               </p>
               {stock[h.faction].map(({ name, slot, bike }, i) => {
                 const taken = h.rewards.includes(h.faction * 3 + i),
-                  locked = rank(h.rep[h.faction]) < thresholds[i];
+                  early = bike === undefined && h.level < factionRedLevel,
+                  locked = early || rank(h.rep[h.faction]) < thresholds[i];
                 return (
                   <div className="stock" key={name}>
                     <strong
@@ -144,7 +149,9 @@ export function Affiliations({ h, triumphs }: { h: Hero; triumphs: boolean }) {
                       {taken
                         ? "Claimed"
                         : locked
-                          ? "Requires rank " + thresholds[i]
+                          ? "Requires rank " +
+                            thresholds[i] +
+                            (early ? " and Lv " + factionRedLevel : "")
                           : "Claim"}
                     </button>
                   </div>
@@ -156,8 +163,9 @@ export function Affiliations({ h, triumphs }: { h: Hero; triumphs: boolean }) {
       ) : (
         <>
           <p>
-            Earn 10 rep per patrol win and 25 per bounty claim. Switching keeps
-            your ranks and starts a 24-hour cooldown.
+            Earn 10 rep per patrol win, 20 for Tier IV, 30 for Tier V and 25 per
+            bounty claim. Switching keeps your ranks and starts a 24-hour
+            cooldown.
           </p>
           <div className="funds">
             {wait
@@ -169,7 +177,9 @@ export function Affiliations({ h, triumphs }: { h: Hero; triumphs: boolean }) {
           </div>
           {factions.map(({ name, bonus, stock }, i) => {
             const current = h.faction === i,
-              rep = h.rep[i];
+              rep = h.rep[i],
+              from = ranks[rank(rep) - 1],
+              to = ranks[rank(rep)] ?? maxRep;
             return (
               <div
                 key={name}
@@ -184,10 +194,20 @@ export function Affiliations({ h, triumphs }: { h: Hero; triumphs: boolean }) {
                 </div>
                 <p>{bonus}</p>
                 <small>{stock}</small>
-                <progress value={rep === 900 ? 100 : rep % 100} max={100} />
+                <progress
+                  value={rep === maxRep ? 1 : rep - from}
+                  max={rep === maxRep ? 1 : to - from}
+                />
                 <div className="actions">
                   <small>
-                    {rep === 900 ? "Max rank" : (rep % 100) + " / 100 rep"}
+                    {rep === maxRep
+                      ? "Max rank"
+                      : rep >= repLimit(h.level)
+                        ? "Rank 10 opens at Lv " + topRankLevel
+                        : rep.toLocaleString("en-US") +
+                          " / " +
+                          to.toLocaleString("en-US") +
+                          " rep"}
                   </small>
                   <button
                     disabled={current || !!wait}

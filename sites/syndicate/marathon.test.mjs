@@ -111,7 +111,7 @@ for (const sample of samples) {
 import { takeHit, tierHP, tierAttack, tierReward } from "./src/combat.ts";
 assert.deepEqual(
   samples.map(([l]) => xpGoal(l)),
-  [310, 43735, 369363, 1873811, 9312166],
+  [310, 43735, 437695, 5340361, 26539673],
 );
 assert.equal(mitigate(100, 1000), 20);
 assert.equal(mitigate(100, 50), 59);

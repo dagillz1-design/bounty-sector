@@ -1,4 +1,5 @@
 // Isolated fights with real end-of-run builds. Usage: node elite.mjs saves-dir
+// PRESTIGE=n sets the heroes' Prestige rank.
 import { readFileSync, readdirSync } from "node:fs";
 import engine, { seeded } from "./engine.mjs";
 const { combat, encounter, maxHP, shieldCap, threat } = engine.combat;
@@ -25,6 +26,7 @@ for (const marked of [false, true])
             // The game's own loader, so older saves are migrated first.
             ...parseBackup(readFileSync(dir + "/" + file, "utf8")).heroes[0],
             marked,
+            ...(process.env.PRESTIGE && { rimRank: +process.env.PRESTIGE }),
           };
           let wins = 0,
             total = 0;
