@@ -68,6 +68,7 @@
 }
 .deal button {
   flex: none;
+  max-width: 50%;
   margin: 0;
 }
 .stock progress {

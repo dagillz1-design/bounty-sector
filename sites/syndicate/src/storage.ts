@@ -20,8 +20,20 @@ const refs = new WeakMap<Gear[], string[]>();
 // Mail is immutable between delivery changes. Reference compact pages in both
 // snapshots, keeping the per-hit write independent of the number of items.
 function pack(g: Gear) {
-  const { perks, id, name, slot, tier, value, rating, locked, training, mod } =
-    g;
+  const {
+    perks,
+    id,
+    name,
+    slot,
+    tier,
+    value,
+    rating,
+    locked,
+    training,
+    mod,
+    set,
+    plus,
+  } = g;
   return [
     id,
     name,
@@ -35,6 +47,8 @@ function pack(g: Gear) {
     perks
       .map(([t, v]) => String.fromCharCode(256 + traits.indexOf(t) * 101 + v))
       .join(""),
+    set,
+    plus,
   ];
 }
 function unpack([
@@ -48,6 +62,8 @@ function unpack([
   training,
   mod,
   codes,
+  set,
+  plus,
 ]: ReturnType<typeof pack>) {
   return {
     id,
@@ -60,6 +76,8 @@ function unpack([
     equipped: false,
     training: training ?? undefined,
     mod: mod ?? undefined,
+    set: set ?? undefined,
+    plus: plus ?? undefined,
     perks: Array.from(String(codes), (c) => {
       const v = c.charCodeAt(0) - 256;
       return [traits[Math.floor(v / 101)], v % 101];
@@ -250,7 +268,9 @@ export function needsMigration() {
     (legacyRaw !== null ||
       !!(
         current &&
-        JSON.parse(current).state.heroes.some((h: Hero) => !h.balance)
+        JSON.parse(current).state.heroes.some(
+          (h: Hero) => !h.balance || !h.elites || !h.pacing,
+        )
       ))
   );
 }

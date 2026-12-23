@@ -118,14 +118,15 @@ try {
     .catch(() => {});
   await p.waitForFunction(() =>
     JSON.parse(localStorage["syndicate-account-v7"]).state.heroes.every(
-      (h) => h.balance === 1,
+      (h) => h.balance === 1 && h.elites,
     ),
   );
   const roster = await read();
   assert.equal(roster[0].xp, 21867);
   assert.equal(roster[0].hp, 73);
   assert.equal(roster[1].hp, 345);
-  assert.equal(roster[1].xp, 936905);
+  // Half of the Level 50 bar, on the Phase 10B curve.
+  assert(Math.abs(roster[1].xp / 5340361 - 0.5) < 1e-6);
   assert.deepEqual(roster[0].gear, old.state.heroes[0].gear);
   assert.equal(roster[0].credits, 4444);
   assert(roster[0].enemy.power > 1);

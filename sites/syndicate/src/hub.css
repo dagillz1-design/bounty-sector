@@ -114,3 +114,14 @@ dialog p {
 dialog::backdrop {
   background: #000a;
 }
+.prestige-badge {
+  display: inline-block;
+  padding: 0 6px;
+  border: 1px solid #b98a2c;
+  border-radius: 9px;
+  background: #3a2a0d;
+  color: #ffd675;
+  font-size: 13px;
+  line-height: 1.4;
+  white-space: nowrap;
+}

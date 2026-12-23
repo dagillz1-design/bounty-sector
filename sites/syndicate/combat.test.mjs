@@ -1,5 +1,5 @@
 import assert from "node:assert/strict";
-import { combat, loadout, specs, xpGoal } from "./src/combat.ts";
+import { combat, loadout, scout, specs, xpGoal } from "./src/combat.ts";
 const hero = {
   ...loadout("Smuggler"),
   role: "Smuggler",
@@ -29,9 +29,14 @@ assert.equal(
   20,
 );
 const fled = act({ ...start, hp: 3 }, "flee");
-assert.equal(fled.hp, 100);
-assert.notEqual(act(fled, "patrol", 10999).enemy.name, start.enemy.name);
-assert.equal(act(fled, "patrol", 11000).enemy.name, start.enemy.name);
+// Phase 10A: Flee restores 25% and blocks the next patrol for 15 seconds.
+assert.equal(fled.hp, 28);
+assert.equal(act(fled, "patrol", 15999), fled);
+assert.equal(act(fled, { target: start.enemy }, 15999), fled);
+assert(act(fled, "patrol", 16000).enemy);
+const look = (t) => scout(fled, t, () => 0.6).name;
+assert.notEqual(look(10999), start.enemy.name);
+assert.equal(look(11000), start.enemy.name);
 assert.equal(act({ ...start, hp: 3 }, "cover").hp, 33);
 const boss = act({ ...hero, wins: 4 }, "patrol");
 assert(act(boss, 2).xp > act(boss, 0).xp);
@@ -58,7 +63,7 @@ for (const [role, choices] of Object.entries(specs)) {
   }
 }
 assert.equal(xpGoal(1), 310);
-assert.equal(xpGoal(99), 9312166);
+assert.equal(xpGoal(99), 26539673);
 const covered = act({ ...start, hp: 10 }, "cover");
 assert.equal(act(covered, "cover", 2000), covered);
 const next = act(act(covered, 0, 2000), 0, 2250);

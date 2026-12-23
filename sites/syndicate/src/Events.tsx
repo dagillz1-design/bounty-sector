@@ -5,7 +5,6 @@ import { useEffect, useState } from "react";
 import { ChevronRight, Crosshair, Skull } from "lucide-react";
 import {
   event,
-  bossHP,
   payout,
   strike,
   pucks,
@@ -13,6 +12,7 @@ import {
   streak,
   checkIn,
 } from "./endgame";
+import { bossHP, raidShare, raidHits } from "./syndicates";
 import { useAccount, type Hero } from "./store";
 import { today } from "./loot";
 function clock(n: number) {
@@ -59,7 +59,7 @@ export function Raid({ h, go }: Props) {
   const now = useClock(),
     b = event(h, now),
     capped = b.damage >= b.limit,
-    r = payout(b.damage);
+    r = payout(b.damage, b.qualified);
   const transact = useAccount((s) => s.transact);
   return (
     <section className="market">
@@ -69,6 +69,15 @@ export function Raid({ h, go }: Props) {
       </div>
       <div className="stock">
         <h2>{b.name}</h2>
+        <strong className={b.qualified ? "text-green-400" : "text-amber-300"}>
+          Participation Qualified: [{Math.floor(b.share * 100) / 100}% /{" "}
+          {raidShare}%]{b.qualified && " ✓"}
+        </strong>
+        <small>
+          {b.qualified
+            ? "Eligible for Beskar, Contraband and Triumph credit"
+            : `Or land ${raidHits} attacks · ${b.hits} / ${raidHits}`}
+        </small>
         <progress value={b.hp} max={bossHP} />
         {b.hp.toLocaleString()} / {bossHP.toLocaleString()} HP
         <small>Simulated hunters · {b.hunters.toLocaleString()} damage</small>
@@ -129,13 +138,14 @@ export function Raid({ h, go }: Props) {
         {b.damage ? (h.raid.xp ?? r.xp) : 0} XP ·{" "}
         {b.damage ? (h.raid.credits ?? r.credits) : 0} Cr · {r.beskar} Beskar
         <small className="text-purple-300">
-          {r.purple} Legendary · every 25,000 damage
+          {r.purple} Legendary · every 25,000 damage · Lv 25+
         </small>
         <small className="text-red-300">
-          {r.red} Triumphant · every 150,000 damage
+          {r.red} Triumphant · every 150,000 damage · Lv 50+
         </small>
         <small>
-          Rewards are deposited immediately. Earn 1 Beskar per 50,000 damage.
+          XP and Credits arrive with each attack. Beskar and Contraband need
+          qualified participation. Earn 1 Beskar per 50,000 damage.
         </small>
       </div>
     </section>
@@ -151,8 +161,8 @@ export function Board({ h }: Pick<Props, "h">) {
         {all.filter((p) => p.paid).length}/10 claimed · {h.marks} Guild Marks
       </div>
       <p>
-        Each puck pays 3 Guild Marks and one Legendary Contraband. A pledge adds
-        up to 25 reputation. Resets at midnight UTC.
+        Each puck pays 3 Guild Marks and one Legendary Contraband, or Rare
+        before Lv 25. A pledge adds up to 25 reputation. Resets at midnight UTC.
       </p>
       {all.map((p, i) => (
         <div className="deal stock" key={p.key}>

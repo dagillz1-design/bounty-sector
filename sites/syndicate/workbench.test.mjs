@@ -6,6 +6,7 @@ import {
   cost,
   preset,
   infuse,
+  infusionCost,
   scrap,
   reroll,
   matches,
@@ -77,7 +78,13 @@ for (const tier of [2, 3, 4]) {
   assert(!infuse(donor.id, item.id)(h));
   manage(item.id, "equip")(h);
   const old = power(h);
+  // Phase 10C: infusion charges by rarity and target Power.
+  const fee = infusionCost(item, donor.rating).credits;
+  h.credits = fee - 1;
+  assert(!infuse(item.id, donor.id)(h));
+  h.credits = fee + 5000;
   assert(infuse(item.id, donor.id)(h));
+  assert.equal(h.credits, 5000);
   assert.equal(power(h), old + 10);
   assert.deepEqual(item.perks, before);
   assert.equal(item.mod.count, 2);

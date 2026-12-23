@@ -1,8 +1,11 @@
-import { clearText } from "./world";
+import { clearText, minTier } from "./world";
 import { Loadouts } from "./Workbench";
 import { PortraitViewer } from "./Portrait";
-import { equipped, power } from "./loot";
-import { shieldCap, xpGoal, threat } from "./combat";
+import { equipped, power, redChance } from "./loot";
+import { nextGoal } from "./progression";
+import { crestOf, titleOf } from "./cosmetics";
+import { PrestigeBadge, PrestigePanel } from "./Prestige";
+import { shieldCap, threat } from "./combat";
 import type { Impact, Action } from "./combat";
 import { useLayoutEffect, useEffect, useState, useRef } from "react";
 import {
@@ -35,7 +38,7 @@ function Meter({ n, max, color }: { n: number; max: number; color: string }) {
 }
 import { Helmet } from "./Helmet";
 import { roles } from "./store";
-import { combat, type Enemy } from "./combat";
+import { scout, fleePercent, recovery, type Enemy } from "./combat";
 import {
   RotateCcw,
   Landmark,
@@ -55,7 +58,7 @@ function Rank({ e }: { e: Enemy }) {
 function Nearby({ h, go }: Props) {
   const { fight, travel } = useAccount();
   function search() {
-    return Array.from({ length: 10 }, () => combat(h, "patrol").enemy).filter(
+    return Array.from({ length: 10 }, () => scout(h)).filter(
       (e): e is Enemy => !!e,
     );
   }
@@ -65,6 +68,9 @@ function Nearby({ h, go }: Props) {
     const timer = setInterval(() => set(Date.now()), 500);
     return () => clearInterval(timer);
   }, []);
+  const rest = Math.max(0, Math.ceil((h.restUntil - now) / 1000));
+  const next = nextGoal(h);
+  const floor = minTier(h.marked, h.place);
   const locks = Object.entries(h.locks).filter(([, until]) => until > now);
   useEffect(() => {
     if (!list.length && !locks.length) replace(search());
@@ -74,7 +80,8 @@ function Nearby({ h, go }: Props) {
       <Loadouts h={h} />
       {h.place.planet >= 5 && (
         <p className="px-4 py-2 text-amber-300">
-          {clearText(h, h.place)} · 8% Red per drop
+          {clearText(h, h.place)} · {redChance(h.place) * 100}% Red per drop ·
+          Exclusive gear drops here
         </p>
       )}
       <div className="brief">
@@ -93,7 +100,7 @@ function Nearby({ h, go }: Props) {
             </span>{" "}
             <span>
               <Navigation />
-              {h.lp} LP
+              {h.lp.toLocaleString("en-US")} LP
             </span>
           </div>
         </div>
@@ -101,9 +108,10 @@ function Nearby({ h, go }: Props) {
       <div className="progress">
         <span className="float-right text-amber-200">
           Zone Lv {threat(h.place)}
+          {floor > 1 && " · Tier " + ["", "", "II", "III", "IV"][floor] + "+"}
         </span>
-        XP to Level {h.level + 1}: {xpGoal(h.level) - h.xp}
-        <Meter n={h.xp} max={xpGoal(h.level)} color="#ff5826" />
+        XP to {next.long}: {next.left.toLocaleString("en-US")}
+        <Meter n={next.value} max={next.max} color="#ff5826" />
       </div>
       <div className="near">Nearby ({list.length} enemies) </div>
       {h.wins < 3 && (
@@ -112,6 +120,12 @@ function Nearby({ h, go }: Props) {
           attempts restore less HP.
         </small>
       )}
+      {rest > 0 && (
+        <div className="notice" role="status">
+          Recovering · next patrol in {rest}s
+        </div>
+      )}
+      {h.heat > 50 && <small>Heat above 50% · Ambushes possible</small>}
       {locks.map(([name, t]) => (
         <small key={name}>
           {name} blocked · {Math.ceil((t - now) / 1000)}s
@@ -121,7 +135,12 @@ function Nearby({ h, go }: Props) {
         <div className="notice">{h.log[0]}</div>
       )}
       {list.map((e, i) => (
-        <button className="target" key={i} onClick={() => fight({ target: e })}>
+        <button
+          className="target"
+          key={i}
+          disabled={rest > 0}
+          onClick={() => fight({ target: e })}
+        >
           <Rank e={e} />
           {e.name}
           {e.boss ? " • Boss" : ""}
@@ -153,6 +172,7 @@ function Nearby({ h, go }: Props) {
       >
         <Landmark />
         Go back to Mos Eisley
+        <small>Full HP · resets Heat</small>
         <ChevronRight />
       </button>
       <button className="line" onClick={() => go("Change Location")}>
@@ -162,11 +182,11 @@ function Nearby({ h, go }: Props) {
       </button>
       <button
         className="line start"
-        disabled={!list.length}
+        disabled={!list.length || rest > 0}
         onClick={() => fight("patrol")}
       >
         <Crosshair />
-        Patrol Sector
+        {rest > 0 ? "Recovering · " + rest + "s" : "Patrol Sector"}
       </button>
     </section>
   );
@@ -306,6 +326,8 @@ export function Patrol({ h, go }: Props) {
                 </>
               ) : e.boss ? (
                 "Boss • damage rewards"
+              ) : e.ambush ? (
+                "Ambush!"
               ) : (
                 "Hostile contact"
               )}
@@ -417,7 +439,9 @@ export function Patrol({ h, go }: Props) {
               <Footprints />
               Flee
             </span>
-            <small>Heal · 10s lock</small>
+            <small>
+              +{fleePercent}% HP · {recovery(h) / 1000}s rest
+            </small>
           </button>
         </div>
       </section>
@@ -429,7 +453,7 @@ export function Profile({ h, go }: Props) {
   return (
     <>
       <div className="row">
-        {h.species} {h.role} · Lv {h.level}
+        {h.species} {h.role} · Lv {h.level} <PrestigeBadge h={h} />
       </div>
       <button className="row" onClick={() => go("My Inventory")}>
         Power {power(h)} · My Inventory ›
@@ -450,8 +474,9 @@ export function Profile({ h, go }: Props) {
           </span>
         </button>
       ))}
+      <PrestigePanel h={h} />
       <p>
-        Prestige · {h.prestige} · {h.marked ? 2 : 1} per kill
+        Renown · {h.prestige} · {h.marked ? 2 : 1} per kill
       </p>
       <p>Supers share a 3-minute cooldown.</p>
       {h.enemy && (
@@ -509,9 +534,11 @@ export function Comms({ h, close }: { h?: Hero; close: () => void }) {
         </div>
         {h && stats && (
           <div className="stats-strip">
-            Lv {h.level} · {h.wins} kills · {h.deaths} deaths · {h.heat}% heat
+            Lv {h.level} <PrestigeBadge h={h} /> · {h.wins} kills · {h.deaths}{" "}
+            deaths · {h.heat}% heat
             <br />
-            {h.credits.toLocaleString()} Cr · {h.lp} LP · {h.contraband} sealed
+            {h.credits.toLocaleString()} Cr · {h.lp.toLocaleString("en-US")} LP
+            · {h.contraband} sealed
           </div>
         )}
         <div className="channels">
@@ -557,7 +584,9 @@ export function Comms({ h, close }: { h?: Hero; close: () => void }) {
         (h ? (
           heroes.map((h) => (
             <div key={h.id} className="row">
-              {h.species} {h.role} joined the syndicate
+              {crestOf(h)} {h.species} {h.role} {h.level}{" "}
+              <PrestigeBadge h={h} />
+              {titleOf(h) ? ", " + titleOf(h) + "," : ""} joined the syndicate
               {h.marked ? " with a Death Mark" : ""}.
             </div>
           ))

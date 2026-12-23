@@ -4,7 +4,8 @@ import { useCallback } from "react";
 import { Settings } from "./Settings";
 import { Board, Raid, Banner } from "./Events";
 import { Market, pages } from "./Market";
-import { xpGoal } from "./combat";
+import { nextGoal } from "./progression";
+import { PrestigeBadge } from "./Prestige";
 import { Portrait, PortraitViewer } from "./Portrait";
 import { Affiliations } from "./Affiliations";
 import { names, title } from "./combat";
@@ -64,6 +65,7 @@ if (openCodex) {
 function App() {
   const { heroes, active, recruit, select, warning, blocked } = useAccount();
   const hero = heroes.find((h) => h.id === active);
+  const next = nextGoal(hero ?? { level: 1, xp: 0, rimRank: 0, rimXp: 0 });
   const [intro, showIntro] = useState(() => !openCodex && preference());
   const finish = useCallback(() => showIntro(false), []);
   const [drawer, open] = useState(false);
@@ -294,7 +296,7 @@ function App() {
                   <Skull color="#ff794e" />
                   <div>
                     Death Mark <em>(Hard Mode)</em>
-                    <small>Enemies hit 3× harder, double prestige</small>
+                    <small>Enemies hit 3× harder, double renown</small>
                   </div>
                   <i />
                 </button>
@@ -326,7 +328,8 @@ function App() {
                   <div>
                     {h.species} {h.role}
                     <small>
-                      Level {h.level} · {h.marked ? "Death Mark" : "Standard"}
+                      Level {h.level} <PrestigeBadge h={h} /> ·{" "}
+                      {h.marked ? "Death Mark" : "Standard"}
                     </small>
                   </div>
                   {h.id === active && (
@@ -345,8 +348,7 @@ function App() {
         </main>
         <footer className="flex items-center gap-2">
           <span className="mr-auto">
-            XP to Lv {(hero?.level ?? 1) + 1}:{" "}
-            {xpGoal(hero?.level ?? 1) - (hero?.xp ?? 0)}
+            XP to {next.short}: {next.left.toLocaleString("en-US")}
           </span>
           <button onClick={() => navigate(hero ? "Home" : "Create Character")}>
             <House />

@@ -50,7 +50,8 @@ for (const [i, p] of pucks(h, now).entries()) {
   assert(redeem(h, i, now));
   assert(!redeem(h, i, now));
 }
-assert.equal(h.boxes[3], 10);
+// Phase 10B: Legendary contraband waits for Level 25, so Level 20 gets Rare.
+assert.equal(h.boxes[2], 10);
 assert.equal(h.marks, 30);
 assert(pucks(h, next).every((p) => !p.done && !p.paid));
 assert.equal(
@@ -90,8 +91,11 @@ planets.forEach((p, planet) =>
     ),
   ),
 );
-h.rep = [900, 900, 900];
+h.rep = [45000, 45000, 45000];
 h.badges = [0, 1, 2, 3];
 h.clears = Object.fromEntries(Object.keys(h.scans).map((k) => [k, 5]));
+// Phase 10A: five wins without elite kills no longer clear a sector.
+assert.equal(progress(h).percent, "83.33%");
+h.elites = Object.fromEntries(Object.keys(h.scans).map((k) => [k, [2, 1]]));
 assert.equal(progress(h).percent, "100.00%");
 console.log("Event, progress and UTC reset rules passed");

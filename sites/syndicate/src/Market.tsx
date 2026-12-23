@@ -15,12 +15,15 @@ import {
   power,
   rarity,
   rolls,
+  sets,
+  setCount,
   slots,
   stats,
   today,
   type Gear,
 } from "./loot";
 import {
+  available,
   buy,
   claimMail,
   daily,
@@ -30,12 +33,26 @@ import {
   manage,
   mission,
   offers,
+  maxBacta,
+  quartermasterLevel,
+  resetScan,
   stories,
   story,
   vendors,
   type Transaction,
 } from "./economy";
-import { remaining } from "./world";
+import { address, remaining } from "./world";
+import { affordable, balanceText, priceText, type Price } from "./wallet";
+import { cosmetics, wear, worn } from "./cosmetics";
+import {
+  hasShip,
+  install,
+  maxTier,
+  modulePrices,
+  modules,
+  shipyardLevel,
+} from "./shipyard";
+import { gates, rarityCap } from "./progression";
 import "./market.css";
 export const pages = [
   ...vendors,
@@ -44,6 +61,52 @@ export const pages = [
   "Sector scan",
   "Daily Rewards",
 ];
+const boostNames: Record<keyof Hero["boosts"], string> = {
+  XP: "XP boost",
+  Credits: "Credits boost",
+  Boss: "Boss Hunter stim",
+  Attack: "Kyber Overcharge",
+  Loot: "Contraband Magnet",
+};
+function Hangar({ h, run }: { h: Hero; run: (t: Transaction) => void }) {
+  return (
+    <>
+      <h2>Docking Bay 94 · Modules</h2>
+      <p>
+        {h.level < shipyardLevel || !hasShip(h)
+          ? "Reach Level 5 and buy a starship to install modules."
+          : "Permanent upgrades for this hero. Spending LP never locks a sector."}
+      </p>
+      {modules.map(({ name, effect }, i) => {
+        const tier = h.modules[i],
+          full = tier === maxTier,
+          price = modulePrices[tier];
+        return (
+          <div className="stock" key={name}>
+            <strong className="text-amber-300">{name}</strong> · Tier {tier}/
+            {maxTier}
+            <progress value={tier} max={maxTier} />
+            {tier > 0 && <small>Now · {effect(tier)}</small>}
+            {!full && (
+              <small className="text-teal-300">Next · {effect(tier + 1)}</small>
+            )}
+            <button
+              disabled={
+                full ||
+                h.level < shipyardLevel ||
+                !hasShip(h) ||
+                !affordable(h, price)
+              }
+              onClick={() => run(install(i))}
+            >
+              {full ? "Maximum tier" : "Install · " + priceText(price)}
+            </button>
+          </div>
+        );
+      })}
+    </>
+  );
+}
 function Item({
   g,
   h,
@@ -78,13 +141,34 @@ function Item({
   return (
     <details className="stock">
       <summary style={{ color: colors[g.tier] }}>
-        {g.name} {g.equipped ? "✓ Equipped" : ""} {g.locked ? "• Locked" : ""}
+        {g.name}
+        {g.plus ? " +" + g.plus : ""} {g.equipped ? "✓ Equipped" : ""}{" "}
+        {g.locked ? "• Locked" : ""}
         <small>
           {slots[g.slot]} · {rarity[g.tier]} · Power {itemPower(g)} · #{g.id}{" "}
           {presetNames(h, g.id).length ? "· Preset" : ""}
         </small>
       </summary>
       <p>{g.training ? "1 Attack • fixed damage" : describe(g.perks)}</p>
+      {g.set !== undefined && (
+        <p>
+          <small className="text-amber-300">
+            {sets[g.set].pieces[g.slot].perk} ·{" "}
+            {describe([sets[g.set].pieces[g.slot].stat])}
+          </small>
+          <small>
+            {sets[g.set].name} set · {setCount(h, g.set)}/6 equipped
+          </small>
+          {sets[g.set].bonuses.map(({ need, perk }) => (
+            <small
+              key={need}
+              className={setCount(h, g.set!) >= need ? "text-green-400" : ""}
+            >
+              {need} pieces · {describe([perk])}
+            </small>
+          ))}
+        </p>
+      )}
       {!g.equipped && (
         <p>
           <small className="text-teal-300">
@@ -107,7 +191,15 @@ function Item({
         </button>
         <button
           disabled={!expendable(h, g)}
-          onClick={() => run(manage(g.id, "sell"))}
+          onClick={() => {
+            if (
+              !g.plus ||
+              confirm(
+                "Sell " + g.name + " +" + g.plus + "? Its upgrades are lost.",
+              )
+            )
+              run(manage(g.id, "sell"));
+          }}
         >
           Sell {g.value} Cr
         </button>
@@ -145,14 +237,24 @@ export function Market({
   }
   const idx = story(h),
     event = stories[idx],
-    left = remaining(h.scans, h.place);
+    left = remaining(h, h.place);
+  const ready = h.boxes
+    .slice(0, rarityCap(h.level) + 1)
+    .reduce((sum, n) => sum + n, 0);
+  // Each shop shows only the currencies it takes, so the bar stays on one line.
+  const held: Price =
+    page === vendors[7]
+      ? { credits: h.credits, lp: h.lp }
+      : page === vendors[8]
+        ? { lp: h.lp }
+        : page === vendors[9]
+          ? { credits: h.credits, salvage: h.salvage, beskar: h.beskar }
+          : { credits: h.credits, marks: h.marks, beskar: h.beskar };
+  const funds = balanceText(held);
   const todayKills = h.day === today(now) ? h.dailyKills : 0;
   return (
     <section className="market">
-      <div className="funds">
-        {h.credits.toLocaleString()} Cr · {h.marks} Guild Marks · {h.beskar}{" "}
-        Beskar Ingots
-      </div>
+      <div className="funds">{funds}</div>
       {message && <div role="status">{message}</div>}
       {page === "My Inventory" && (
         <>
@@ -246,25 +348,31 @@ export function Market({
             Extra gear goes to the Holo-Courier.
           </p>
           <button className="row" onClick={() => go("My Inventory")}>
-            Gear Workbench · {h.salvage} parts ›
+            Gear Workbench · upgrades and infusion · {h.salvage} parts ›
           </button>
           {rarity.map((name, i) => (
             <div className="stock deal" key={name}>
               <div style={{ color: colors[i] }}>
                 {name} × {h.boxes[i]}
-                <small>{rolls[i]} perks</small>
+                <small>
+                  {rolls[i]} perks
+                  {i > rarityCap(h.level) && " · Unlocks at Lv " + gates[i]}
+                </small>
               </div>
-              <button disabled={!h.boxes[i]} onClick={() => run(decode(i))}>
+              <button
+                disabled={!h.boxes[i] || i > rarityCap(h.level)}
+                onClick={() => run(decode(i))}
+              >
                 Decode
               </button>
             </div>
           ))}
           <button
             className="create"
-            disabled={!h.contraband}
+            disabled={!ready}
             onClick={() => run(decode())}
           >
-            {h.contraband > 36 ? "Decode next 36" : "Decode all"}
+            {ready > 36 ? "Decode next 36" : "Decode all"}
           </button>
         </>
       )}
@@ -309,6 +417,17 @@ export function Market({
             </button>
           )}
           {!left && !message && <p>Sector fully scanned.</p>}
+          {!left && h.chips > 0 && (
+            <button className="row" onClick={() => run(resetScan)}>
+              Use reset chip · {h.chips} held ›
+            </button>
+          )}
+          {left > 0 && (h.scans[address(h.place)] ?? 0) >= 6 && (
+            <p>
+              Deep signals pay 6,000 Cr, 400 LP or Rare and Legendary Contraband
+              before bonuses.
+            </p>
+          )}
           <button className="create" onClick={() => go("Home")}>
             Close
           </button>
@@ -330,7 +449,7 @@ export function Market({
       {page === vendors[2] && (
         <div className="stock">
           Guild mission · {h.wins}/{5 * (h.missions + 1)} kills
-          <small>2 Guild Marks and a rare cloak every five kills</small>
+          <small>2 Guild Marks and a cloak, up to Rare, every five kills</small>
           <button
             disabled={h.wins < 5 * (h.missions + 1)}
             onClick={() => run(mission)}
@@ -380,12 +499,31 @@ export function Market({
           Docking Bay · Each ship permanently unlocks its route from level 5.
         </p>
       )}
-      {page === vendors[4] &&
-        Object.entries(h.boosts).map(
-          ([k, v]) =>
-            v > now && (
+      {page === vendors[3] && (
+        <p>
+          Status for this hero, with no combat bonus. Titles show on the Hub and
+          in Comms, and emblems sit beside your name.
+        </p>
+      )}
+      {page === vendors[8] && (
+        <p>
+          Mos Eisley only, from Level {quartermasterLevel}. Spending LP never
+          locks a sector. Reset chips held · {h.chips}
+        </p>
+      )}
+      {page === vendors[9] && (
+        <p>
+          Scrap gear in My Inventory for parts. Bacta Reserves · {h.bacta}/
+          {maxBacta}
+        </p>
+      )}
+      {[vendors[4], vendors[8], vendors[9]].includes(page) &&
+        (Object.keys(boostNames) as (keyof typeof boostNames)[]).map(
+          (k) =>
+            h.boosts[k] > now && (
               <p key={k}>
-                {k} boost · {Math.ceil((v - now) / 60000)} min left
+                {boostNames[k]} · {Math.ceil((h.boosts[k] - now) / 60000)} min
+                left
               </p>
             ),
         )}
@@ -397,26 +535,34 @@ export function Market({
               {o.name}
               <small>{o.detail}</small>
             </div>
-            <button
-              disabled={
-                o.owned ||
-                h[o.currency] < o.cost ||
-                (page === vendors[7] && h.level < 5)
-              }
-              onClick={() => run(buy(o.name))}
-            >
-              {o.owned
-                ? "Owned"
-                : page === vendors[7] && h.level < 5
-                  ? "Lv 5"
-                  : o.cost +
-                    " " +
-                    { credits: "Cr", marks: "Marks", beskar: "Beskar" }[
-                      o.currency
-                    ]}
-            </button>
+            {o.owned && o.vendor === vendors[3] && o.name !== "Twin Suns" ? (
+              <button
+                onClick={() =>
+                  run(wear(cosmetics.findIndex((c) => c.name === o.name)))
+                }
+              >
+                {worn(
+                  h,
+                  cosmetics.findIndex((c) => c.name === o.name),
+                )
+                  ? "Remove"
+                  : "Equip"}
+              </button>
+            ) : (
+              <button
+                disabled={!available(h, o)}
+                onClick={() => run(buy(o.name))}
+              >
+                {o.owned
+                  ? "Owned"
+                  : h.level < o.level
+                    ? "Lv " + o.level
+                    : o.blocked || priceText(o.price)}
+              </button>
+            )}
           </div>
         ))}
+      {page === vendors[7] && <Hangar h={h} run={run} />}
       {vendors.includes(page) && (
         <button className="create" onClick={() => go("My Inventory")}>
           My Inventory

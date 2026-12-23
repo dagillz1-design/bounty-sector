@@ -76,7 +76,15 @@ export function address({ planet, region, site }: Place) {
   return [p.name, r.name, r.sites[site]].join(" : ");
 }
 export const ships = ["", "Z-95", "YT-1300", "Firespray", "Mandalorian Fang"];
-type Traveler = { level: number; inventory: string[]; lp: number };
+type Traveler = {
+  level: number;
+  inventory: string[];
+  lp: number;
+  lpSpent?: number;
+};
+// Sectors open on Nav-Data charted in total, so spending LP never closes one.
+export const charted = (h: Pick<Traveler, "lp" | "lpSpent">) =>
+  h.lp + (h.lpSpent ?? 0);
 export function requirement(
   h: Traveler,
   planet: number,
@@ -96,12 +104,18 @@ export function requirement(
   if (r.item && !h.inventory.includes(r.item))
     return "Requires item: " + r.item;
   if (r.level && h.level < r.level) return "Requires Lv " + r.level;
-  if (site !== undefined && r.sites === dunes && costs[site] > h.lp)
+  if (site !== undefined && r.sites === dunes && costs[site] > charted(h))
     return "Requires " + costs[site].toLocaleString("en-US") + " LP";
   return undefined;
 }
-export function remaining(scans: Record<string, number>, place: Place) {
-  return 6 - (scans[address(place)] ?? 0);
+// Reset chips add signals to a sector whose own six are already logged.
+type Scanner = {
+  scans: Record<string, number>;
+  signals?: Record<string, number>;
+};
+export function remaining(h: Scanner, place: Place) {
+  const key = address(place);
+  return 6 - (h.scans[key] ?? 0) + (h.signals?.[key] ?? 0);
 }
 
 export function scenery(place?: Place) {
@@ -120,7 +134,39 @@ export function scenery(place?: Place) {
     return "settlement";
   return "ruins";
 }
-export function clearText(h: { clears: Record<string, number> }, place: Place) {
-  const n = h.clears[address(place)] ?? 0;
-  return n === 5 ? "Sector cleared ✓" : n + " / 5 wins to clear";
+export const level99 = ({ planet, region }: Place) =>
+  planet >= 5 || planets[planet].regions[region].level === 99;
+// The weakest patrol a sector can field. Death Mark raises the floor sooner.
+export function minTier(marked: boolean, place: Place) {
+  const { planet, region, site } = place;
+  if (level99(place)) return marked ? 4 : 3;
+  if (!marked) return [1, 1, 2, 2, 3][planet];
+  if (planet) return [0, 3, 3, 4, 4][planet];
+  return planets[planet].regions[region].sites === dunes && costs[site] ? 2 : 1;
+}
+// Every win counts once toward the five wins, elites included. Tier IV and
+// Tier V kills fill separate quotas.
+export const quota = { wins: 5, iv: 2, v: 1 };
+type Clears = {
+  clears: Record<string, number>;
+  elites: Record<string, number[]>;
+  grandfathered: string[];
+};
+export function sectorStatus(h: Clears, key: string) {
+  const wins = h.clears[key] ?? 0,
+    [iv, v] = h.elites[key] ?? [0, 0];
+  // Sectors cleared under the old five-win rule stay cleared.
+  const legacy = h.grandfathered.includes(key);
+  return {
+    wins,
+    iv,
+    v,
+    cleared: legacy || (wins >= quota.wins && iv >= quota.iv && v >= quota.v),
+  };
+}
+export function clearText(h: Clears, place: Place) {
+  const s = sectorStatus(h, address(place));
+  return s.cleared
+    ? "Sector cleared ✓"
+    : `${s.wins}/${quota.wins} wins · Tier IV ${s.iv}/${quota.iv} · Tier V ${s.v}/${quota.v}`;
 }

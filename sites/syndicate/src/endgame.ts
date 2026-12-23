@@ -3,15 +3,16 @@ import {
   attackPower,
   baseHP,
   shieldCap,
+  surge,
   maxHP,
   takeHit,
   retreat,
   names,
   levelUp,
 } from "./combat.ts";
-import { rank, reputation } from "./syndicates.ts";
-import { boost, today, box, equipped } from "./loot.ts";
-import { planets, address, requirement } from "./world.ts";
+import { rank, reputation, bossHP, qualified } from "./syndicates.ts";
+import { boost, today, box, equipped, rarity } from "./loot.ts";
+import { planets, address, requirement, quota, sectorStatus } from "./world.ts";
 
 export const hourMs = 3600000;
 const bosses = [
@@ -19,13 +20,14 @@ const bosses = [
   ["Rogue AT-AT Walker", "Corellia"],
   ["Hutt Armored Gunship", "Nar Shaddaa"],
 ];
-export const bossHP = 600000;
+// Never below the 2% share, so no hero is capped out before qualifying.
 export const raidLimit = (level: number) =>
-  level < 5 ? 2500 : level < 20 ? 10000 : Math.min(bossHP, level * 3000);
+  level < 20 ? 12000 : Math.min(bossHP, level * 3000);
 export function event(h: Hero, now: number) {
   const hour = Math.floor(now / hourMs);
   const [name, planet] = bosses[hour % 3];
-  const damage = h.raid.hour === hour ? h.raid.damage : 0;
+  const mine = h.raid.hour === hour ? h.raid : { damage: 0, hits: 0 };
+  const { damage, hits } = mine;
   const hunters = Math.min(
     bossHP - damage,
     Math.floor(((now % hourMs) * bossHP) / hourMs),
@@ -35,19 +37,24 @@ export function event(h: Hero, now: number) {
     planet,
     hour,
     damage,
+    hits,
+    share: (100 * damage) / bossHP,
+    qualified: qualified({ hour, last: 0, damage, hits }),
     limit: raidLimit(h.level),
     hunters,
     hp: bossHP - hunters - damage,
     seconds: Math.ceil((hourMs - (now % hourMs)) / 1000),
   };
 }
-export function payout(d: number) {
+// XP and Credits reward every attack. Beskar and Contraband wait until the
+// hero qualifies, then pay everything the damage so far has earned.
+export function payout(d: number, eligible = true) {
   return {
     xp: d ? Math.max(1, Math.floor(d / 100)) : 0,
     credits: d ? 20 + Math.floor(d / 25) : 0,
-    beskar: Math.floor(d / 50000),
-    purple: Math.floor(d / 25000),
-    red: Math.floor(d / 150000),
+    beskar: eligible ? Math.floor(d / 50000) : 0,
+    purple: eligible ? Math.floor(d / 25000) : 0,
+    red: eligible ? Math.floor(d / 150000) : 0,
   };
 }
 export type RaidAction = "primary" | "heavy" | "super";
@@ -98,14 +105,17 @@ export function strike(
     boss.limit - boss.damage,
     action === "primary" && equipped(h, 0)?.training
       ? 1
-      : attackPower(h) * scale * 4,
+      : Math.round(attackPower(h) * surge(h, true, now)) * scale * 4,
   );
   const damage = boss.damage + hit;
-  if (h.raid.damage && h.raid.hour < boss.hour)
+  const hits = boss.hits + 1;
+  if (h.raid.hour < boss.hour && qualified(h.raid))
     h.victories = [...new Set([...h.victories, h.raid.hour])].slice(-10);
   const prev = h.raid.hour === boss.hour ? h.raid : undefined;
-  const a = payout(boss.damage),
-    b = payout(damage);
+  const joined =
+    !boss.qualified && qualified({ hour: boss.hour, last: now, damage, hits });
+  const a = payout(boss.damage, boss.qualified),
+    b = payout(damage, boss.qualified || joined);
   const xpRaw = (b.xp - a.xp) * (1 + boost(h, "XP") / 100) + h.xpCarry;
   const crRaw =
     (b.credits - a.credits) * (1 + boost(h, "Credits") / 100) + h.creditCarry;
@@ -117,14 +127,16 @@ export function strike(
     hour: boss.hour,
     damage,
     last: now,
+    hits,
     xp: (prev?.xp ?? a.xp) + xp,
     credits: (prev?.credits ?? a.credits) + credits,
   };
   h.xp += xp;
   h.credits += credits;
   h.beskar += b.beskar - a.beskar;
-  for (let i = a.purple; i < b.purple; i++) box(h, 3);
-  for (let i = a.red; i < b.red; i++) box(h, 4);
+  const loot: number[] = [];
+  for (let i = a.purple; i < b.purple; i++) loot.push(box(h, 3));
+  for (let i = a.red; i < b.red; i++) loot.push(box(h, 4));
   const heavy = random() < 0.12;
   const counter =
     hit === boss.hp
@@ -135,10 +147,7 @@ export function strike(
           heavy,
         );
   const lost = h.hp <= 0;
-  if (lost) {
-    h.ready = now + 10000;
-    retreat(h);
-  }
+  const defeat = lost ? " • " + retreat(h, now) : "";
   levelUp(h);
   return (
     boss.name +
@@ -149,15 +158,13 @@ export function strike(
     " XP • +" +
     credits +
     " Cr" +
-    (b.beskar > a.beskar ? " • +1 Beskar" : "") +
-    (b.purple > a.purple ? " • Legendary" : "") +
-    (b.red > a.red ? " • Triumphant" : "") +
+    (joined ? " • Participation qualified" : "") +
+    (b.beskar > a.beskar ? " • +" + (b.beskar - a.beskar) + " Beskar" : "") +
+    loot.map((tier) => " • " + rarity[tier]).join("") +
     (counter
       ? " • " + (heavy ? "Heavy Strike " : "") + "−" + counter + " HP / shield"
       : "") +
-    (lost
-      ? " • Defeated • Retreated to Mos Eisley Spaceport • Heat reset • Gear retained"
-      : "")
+    defeat
   );
 }
 export function pucks(h: Hero, now: number) {
@@ -174,8 +181,13 @@ export function redeem(h: Hero, i: number, now = Date.now()) {
   if (h.level < 20 || !p || p.done < p.goal || p.paid) return false;
   h.paid = [...h.paid, i];
   h.marks += 3;
-  box(h, 3);
-  return [p.key, "+3 Guild Marks", "Legendary Contraband", reputation(h, 25)]
+  const tier = box(h, 3);
+  return [
+    p.key,
+    "+3 Guild Marks",
+    rarity[tier] + " Contraband",
+    reputation(h, 25),
+  ]
     .filter(Boolean)
     .join(" • ");
 }
@@ -205,15 +217,19 @@ export function progress(h: Hero) {
     sites = 0,
     zones = 0,
     total = 0,
-    scans = 0;
+    scans = 0,
+    iv = 0,
+    v = 0;
   planets.forEach((p, i) =>
     p.regions.forEach((r, j) =>
       r.sites.forEach((_, k) => {
         total++;
         if (i >= 5) {
           sites++;
-          if (h.clears[address({ planet: i, region: j, site: k })] === 5)
-            cleared++;
+          const s = sectorStatus(h, address({ planet: i, region: j, site: k }));
+          if (s.cleared) cleared++;
+          iv += s.cleared ? quota.iv : s.iv;
+          v += s.cleared ? quota.v : s.v;
         }
         if (!requirement(h, i, j, k)) zones++;
         scans += h.scans[address({ planet: i, region: j, site: k })] ?? 0;
@@ -241,6 +257,10 @@ export function progress(h: Hero) {
       categories
         .map(([v, max, label]) => v + " / " + max + " " + label)
         .join("\n") +
-      "\n\nEach category weighs equally. Win five patrols per endgame sector to clear it.",
+      `\n\nEndgame elites: Tier IV ${iv} / ${sites * quota.iv} · Tier V ${v} / ${sites * quota.v}` +
+      (h.grandfathered.length
+        ? `\n${h.grandfathered.length} sectors credited from before elite quotas.`
+        : "") +
+      `\n\nEach category weighs equally. Each Lv 99 sector needs ${quota.wins} wins, including ${quota.iv} Tier IV and ${quota.v} Tier V kills.`,
   };
 }

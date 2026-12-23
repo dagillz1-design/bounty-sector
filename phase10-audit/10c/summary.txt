@@ -1,0 +1,146 @@
+accounts 100 at 100% 100 save checks 2300 kills 3943335
+account hours min/median/max 71.33/76.83/83.33
+
+main: stalled 0
+  level min/median/max 99/99/99
+  wins min/median/max 23,852/25,491/27,676
+  deaths min/median/max 54/96.5/230
+  hours min/median/max 39.04/41.55/47.06
+  credits min/median/max 42,005/821,332/1,718,279
+  lp min/median/max 675,130/872,292/1,082,802
+  beskar min/median/max 117/189.5/323
+  charted min/median/max 1,081,021/1,203,934/1,403,882
+  firstRed min/median/max 50/51/60
+  fullRed min/median/max 59/61/65
+  maxRepAt min/median/max 62/65/69
+  prestige min/median/max 1/1/2
+  cosmetics min/median/max 2/3/3
+  plus min/median/max 57/60/60
+  earned credits 21,070,590/26,465,624/28,488,432
+    spent on modules 3,980,000/5,980,000/7,980,000
+    spent on upgrades 12,174,900/14,328,550/14,841,300
+    spent on infusion 1,118,510/1,724,450/2,789,840
+    spent on crafting 0/800,000/1,200,000
+    spent on cosmetics 1,250,000/2,750,000/2,750,000
+  earned lp 1,081,021/1,203,934/1,403,882
+    spent on modules 234,000/334,000/434,000
+    spent on upgrades 0/0/0
+    spent on infusion 0/0/0
+    spent on crafting 0/0/0
+    spent on cosmetics 0/0/0
+  earned beskar 713/767/818
+    spent on modules 0/0/0
+    spent on upgrades 150/210/210
+    spent on infusion 0/0/0
+    spent on crafting 0/40/60
+    spent on cosmetics 125/225/225
+  level 2 reached 100 hours 0.06/0.06/0.07 charted LP 28/30/44 credits held 570/640/744 upgrade steps 0.0
+  level 5 reached 100 hours 0.27/0.29/0.31 charted LP 205/243.5/287 credits held 3,064/3,773/4,458 upgrade steps 0.0
+  level 10 reached 100 hours 0.74/0.81/0.89 charted LP 700/844/1,122 credits held 7,059/18,812.5/21,115 upgrade steps 0.0
+  level 15 reached 100 hours 1.25/1.39/1.58 charted LP 1,894/2,314/3,063 credits held 4,288/7,935/13,610 upgrade steps 12.0
+  level 20 reached 100 hours 1.86/2/2.21 charted LP 4,773/5,744.5/6,939 credits held 6,293/16,567/22,138 upgrade steps 19.0
+  level 25 reached 100 hours 2.56/2.75/3.04 charted LP 10,888/12,872.5/16,226 credits held 10,117/44,306.5/78,293 upgrade steps 24.0
+  level 30 reached 100 hours 3.51/3.8/4.08 charted LP 30,606/35,241/40,767 credits held 15,990/34,053.5/61,463 upgrade steps 18.0
+  level 40 reached 100 hours 6.99/7.43/8.09 charted LP 104,973/115,566.5/134,891 credits held 192,744/308,573/399,523 upgrade steps 24.0
+  level 50 reached 100 hours 11.28/12.16/13.93 charted LP 191,195/217,950.5/249,483 credits held 755,073/1,264,975/1,489,316 upgrade steps 24.0
+  level 68 reached 100 hours 19.65/21.35/23.91 charted LP 420,776/469,266.5/538,979 credits held 383,717/701,225.5/1,059,358 upgrade steps 44.0
+  level 75 reached 100 hours 23.14/24.95/27.61 charted LP 534,341/593,073/684,976 credits held 672,098/1,101,825/1,491,801 upgrade steps 48.0
+  level 90 reached 100 hours 31.16/33.54/37.52 charted LP 819,571/910,628.5/1,065,013 credits held 1,098,832/2,054,309/2,470,515 upgrade steps 57.0
+  level 99 reached 100 hours 36.76/39.21/44.76 charted LP 1,042,778/1,166,753/1,365,023 credits held 1,354/420,113/1,192,101 upgrade steps 60.0
+
+hard: stalled 0
+  level min/median/max 50/50/50
+  wins min/median/max 11,729/13,848.5/16,896
+  deaths min/median/max 0/4/26
+  hours min/median/max 30.39/34.62/40.89
+  credits min/median/max 768,751/1,270,808/2,446,605
+  lp min/median/max 79,615/138,404/244,472
+  beskar min/median/max 265/318/401
+  charted min/median/max 283,453/360,676.5/478,472
+  firstRed min/median/max 0/0/50
+  fullRed min/median/max 0/0/0
+  maxRepAt min/median/max 0/0/0
+  prestige min/median/max 0/0/0
+  cosmetics min/median/max 0/0/0
+  plus min/median/max 24/24/27
+  earned credits 5,521,740/6,524,275.5/7,922,557
+    spent on modules 3,230,000/3,980,000/3,980,000
+    spent on upgrades 1,180,200/1,563,600/2,075,200
+    spent on infusion 0/0/0
+    spent on crafting 0/0/0
+    spent on cosmetics 0/0/0
+  earned lp 283,453/360,676.5/478,472
+    spent on modules 194,000/234,000/234,000
+    spent on upgrades 0/0/0
+    spent on infusion 0/0/0
+    spent on crafting 0/0/0
+    spent on cosmetics 0/0/0
+  earned beskar 345/405/504
+    spent on modules 0/0/0
+    spent on upgrades 0/0/0
+    spent on infusion 0/0/0
+    spent on crafting 0/0/0
+    spent on cosmetics 0/0/0
+  level 2 reached 100 hours 0.06/0.07/0.07 charted LP 18/22.5/26 credits held 650/684.5/753 upgrade steps 0.0
+  level 5 reached 100 hours 0.35/0.38/0.44 charted LP 148/206/298 credits held 1,360/4,326.5/5,187 upgrade steps 0.0
+  level 10 reached 100 hours 1.32/1.42/1.94 charted LP 684/893.5/1,770 credits held 18,063/37,121.5/57,065 upgrade steps 0.0
+  level 15 reached 100 hours 2.32/2.66/3.13 charted LP 2,162/2,703/3,975 credits held 5,098/11,461/21,724 upgrade steps 17.0
+  level 20 reached 100 hours 3.68/4.23/5.22 charted LP 4,022/5,042.5/7,247 credits held 15,081/55,457.5/128,212 upgrade steps 24.0
+  level 25 reached 100 hours 6.2/7.12/9.15 charted LP 7,956/9,999/27,131 credits held 90,498/183,777/344,653 upgrade steps 24.0
+  level 30 reached 100 hours 9.31/10.4/12.56 charted LP 26,857/42,448.5/69,776 credits held 25,641/79,560.5/331,865 upgrade steps 24.0
+  level 40 reached 100 hours 18.21/21.27/25.32 charted LP 128,908/172,614/244,583 credits held 613,861/1,076,512.5/1,496,632 upgrade steps 24.0
+  level 50 reached 100 hours 30.39/34.62/40.89 charted LP 283,453/360,676.5/478,472 credits held 768,751/1,270,808/2,446,605 upgrade steps 24.0
+
+no-spending control accounts 6 complete 6 hours 86.69/94.87/108.67 level 99 hours 44.11/48.81/54.3 credits held 25,266,418/27,382,444.5/29,086,184
+
+elite win rate without / with modules and upgrades, 180000 fights each
+  Standard 0 3 primary 38.6% 84.2%
+  Standard 0 3 standard 99.1% 100.0%
+  Standard 0 3 defensive 99.4% 100.0%
+  Standard 0 3 super only 98.6% 99.9%
+  Standard 0 3 prepared 100.0% 100.0%
+  Standard 0 4 primary 0.3% 7.8%
+  Standard 0 4 standard 51.7% 85.6%
+  Standard 0 4 defensive 54.8% 88.0%
+  Standard 0 4 super only 56.5% 82.9%
+  Standard 0 4 prepared 100.0% 100.0%
+  Standard 0 5 primary 0.0% 0.0%
+  Standard 0 5 standard 2.9% 19.2%
+  Standard 0 5 defensive 3.6% 22.1%
+  Standard 0 5 super only 11.7% 31.5%
+  Standard 0 5 prepared 99.1% 100.0%
+  Standard 100 3 primary 13.2% 54.8%
+  Standard 100 3 standard 96.2% 100.0%
+  Standard 100 3 defensive 97.1% 99.9%
+  Standard 100 3 super only 92.4% 99.6%
+  Standard 100 3 prepared 100.0% 100.0%
+  Standard 100 4 primary 0.0% 0.8%
+  Standard 100 4 standard 32.0% 67.2%
+  Standard 100 4 defensive 34.0% 69.4%
+  Standard 100 4 super only 43.8% 68.6%
+  Standard 100 4 prepared 100.0% 100.0%
+  Standard 100 5 primary 0.0% 0.0%
+  Standard 100 5 standard 0.8% 7.0%
+  Standard 100 5 defensive 1.0% 7.8%
+  Standard 100 5 super only 5.4% 19.7%
+  Standard 100 5 prepared 98.5% 100.0%
+  Death Mark 0 4 primary 0.0% 0.0%
+  Death Mark 0 4 standard 3.6% 11.9%
+  Death Mark 0 4 defensive 4.8% 19.5%
+  Death Mark 0 4 super only 11.2% 26.9%
+  Death Mark 0 4 prepared 95.9% 99.6%
+  Death Mark 0 5 primary 0.0% 0.0%
+  Death Mark 0 5 standard 0.0% 0.0%
+  Death Mark 0 5 defensive 0.0% 0.3%
+  Death Mark 0 5 super only 0.3% 1.8%
+  Death Mark 0 5 prepared 65.6% 88.5%
+  Death Mark 100 4 primary 0.0% 0.0%
+  Death Mark 100 4 standard 1.7% 8.4%
+  Death Mark 100 4 defensive 2.3% 10.1%
+  Death Mark 100 4 super only 6.8% 19.2%
+  Death Mark 100 4 prepared 87.2% 96.9%
+  Death Mark 100 5 primary 0.0% 0.0%
+  Death Mark 100 5 standard 0.0% 0.0%
+  Death Mark 100 5 defensive 0.0% 0.0%
+  Death Mark 100 5 super only 0.1% 1.1%
+  Death Mark 100 5 prepared 52.4% 75.3%

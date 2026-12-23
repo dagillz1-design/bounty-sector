@@ -1,5 +1,6 @@
-import { factions, rank, medals } from "./syndicates";
-import { threat } from "./combat";
+import { factions, rank } from "./syndicates";
+import { crestOf, titleOf } from "./cosmetics";
+import { recovery, threat } from "./combat";
 import { Banner } from "./Events";
 import { progress } from "./endgame";
 import { useState, useRef, type ReactNode } from "react";
@@ -20,13 +21,16 @@ import {
   Syringe,
   Mail,
   Truck,
+  Hammer,
   Crosshair,
   UserRoundPlus,
 } from "lucide-react";
+import { PrestigeBadge } from "./Prestige";
 import { useAccount, type Hero, roles } from "./store";
 import { Helmet } from "./Helmet";
 import {
   clearText,
+  charted,
   address,
   remaining,
   requirement,
@@ -39,11 +43,13 @@ const vendors = [
   ["Hutt Black Market", "Special Gear + Speeder Bikes for Beskar", Package],
   ["The Slicer", "Decode Sealed Contraband for Gear", Cpu],
   ["Guild Handler", "Hey! Buy some gear here first.", ShieldCheck],
-  ["Limited Emblems", "Special Emblems for Beskar", Award],
+  ["Limited Emblems", "Titles and Emblems for high rollers", Award],
   ["Stim / Booster Shop", "Powerful Boosters for Beskar", Syringe],
   ["Holo-Courier", "Items you have received", Mail],
-  ["Shipwright", "Docking Bay • Starships from level 5", Navigation],
+  ["Shipwright", "Docking Bay 94 • Starships and modules", Navigation],
   ["Jawa Sandcrawler", "Basic blasters to get you started", Truck],
+  ["Nav-Data Quartermaster", "Caches and stims for LP from level 50", Globe],
+  ["Fabricator", "Craft endgame gear and supplies from level 50", Hammer],
 ] as const;
 function Line({
   icon,
@@ -91,7 +97,7 @@ export function Hub({ hero: h, go }: Props) {
     ref.current?.showModal();
   }
   const travel = () => go("Change Location");
-  const left = remaining(h.scans, h.place);
+  const left = remaining(h, h.place);
   const done = h.visited.some((v) => v.includes(" : Dune Sea : "));
   const summary = progress(h);
   const objective = !done
@@ -152,9 +158,16 @@ export function Hub({ hero: h, go }: Props) {
       <Line
         icon={<Helmet i={roles.indexOf(h.role)} />}
         title={
-          (h.emblem ? "☀ " : "") + h.species + " " + h.role + " " + h.level
+          <>
+            {[crestOf(h), h.species].filter(Boolean).join(" ") +
+              " " +
+              h.role +
+              " " +
+              h.level}{" "}
+            <PrestigeBadge h={h} />
+          </>
         }
-        sub={medals[h.titleId]?.title}
+        sub={titleOf(h)}
         value={h.hp + " HP"}
         action={() => go("Hero")}
       />
@@ -271,9 +284,11 @@ export function Hub({ hero: h, go }: Props) {
       <h3>Game Stats</h3>
       {Object.entries({
         Generation: "Season 1",
-        Prestige: h.prestige,
+        "Prestige Rank": h.rimRank,
+        Renown: h.prestige,
         "Active Heroes": heroes.length,
-        Credits: h.credits,
+        Credits: h.credits.toLocaleString("en-US"),
+        "Nav-Data (LP)": h.lp.toLocaleString("en-US"),
         Beskar: h.beskar,
         "Guild Marks": h.marks,
       }).map(([title, value]) => (
@@ -298,7 +313,17 @@ export function Locations({ hero: h, go }: Props) {
   return (
     <div className="map">
       <Line title={address(h.place)} icon={<Globe />} />
-      <Line title="Nav-Data (LP)" value={h.lp} icon={<Navigation />} />
+      <Line
+        title="Nav-Data (LP)"
+        sub={
+          h.lpSpent
+            ? charted(h).toLocaleString("en-US") +
+              " charted in total · spending never locks a sector"
+            : undefined
+        }
+        value={h.lp.toLocaleString("en-US")}
+        icon={<Navigation />}
+      />
       <p>
         Visit the Shipwright at Level 5 to travel to new planets! Earn Nav-Data
         by killing enemies to unlock new areas!
@@ -372,7 +397,7 @@ export function Locations({ hero: h, go }: Props) {
             }
             locked={locked}
             value={
-              !locked && remaining(h.scans, place) > 0 ? (
+              !locked && remaining(h, place) > 0 ? (
                 <BookOpen aria-label="Scans available" size={20} />
               ) : null
             }
@@ -381,7 +406,9 @@ export function Locations({ hero: h, go }: Props) {
                 if (
                   h.enemy &&
                   !confirm(
-                    "Abandon combat? You will flee, block this enemy type for 10 seconds and reset Heat.",
+                    "Abandon combat? You will flee, recover for " +
+                      recovery(h) / 1000 +
+                      " seconds before your next patrol and reset Heat.",
                   )
                 )
                   return;

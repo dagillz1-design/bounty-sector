@@ -99,7 +99,7 @@ try {
     const k = "syndicate-account-v7",
       s = JSON.parse(localStorage[k]);
     s.state.active = 1;
-    s.state.heroes[0].rep = [200, 0, 0];
+    s.state.heroes[0].rep = [400, 0, 0];
     localStorage[k] = JSON.stringify(s);
   });
   await p.reload();
@@ -116,6 +116,8 @@ try {
     await tap(zone);
     await tap(site);
     await fit();
+    // Leaving a fight starts the 15-second Phase 10A recovery.
+    await p.locator(".start:enabled").waitFor({ timeout: 17000 });
     await tap("Patrol Sector");
     await fit();
     await p.locator(".foe img").evaluate((i) => i.decode());
