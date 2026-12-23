@@ -3,6 +3,7 @@ import { Loadouts } from "./Workbench";
 import { PortraitViewer } from "./Portrait";
 import { equipped, power, redChance } from "./loot";
 import { nextGoal } from "./progression";
+import { crestOf, titleOf } from "./cosmetics";
 import { PrestigeBadge, PrestigePanel } from "./Prestige";
 import { shieldCap, threat } from "./combat";
 import type { Impact, Action } from "./combat";
@@ -37,7 +38,7 @@ function Meter({ n, max, color }: { n: number; max: number; color: string }) {
 }
 import { Helmet } from "./Helmet";
 import { roles } from "./store";
-import { scout, fleePercent, recoveryMs, type Enemy } from "./combat";
+import { scout, fleePercent, recovery, type Enemy } from "./combat";
 import {
   RotateCcw,
   Landmark,
@@ -99,7 +100,7 @@ function Nearby({ h, go }: Props) {
             </span>{" "}
             <span>
               <Navigation />
-              {h.lp} LP
+              {h.lp.toLocaleString("en-US")} LP
             </span>
           </div>
         </div>
@@ -439,7 +440,7 @@ export function Patrol({ h, go }: Props) {
               Flee
             </span>
             <small>
-              +{fleePercent}% HP · {recoveryMs / 1000}s rest
+              +{fleePercent}% HP · {recovery(h) / 1000}s rest
             </small>
           </button>
         </div>
@@ -536,7 +537,8 @@ export function Comms({ h, close }: { h?: Hero; close: () => void }) {
             Lv {h.level} <PrestigeBadge h={h} /> · {h.wins} kills · {h.deaths}{" "}
             deaths · {h.heat}% heat
             <br />
-            {h.credits.toLocaleString()} Cr · {h.lp} LP · {h.contraband} sealed
+            {h.credits.toLocaleString()} Cr · {h.lp.toLocaleString("en-US")} LP
+            · {h.contraband} sealed
           </div>
         )}
         <div className="channels">
@@ -582,8 +584,9 @@ export function Comms({ h, close }: { h?: Hero; close: () => void }) {
         (h ? (
           heroes.map((h) => (
             <div key={h.id} className="row">
-              {h.species} {h.role} {h.level} <PrestigeBadge h={h} /> joined the
-              syndicate
+              {crestOf(h)} {h.species} {h.role} {h.level}{" "}
+              <PrestigeBadge h={h} />
+              {titleOf(h) ? ", " + titleOf(h) + "," : ""} joined the syndicate
               {h.marked ? " with a Death Mark" : ""}.
             </div>
           ))

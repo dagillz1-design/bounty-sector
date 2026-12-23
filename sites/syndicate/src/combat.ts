@@ -13,8 +13,16 @@ import {
   today,
   track,
 } from "./loot.ts";
-import { address, minTier, quota, sectorStatus, type Place } from "./world.ts";
+import {
+  address,
+  level99,
+  minTier,
+  quota,
+  sectorStatus,
+  type Place,
+} from "./world.ts";
 import { reputation } from "./syndicates.ts";
+import { hyperdrive, generator, cargo, targeting } from "./shipyard.ts";
 import { xpGoal, maxLevel, addPrestige, prestigeBonus } from "./progression.ts";
 import type { Hero, Draft } from "./store";
 export const specs = {
@@ -46,6 +54,7 @@ export type Impact = {
 export type Enemy = {
   paidTaps?: number;
   ambush?: boolean;
+  revived?: boolean;
   shieldMax?: number;
   covers?: number;
   coverWait?: number;
@@ -102,6 +111,10 @@ export function threat({ planet, region, site }: Hero["place"]) {
   if (region === 1) return [1, 2, 2, 3, 4, 5, 6, 8, 10, 12, 14, 15][site];
   return [1, 1, 7, 99, 105][region];
 }
+// Tiers I to III pay up to 20% fewer Credits from Nar Shaddaa onward. Bosses
+// and Tiers IV and V keep their full bounty.
+export const creditRate = (zone: number) =>
+  1 - 0.2 * Math.min(1, Math.max(0, (zone - 15) / 45));
 export const shieldCap = (level: number) => Math.min(25, 7 + level);
 export const baseHP = (level: number) => 100 + 5 * (level - 1);
 const baseAttack = (level: number) => 10 + 0.65 * (level - 1);
@@ -110,6 +123,7 @@ export const maxHP = (h: Hero) =>
     baseHP(h.level) *
       (1 + stats(h).HP / 100) *
       (1 + prestigeBonus(h) / 100) *
+      (1 + 0.02 * h.modules[generator]) *
       (h.role === "Enforcer" ? 1.05 : 1),
   );
 export const attackPower = (h: Hero, perks = stats(h)) =>
@@ -119,6 +133,16 @@ export const attackPower = (h: Hero, perks = stats(h)) =>
       (1 + prestigeBonus(h) / 100) *
       (h.role === "Bounty Hunter" ? 1.05 : 1),
   );
+export const overchargeBonus = 15;
+export const bossStimBonus = 25;
+// Timed and ship bonuses. They multiply the attack shown on the Hero page.
+export const surge = (h: Hero, boss: boolean, now: number) =>
+  (1 + (h.boosts.Attack > now ? overchargeBonus : 0) / 100) *
+  (boss
+    ? 1 +
+      (3 * h.modules[targeting] + (h.boosts.Boss > now ? bossStimBonus : 0)) /
+        100
+    : 1);
 export function mitigate(raw: number, defense: number) {
   return Math.ceil(
     Math.max(0.2 * raw, (raw * 100) / (100 + 1.4 * Math.max(-5, defense))),
@@ -216,12 +240,22 @@ export const pools = [
   [9, 10, 12],
   [10, 11, 12],
 ];
+// Tatooine charts are common knowledge, and new heroes sell theirs for less.
+// Rates rise from Level 15 to full value at Level 25. Death Mark starts lower
+// because its tougher targets already pay more per kill.
+export const lpRate = (h: Pick<Hero, "level" | "place" | "marked">) => {
+  const low = h.marked ? 0.22 : 0.3;
+  const local = !h.place.planet && !level99(h.place);
+  const growth = Math.min(1, Math.max(0, (h.level - 15) / 10));
+  return local ? low : low + (1 - low) * growth;
+};
 export function record(h: Hero, message: string) {
   h.log = [message, ...h.log].slice(0, 60);
   return h;
 }
 export const fleePercent = 25;
 export const recoveryMs = 15000;
+export const recovery = (h: Hero) => recoveryMs - 2000 * h.modules[hyperdrive];
 export const ambushHeat = 50;
 export const ambushChance = 0.08;
 // Scouting only looks. It works during recovery and never reveals an ambush.
@@ -322,7 +356,7 @@ export function combat(
       maxHP(h),
       h.hp + Math.floor((maxHP(h) * fleePercent) / 100),
     );
-    h.restUntil = now + recoveryMs;
+    h.restUntil = now + recovery(h);
     h.locks = { ...h.locks, [e.name]: now + 10000 };
     h.enemy = null;
     h.burst = 0;
@@ -333,13 +367,13 @@ export function combat(
         " • +" +
         (h.hp - before) +
         " HP • recovering for " +
-        recoveryMs / 1000 +
+        recovery(h) / 1000 +
         "s",
     );
   }
   if (h.ready > now) return old;
   const perks = stats(h);
-  const base = attackPower(h, perks);
+  const base = Math.round(attackPower(h, perks) * surge(h, e.boss, now));
   let damage = 0,
     hits = 1,
     extra = 0,
@@ -445,7 +479,9 @@ export function combat(
   const tap = 3 + 0.55 * scale + 0.045 * scale ** 2;
   const finish = 12 + scale ** 1.93;
   let xpUnits = (paid ? tap : 0) + (e.hp === 0 ? finish : 0);
-  let creditUnits = 5 + level * 0.32 + (e.hp === 0 ? 8 + level : 0);
+  let creditUnits =
+    (5 + level * 0.32 + (e.hp === 0 ? 8 + level : 0)) *
+    (e.tier > 3 ? 1 : creditRate(level));
   if (e.boss) {
     const budget =
       e.budget ?? old.enemy!.hp + old.enemy!.guard + old.enemy!.shield;
@@ -552,7 +588,8 @@ export function combat(
       Math.round(
         (5 + level * 0.25 + (h.role === "Bounty Hunter" ? 1 : 0)) *
           factor *
-          (1 + h.heat * 0.004),
+          (1 + h.heat * 0.004) *
+          lpRate(h),
       ),
     );
     h.lp += lp;
@@ -564,7 +601,8 @@ export function combat(
       random() <
       (0.12 + Math.min(0.1, level * 0.001) + 0.015 * (e.tier - 1)) *
         (1 + h.heat * 0.005) *
-        (h.faction === 1 ? 1.1 : 1)
+        (h.faction === 1 ? 1.1 : 1) *
+        (1 + 0.03 * h.modules[cargo])
     )
       loot++;
     h.heat = Math.min(100, h.heat + 10);
@@ -598,10 +636,16 @@ export function combat(
         returned +
         " HP / shield",
     );
+    if (h.hp <= 0 && h.bacta && !e.revived) {
+      h.bacta--;
+      e.revived = true;
+      h.hp = Math.round(maxHP(h) / 2);
+      record(h, "Bacta Reserve • revived at " + h.hp + " HP");
+    }
     if (h.hp <= 0) record(h, retreat(h));
   }
   for (let i = 0; i < loot; i++) {
-    const tier = box(h, roll(random(), h));
+    const tier = box(h, roll(random(), h, now));
     record(h, "+1 " + rarity[tier] + " Sealed Contraband");
   }
   report?.({

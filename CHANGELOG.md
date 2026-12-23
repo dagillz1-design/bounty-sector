@@ -1,5 +1,15 @@
 # Changelog
 
+## Phase 10C
+
+- Lowered LP on Tatooine and for heroes below Level 25. Sectors now open on total LP charted, so spending LP never locks one.
+- Lowered Credits from Tier I to III enemies in mid and late zones by up to 20%.
+- Added gear upgrades from +1 to +10 for Blue, Purple and Red gear.
+- Power Infusion now costs Credits, rising with rarity and target Power.
+- Added four Starship modules with five tiers each.
+- Added the Nav-Data Quartermaster, the Fabricator, and seven expensive titles and emblems.
+- Corrected the infusion text, which said Power did not affect combat stats, and its roll bonus thresholds.
+
 ## Phase 10B
 
 - Every new drop, decryption, purchase and reward respects a minimum level per rarity. Beskar starts at Level 50, Syndicate Beskar at 60.

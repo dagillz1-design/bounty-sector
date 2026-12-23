@@ -76,7 +76,15 @@ export function address({ planet, region, site }: Place) {
   return [p.name, r.name, r.sites[site]].join(" : ");
 }
 export const ships = ["", "Z-95", "YT-1300", "Firespray", "Mandalorian Fang"];
-type Traveler = { level: number; inventory: string[]; lp: number };
+type Traveler = {
+  level: number;
+  inventory: string[];
+  lp: number;
+  lpSpent?: number;
+};
+// Sectors open on Nav-Data charted in total, so spending LP never closes one.
+export const charted = (h: Pick<Traveler, "lp" | "lpSpent">) =>
+  h.lp + (h.lpSpent ?? 0);
 export function requirement(
   h: Traveler,
   planet: number,
@@ -96,12 +104,18 @@ export function requirement(
   if (r.item && !h.inventory.includes(r.item))
     return "Requires item: " + r.item;
   if (r.level && h.level < r.level) return "Requires Lv " + r.level;
-  if (site !== undefined && r.sites === dunes && costs[site] > h.lp)
+  if (site !== undefined && r.sites === dunes && costs[site] > charted(h))
     return "Requires " + costs[site].toLocaleString("en-US") + " LP";
   return undefined;
 }
-export function remaining(scans: Record<string, number>, place: Place) {
-  return 6 - (scans[address(place)] ?? 0);
+// Reset chips add signals to a sector whose own six are already logged.
+type Scanner = {
+  scans: Record<string, number>;
+  signals?: Record<string, number>;
+};
+export function remaining(h: Scanner, place: Place) {
+  const key = address(place);
+  return 6 - (h.scans[key] ?? 0) + (h.signals?.[key] ?? 0);
 }
 
 export function scenery(place?: Place) {

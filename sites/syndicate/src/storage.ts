@@ -32,6 +32,7 @@ function pack(g: Gear) {
     training,
     mod,
     set,
+    plus,
   } = g;
   return [
     id,
@@ -47,6 +48,7 @@ function pack(g: Gear) {
       .map(([t, v]) => String.fromCharCode(256 + traits.indexOf(t) * 101 + v))
       .join(""),
     set,
+    plus,
   ];
 }
 function unpack([
@@ -61,6 +63,7 @@ function unpack([
   mod,
   codes,
   set,
+  plus,
 ]: ReturnType<typeof pack>) {
   return {
     id,
@@ -74,6 +77,7 @@ function unpack([
     training: training ?? undefined,
     mod: mod ?? undefined,
     set: set ?? undefined,
+    plus: plus ?? undefined,
     perks: Array.from(String(codes), (c) => {
       const v = c.charCodeAt(0) - 256;
       return [traits[Math.floor(v / 101)], v % 101];

@@ -1,6 +1,107 @@
 # Phase 10
 
-Status: 10A and 10B are implemented in `sites/syndicate/`. The rest of the brief (economy sinks and later features) has not been started. The live ChatGPT Sites deployment is unchanged until someone publishes a build there.
+Status: 10A, 10B and 10C are implemented in `sites/syndicate/`. Later phases have not been started. The live ChatGPT Sites deployment is unchanged until someone publishes a build there.
+
+# Phase 10C: currency and spending
+
+## Income
+
+- **Nav-Data (LP).** Tatooine pays 30% of its old LP. Elsewhere, heroes start at 30% and rise to full pay between Levels 15 and 25. Death Mark heroes start at 22%, because their tougher targets pay more per kill. Level 99 zones always follow the hero's level.
+- **Spending LP never locks a sector.** Tatooine sectors open on total LP charted, which is the balance plus everything spent.
+- **Credits.** Tier I to III patrol enemies pay up to 20% less from zone Level 15 to 60 and above. Bosses, Tiers IV and V and bounty rewards are unchanged.
+
+## Gear upgrades and infusion
+
+Blue, Purple and Red gear can be upgraded from +1 to +10 in My Inventory, linked from The Slicer. Each step adds 2% of the item's base stats, above the gear caps. Each step costs 60% more Credits than the last.
+
+| One item to +10 | Credits | Parts | Beskar (+8 to +10) |
+| --- | --- | --- | --- |
+| Blue | 326,900 | 110 | 26 |
+| Purple | 907,900 | 165 | 29 |
+| Red | 2,178,900 | 220 | 35 |
+
+Power Infusion was free. It now costs Credits that double every 25 Power: 8,000 at Power 50, 32,000 at 100 and 128,000 at 150 for Red. Purple costs 35% of that and Blue 12.5%. Upgrades and perks survive infusion. Selling or scrapping an upgraded item asks first and does not refund upgrades.
+
+## Starship modules
+
+Four modules are sold at the Shipwright to heroes who own a ship and have reached Level 5. Each has five tiers costing 5,000, 40,000, 200,000, 750,000 and 2,000,000 Credits, plus 500, 3,000, 15,000, 40,000 and 100,000 LP. All four cost 11,980,000 Credits and 634,000 LP.
+
+| Module | Per tier | At Tier 5 |
+| --- | --- | --- |
+| Hyperdrive | −2 s Flee recovery, +3% LP | 5 s recovery, +15% LP |
+| Shield Generator | +2% Max HP | +10% |
+| Cargo Hold | +3% Contraband drop rate | +15% |
+| Targeting Array | +3% damage to patrol and World Bosses | +15% |
+
+## New vendors
+
+**Nav-Data Quartermaster** trades only in LP, only in Mos Eisley, from Level 50.
+
+| Item | LP |
+| --- | --- |
+| Rare Cache | 1,500 |
+| Legendary Cache | 6,000 |
+| Beskar Cache (Level 60) | 40,000 |
+| Boss Hunter stim: +25% boss damage for 15 minutes | 8,000 |
+| Sector Scan reset chip | 3,000 |
+
+A chip adds six deep signals to a fully scanned sector. They pay 6,000 Credits, 400 LP or Rare and Legendary Contraband. Game Progress never drops, and a chip cannot repay its own LP cost.
+
+**Fabricator** crafts from Credits, parts and Beskar, from Level 50.
+
+| Recipe | Credits | Parts | Beskar |
+| --- | --- | --- | --- |
+| Bacta Reserve: revives at 50% HP once per patrol fight, carry 10 | 40,000 | 12 | 1 |
+| Kyber Overcharge: +15% damage for 30 minutes | 100,000 | 20 | 2 |
+| Contraband Magnet: +25% Rare Drop Rate for 30 minutes | 75,000 | 20 | 2 |
+| Red schematic for a chosen slot (Level 60) | 400,000 | 80 | 20 |
+
+**Limited Emblems** now sells four titles and three emblems with no combat effect.
+
+| Cosmetic | Credits | Beskar |
+| --- | --- | --- |
+| Title: Rim Magnate | 500,000 | 50 |
+| Title: Shadow Broker | 1,500,000 | 100 |
+| Title: Beskar Baron | 3,000,000 | 175 |
+| Title: Legend of the Outer Rim | 5,000,000 | 250 |
+| Emblem: Hunter's Star | 750,000 | 75 |
+| Emblem: Crossed Sabers | 2,000,000 | 125 |
+| Emblem: Kyber Crown | 5,000,000 | 250 |
+
+## Save migration
+
+Save keys and `version: 7` are unchanged. Every new field starts empty, so nothing is converted. All 200 heroes in the 100 simulated Phase 10B saves loaded with every value kept. A save written by Phase 10C should not be moved back to an older build.
+
+## Results
+
+100 simulated accounts that spend on modules, upgrades, infusion, schematics and cosmetics. See [phase10-audit/10c](phase10-audit/10c/README.md).
+
+| Median | Phase 10B | Phase 10C |
+| --- | --- | --- |
+| LP charted by Level 10, Standard | 2,853 | 844 |
+| LP charted by Level 15, Standard | 7,472 | 2,314 |
+| LP charted by Level 10, highest of 200 heroes | not recorded | 1,770 |
+| Credits held at Level 99 | 29.9 million | 0.4 million |
+| Level 99 | 48.7 h | 39.2 h |
+| Whole account | 94.4 h | 76.8 h |
+
+- All 100 accounts reached 100%, in 71.3 to 83.3 hours.
+- Six accounts that bought no 10C items took a median 94.9 hours, reached Level 99 in 48.8 and ended with 27.4 million Credits.
+- Everything on sale once (six Red items to +10, all modules and all cosmetics) costs about 42.8 million Credits. The median Standard hero earned 26.5 million by 100% completion.
+
+| Level 99, normal Heat | Without modules and upgrades | With them |
+| --- | --- | --- |
+| Standard, Tier IV, standard tactics | 51.7% | 85.6% |
+| Standard, Tier V, standard tactics | 2.9% | 19.2% |
+| Death Mark, Tier IV, standard tactics | 3.6% | 11.9% |
+| Death Mark, Tier V, Super and four Heavy | 65.6% | 88.5% |
+
+## Known issues
+
+- Investing makes levelling faster: 39 hours to Level 99 instead of 49, or 2.4 times the Phase 10A pace instead of 3.
+- LP still piles up. The simulated heroes finished with a median 872,000 LP because they bought no Quartermaster goods. Consumables were tested by rule, not in the full account runs.
+- Existing heroes keep the Credits and LP they already have, so a rich hero can buy a lot on day one.
+- Defeat is still a free full heal with no recovery timer.
 
 # Phase 10B: loot, progression and Prestige
 
@@ -150,7 +251,7 @@ All 100 simulated accounts reached 100% with no softlock. Median account time wa
 - A hub trip heals more than Flee and takes less than the 15-second timer. The simulated heroes made about 1,950 (Standard) and 3,400 (Death Mark) trips.
 - Tier V with standard tactics is still below the original brief's 25–55% target. The Phase 10A multipliers were used as given.
 - One strong Super can pass 2% of the World Boss, so a geared hero can qualify in a single tap.
-- Red gear at Level 4, quick Syndicate ranks and short playtime were addressed in Phase 10B. Currency is unchanged.
+- Red gear at Level 4, quick Syndicate ranks and short playtime were addressed in Phase 10B. Currency was addressed in Phase 10C.
 
 ## Test commands
 
@@ -163,4 +264,5 @@ npm run build
 npx vite preview --port 3000 --host 127.0.0.1
 node phase10a-mobile.mjs path/to/save-from-before-phase-10a.json
 node phase10b-mobile.mjs path/to/save-from-before-phase-10b.json
+node phase10c-mobile.mjs path/to/save-from-before-phase-10c.json
 ```

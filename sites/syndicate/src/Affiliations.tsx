@@ -64,6 +64,8 @@ export function Affiliations({ h, triumphs }: { h: Hero; triumphs: boolean }) {
                     onClick={() =>
                       run((x) => {
                         x.titleId = x.titleId === i ? -1 : i;
+                        // A bought title would hide the Triumph just chosen.
+                        x.honor = -1;
                         return x.titleId === -1
                           ? "Title removed"
                           : title + " equipped";

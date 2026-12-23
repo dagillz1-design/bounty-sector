@@ -64,7 +64,12 @@ try {
     old.state.heroes.forEach((h, i) => {
       for (const [key, v] of Object.entries(h))
         if (!["raid", "victories", "level", "xp", "rep"].includes(key))
-          assert.deepEqual(state.heroes[i][key], v, key);
+          // Phase 10C adds three timers to boosts.
+          assert.deepEqual(
+            state.heroes[i][key],
+            key === "boosts" ? { Boss: 0, Attack: 0, Loot: 0, ...v } : v,
+            key,
+          );
     });
     assert.deepEqual(
       await p.evaluate((k) => JSON.parse(localStorage[k + "-previous"]), k),

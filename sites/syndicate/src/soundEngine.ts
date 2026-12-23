@@ -222,6 +222,8 @@ export function feedback(old: Hero, next: Hero, hit?: Impact) {
     uiSound("comms");
   } else if (
     next.bike !== old.bike ||
+    (next.modules !== old.modules &&
+      next.modules.some((n, i) => n !== old.modules[i])) ||
     (next.gear !== old.gear &&
       (next.gear.length !== old.gear.length ||
         next.gear.some(
@@ -229,7 +231,8 @@ export function feedback(old: Hero, next: Hero, hit?: Impact) {
             g.id !== old.gear[i].id ||
             g.equipped !== old.gear[i].equipped ||
             g.locked !== old.gear[i].locked ||
-            g.rating !== old.gear[i].rating,
+            g.rating !== old.gear[i].rating ||
+            g.plus !== old.gear[i].plus,
         )))
   ) {
     uiSound("gear");

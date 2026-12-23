@@ -109,9 +109,11 @@ for (const [level, tier] of [
       level,
       inventory: [],
       place: at(0),
-      credits: 1e6,
+      credits: 1e8,
       marks: 1e6,
       beskar: 1e6,
+      lp: 1e6,
+      salvage: 1e6,
     });
     const bought = buy(offer.name)(buyer);
     assert.equal(!!bought, level >= offer.level, offer.name + " at " + level);

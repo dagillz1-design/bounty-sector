@@ -10,7 +10,9 @@ import {
   xpGoal,
   names,
 } from "./combat";
-import { grant, capacity } from "./loot";
+import { grant, capacity, maxPlus } from "./loot";
+import { cosmetics } from "./cosmetics";
+import { maxTier } from "./shipyard";
 import { maxRep, ranks } from "./syndicates";
 import { addPrestige, baseGoal, maxLevel } from "./progression";
 const n = z.int().nonnegative(),
@@ -37,6 +39,7 @@ const gear = z.object({
   mod: z.object({ index: n.max(7), count: positive }).optional(),
   training: flag.optional(),
   set: n.max(1).optional(),
+  plus: n.max(maxPlus).optional(),
 });
 const enemy = z.object({
   name: z.enum(names),
@@ -46,6 +49,7 @@ const enemy = z.object({
   max: positive,
   paidTaps: n.max(25).optional(),
   ambush: flag.optional(),
+  revived: flag.optional(),
   shieldMax: n.optional(),
   shield: n,
   guard: n,
@@ -160,7 +164,25 @@ const hero = z
     xpCarry: z.number().min(-1).max(1),
     creditCarry: z.number().min(-1).max(1),
     dossiers: z.record(str, n.max(99)),
-    boosts: z.object({ XP: n, Credits: n }),
+    // Phase 10C fields default to zero, so older saves need no conversion.
+    boosts: z.object({
+      XP: n,
+      Credits: n,
+      Boss: n.default(0),
+      Attack: n.default(0),
+      Loot: n.default(0),
+    }),
+    lpSpent: n.default(0),
+    modules: z
+      .array(n.max(maxTier))
+      .length(4)
+      .default(() => [0, 0, 0, 0]),
+    chips: n.default(0),
+    signals: z.record(str, n.max(6)).default({}),
+    bacta: n.default(0),
+    cosmetics: z.array(n.max(cosmetics.length - 1)).default([]),
+    honor: z.int().min(-1).default(-1),
+    crest: z.int().min(-1).default(-1),
     day: str,
     dailyKills: n,
     claimed: flag,
@@ -198,6 +220,17 @@ const hero = z
       h.xp < xpGoal(h.level) &&
       (!h.pacing || h.level <= maxLevel) &&
       items.every((g) => g.set === undefined || g.tier === 4) &&
+      items.every((g) => !g.plus || (g.tier >= 2 && !g.training)) &&
+      new Set(h.cosmetics).size === h.cosmetics.length &&
+      [
+        [h.honor, "title"],
+        [h.crest, "emblem"],
+      ].every(
+        ([i, kind]) =>
+          i === -1 ||
+          (h.cosmetics.some((c) => c === i) &&
+            cosmetics[Number(i)].kind === kind),
+      ) &&
       specs[h.role].some((s) => s === h.spec) &&
       h.boxes.reduce((a, b) => a + b, 0) === h.contraband &&
       new Set(items.map((i) => i.id)).size === items.length &&

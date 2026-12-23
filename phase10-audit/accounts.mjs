@@ -23,6 +23,11 @@ const { explore, story, manage, buy, decode, daily } = engine.economy;
 const { parseBackup } = engine.backup;
 const { power } = engine.loot;
 const { gates } = engine.progression;
+const { scrap, infuse, donorFor, infusionCost, upgrade, upgradeCost } =
+  engine.workbench;
+const { install, modulePrices } = engine.shipyard;
+const { affordable } = engine.wallet;
+const { cosmetics } = engine.cosmetics;
 const strategy = process.env.STRATEGY ?? "optimized";
 const dmHours = +(process.env.DM_HOURS ?? 60);
 const hub = { planet: 0, region: 0, site: 0 };
@@ -160,6 +165,56 @@ function simulate(seed) {
       maxRepAt = 0,
       fullRed = 0;
     const firstTier = [];
+    const spent = {};
+    const earned = { credits: 0, lp: 0, beskar: 0 };
+    let wallet = { credits: 0, lp: 0, beskar: 0 };
+    // Books every balance change: rises as income, falls against a purpose.
+    function book(purpose) {
+      for (const k of Object.keys(wallet)) {
+        const change = h[k] - wallet[k];
+        if (change > 0) earned[k] += change;
+        else if (change < 0)
+          (spent[purpose] ??= { credits: 0, lp: 0, beskar: 0 })[k] -= change;
+      }
+      wallet = { credits: h.credits, lp: h.lp, beskar: h.beskar };
+    }
+    function spend(purpose, action) {
+      book("other");
+      const done = action(h);
+      book(purpose);
+      if (done) tick(1000);
+      return done;
+    }
+    // Long-term spending: ship, then gear, then status.
+    function invest() {
+      for (let i = 0; i < 4; i++)
+        while (
+          h.modules[i] < 5 &&
+          h.credits > 2 * modulePrices[h.modules[i]].credits &&
+          h.lp > modulePrices[h.modules[i]].lp &&
+          spend("modules", install(i))
+        );
+      if (h.level >= 60)
+        for (let slot = 0; slot < 6; slot++)
+          if (!h.gear.some((g) => g.slot === slot && g.tier === 4))
+            if (h.gear.length < 36)
+              spend("crafting", buy(engine.loot.slots[slot] + " schematic"));
+      inventory();
+      for (const g of h.gear) {
+        if (!g.equipped || g.tier < 2) continue;
+        // Green light only for keepers: Beskar, or a few cheap early steps.
+        const limit = g.tier === 4 ? 10 : 4;
+        while (
+          (g.plus ?? 0) < limit &&
+          h.credits > 3 * upgradeCost(g).credits &&
+          affordable(h, upgradeCost(g)) &&
+          spend("upgrades", upgrade(g.id))
+        );
+      }
+      if (h.level < 99) return;
+      for (const { name, price } of cosmetics)
+        if (affordable(h, price)) spend("cosmetics", buy(name));
+    }
     function act(a) {
       tick(Math.max(0, h.ready - now));
       const n = combat(h, a, now, rng);
@@ -192,10 +247,18 @@ function simulate(seed) {
       for (const g of [...h.gear]) {
         if (g.equipped) continue;
         const old = h.gear.find((i) => i.equipped && i.slot === g.slot);
-        if (!old || score(g) > score(old)) {
+        if (old?.plus > 4 && old.tier === g.tier) {
+          // Keep the upgraded piece and feed it stronger finds.
+          if (
+            donorFor(h, old, g) &&
+            h.credits > 4 * infusionCost(old, g.rating).credits
+          )
+            spend("infusion", infuse(old.id, g.id));
+          else assert(scrap({ id: g.id })(h));
+        } else if (!old || score(g) > score(old)) {
           assert(manage(g.id, "equip")(h));
-          if (old) assert(manage(old.id, "sell")(h));
-        } else assert(manage(g.id, "sell")(h));
+          if (old) assert(scrap({ id: old.id })(h));
+        } else assert(scrap({ id: g.id })(h));
         tick(900);
       }
       h.hp = Math.min(h.hp, maxHP(h));
@@ -263,9 +326,9 @@ function simulate(seed) {
       if (h.bikes.includes(2)) h.bike = 2;
       if (now >= h.boosts.XP && buy("XP stim")(h)) tick(1000);
       for (const p of sites)
-        if (free(h, p) && remaining(h.scans, p)) {
+        if (free(h, p) && remaining(h, p)) {
           move(p);
-          while (remaining(h.scans, p)) {
+          while (remaining(h, p)) {
             const i = story(h);
             assert(explore(i, [1, 1, 1, 1, 0, 0][i])(h));
             tick(3500);
@@ -276,6 +339,8 @@ function simulate(seed) {
         tick(1000);
         inventory();
       }
+      if (process.env.SPEND !== "off") invest();
+      book("other");
       const reds = h.gear.filter((g) => g.tier === 4).length;
       for (const g of h.gear) {
         assert(h.level >= gates[g.tier], "gate broken by " + g.name);
@@ -350,6 +415,11 @@ function simulate(seed) {
       reds: h.gear.filter((g) => g.equipped && g.tier === 4).length,
       credits: h.credits,
       lp: h.lp,
+      beskar: h.beskar,
+      charted: h.lp + h.lpSpent,
+      earned: { ...earned },
+      modules: h.modules.join(""),
+      plus: h.gear.reduce((n, g) => n + (g.equipped ? (g.plus ?? 0) : 0), 0),
       ranks: h.rep.map(rank),
       at: address(h.place),
     });
@@ -428,6 +498,8 @@ function simulate(seed) {
       firstTier,
       maxRepAt,
       prestige: h.rimRank,
+      spent,
+      cosmetics: h.cosmetics.length,
       exclusives: h.gear.concat(h.mail).filter((g) => g.set !== undefined)
         .length,
       stalled,

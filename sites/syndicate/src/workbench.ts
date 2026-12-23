@@ -5,9 +5,11 @@ import {
   equipped,
   slots,
   itemPower,
+  maxPlus,
   rollPerk,
   type Gear,
 } from "./loot.ts";
+import { pay, type Price } from "./wallet.ts";
 
 export type Preset = {
   ids: (number | null)[];
@@ -113,6 +115,32 @@ export function reroll(id: number, index: number): Transaction {
     return old + " +" + v + "% → " + next[0] + " +" + next[1] + "%";
   };
 }
+// Each step costs 60% more than the last. The final three also take Beskar.
+export function upgradeCost(g: Gear): Price {
+  const step = (g.plus ?? 0) + 1;
+  return {
+    credits:
+      100 * Math.round([0, 0, 18, 50, 120][g.tier] * Math.pow(1.6, step - 1)),
+    salvage: g.tier * step,
+    beskar: step > 7 ? [5, 10, 20][step - 8] - [0, 0, 3, 2, 0][g.tier] : 0,
+  };
+}
+export const upgradable = (g: Gear) =>
+  g.tier >= 2 && !g.training && (g.plus ?? 0) < maxPlus;
+export function upgrade(id: number): Transaction {
+  return (h) => {
+    const g = h.gear.find((x) => x.id === id);
+    if (!g || g.locked || !upgradable(g) || !pay(h, upgradeCost(g)))
+      return false;
+    g.plus = (g.plus ?? 0) + 1;
+    return g.name + " upgraded to +" + g.plus;
+  };
+}
+// Doubles every 25 Power, from a base set by the rarity being improved.
+export const infusionCost = (g: Gear, target: number): Price => ({
+  credits:
+    10 * Math.round([5, 10, 25, 70, 200][g.tier] * Math.pow(2, target / 25)),
+});
 export const donorFor = (h: Hero, g: Gear, d: Gear) =>
   d.slot === g.slot && itemPower(d) > itemPower(g) && expendable(h, d);
 export function infuse(id: number, donor: number): Transaction {
@@ -120,6 +148,7 @@ export function infuse(id: number, donor: number): Transaction {
     const g = h.gear.find((x) => x.id === id),
       d = h.gear.find((x) => x.id === donor);
     if (!g || g.locked || !d || !donorFor(h, g, d)) return false;
+    if (!pay(h, infusionCost(g, itemPower(d)))) return false;
     g.rating = itemPower(d);
     h.gear = h.gear.filter((x) => x !== d);
     return g.name + " infused • Power " + g.rating;

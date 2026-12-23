@@ -113,5 +113,5 @@ for (let i = 0; i < 100; i++) {
 }
 assert.equal(runner.dossiers["Gamorrean Guard"], 99);
 assert.equal(runner.beskar, 2);
-for (const o of offers(h)) assert(o.cost > 0);
+for (const o of offers(h)) assert(Object.values(o.price).every((n) => n > 0));
 console.log("Economy rules passed");

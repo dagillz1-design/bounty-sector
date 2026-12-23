@@ -3,6 +3,7 @@ import {
   attackPower,
   baseHP,
   shieldCap,
+  surge,
   maxHP,
   takeHit,
   retreat,
@@ -104,7 +105,7 @@ export function strike(
     boss.limit - boss.damage,
     action === "primary" && equipped(h, 0)?.training
       ? 1
-      : attackPower(h) * scale * 4,
+      : Math.round(attackPower(h) * surge(h, true, now)) * scale * 4,
   );
   const damage = boss.damage + hit;
   const hits = boss.hits + 1;

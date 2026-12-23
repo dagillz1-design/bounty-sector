@@ -28,6 +28,11 @@ for (const marked of [false, true])
             marked,
             ...(process.env.PRESTIGE && { rimRank: +process.env.PRESTIGE }),
           };
+          // PLAIN=1 strips Phase 10C ship modules and gear upgrades.
+          if (process.env.PLAIN) {
+            base.modules = [0, 0, 0, 0];
+            base.gear = base.gear.map((g) => ({ ...g, plus: 0 }));
+          }
           let wins = 0,
             total = 0;
           for (const planet of [5, 6])

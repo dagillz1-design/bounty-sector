@@ -53,14 +53,14 @@ try {
     .locator("details[open]")
     .getByLabel("Infusion donor")
     .selectOption("2");
-  await tap("Infuse · Power 12 → 40");
+  await tap("Infuse · Power 12 → 40 · 760 Cr");
   await tap("Unequip");
   await tap("Boss DPS");
   await tap("Farm");
   const saved = await read(),
     hero = saved.state.heroes[0];
   assert.equal(hero.gear.length, 2);
-  assert.equal(hero.credits, 910);
+  assert.equal(hero.credits, 150);
   assert.equal(hero.gear[0].rating, 40);
   assert.equal(hero.gear[0].mod.index, 1);
   assert.equal(hero.gear[0].equipped, true);

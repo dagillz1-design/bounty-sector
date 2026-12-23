@@ -21,3 +21,7 @@ Tier IV is now 4.2× HP and 2.55× Attack, Tier V 6.0× and 3.1×. The table abo
 ## Phase 10B
 
 XP goals above Level 24, rarity gates, Beskar odds, Syndicate thresholds and Prestige are in `src/progression.ts`, `src/loot.ts` and `src/syndicates.ts`. The table above is unaffected, because it measures fixed equipment at fixed levels. Measured pacing is in [PHASE_10.md](../../PHASE_10.md).
+
+## Phase 10C
+
+LP and Credit rates are in `src/combat.ts`, upgrade and infusion prices in `src/workbench.ts`, module prices in `src/shipyard.ts`, vendor prices in `src/economy.ts` and status items in `src/cosmetics.ts`. All spending goes through `src/wallet.ts`.

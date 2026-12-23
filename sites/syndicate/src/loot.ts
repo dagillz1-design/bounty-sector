@@ -1,5 +1,6 @@
 import type { Hero } from "./store";
 import { rarityCap, prestigeBonus } from "./progression.ts";
+import { hyperdrive } from "./shipyard.ts";
 import { level99, type Place } from "./world.ts";
 export const rarity = [
   "Common",
@@ -50,6 +51,7 @@ export type Gear = {
   mod?: { index: number; count: number };
   training?: boolean;
   set?: number;
+  plus?: number;
 };
 // Level 99 sets, dropped only in Coruscant 1313 (0) and The Maw (1). Every
 // piece has a named perk on top of its eight rolls.
@@ -179,7 +181,15 @@ export function kit() {
     xpCarry: 0,
     creditCarry: 0,
     dossiers: {} as Record<string, number>,
-    boosts: { XP: 0, Credits: 0 },
+    boosts: { XP: 0, Credits: 0, Boss: 0, Attack: 0, Loot: 0 },
+    lpSpent: 0,
+    modules: [0, 0, 0, 0],
+    chips: 0,
+    signals: {} as Record<string, number>,
+    bacta: 0,
+    cosmetics: [] as number[],
+    honor: -1,
+    crest: -1,
     day: "",
     dailyKills: 0,
     claimed: false,
@@ -210,6 +220,18 @@ export const power = (h: Hero) =>
 // value until the wearer grows into the gear. Economy perks remain independent.
 export const benchmark = (level: number) =>
   11.5 * (Math.sqrt(level) - 1) + 0.16 * (level - 1);
+// What an item's Power adds before perks: Attack, or HP and Defense.
+export const baseStats = (g: Gear): Perk[] =>
+  g.slot < 3
+    ? [["Attack", itemPower(g) * 0.45]]
+    : [
+        ["HP", itemPower(g) * 0.36],
+        ["Defense", itemPower(g) * 0.2],
+      ];
+export const maxPlus = 10;
+export const plusPercent = 2;
+export const plusStats = (g: Gear, plus = g.plus ?? 0): Perk[] =>
+  baseStats(g).map(([key, v]) => [key, (v * plus * plusPercent) / 100]);
 export function stats(h: Hero) {
   const s = {
     HP: 0,
@@ -222,12 +244,7 @@ export function stats(h: Hero) {
   };
   for (const g of h.gear) {
     if (!g.equipped || g.training) continue;
-    const rating = itemPower(g);
-    if (g.slot < 3) s.Attack += rating * 0.45;
-    else {
-      s.HP += rating * 0.36;
-      s.Defense += rating * 0.2;
-    }
+    for (const [k, v] of baseStats(g)) s[k] += v;
     for (const [k, v] of g.perks) s[k] += v;
   }
   const limit = benchmark(h.level);
@@ -251,6 +268,12 @@ export function stats(h: Hero) {
   s.XP += boost(h, "XP");
   s.Credits += boost(h, "Credits");
   s.Evade = Math.min(15, s.Evade);
+  // Upgrades are bought, so they count in full above the gear caps.
+  const bought = { ...s };
+  for (const g of h.gear)
+    if (g.equipped && g.plus) for (const [k, v] of plusStats(g)) bought[k] += v;
+  for (const key of ["HP", "Attack", "Defense"] as const)
+    s[key] = Math.round(bought[key]);
   // Exclusive perks and set bonuses sit on top of the gear caps.
   for (const g of h.gear)
     if (g.equipped && g.set !== undefined) {
@@ -329,15 +352,21 @@ export function boost(h: Hero, key: "XP" | "Credits") {
     : (h.faction === 0 ? 10 : 0) + Number(h.badges.includes(1));
 }
 export function nav(h: Hero, amount: number) {
-  const tenths = h.lpTenths + (h.faction === 1 ? amount : 0);
+  const tenths =
+    h.lpTenths +
+    Math.round(
+      amount * ((h.faction === 1 ? 1 : 0) + 0.3 * h.modules[hyperdrive]),
+    );
   h.lpTenths = tenths % 10;
   return amount + Math.floor(tenths / 10);
 }
 // Beskar odds per drop before Prestige. The level gate applies afterwards.
 export const redChance = (place: Place) =>
   level99(place) ? 0.04 : place.planet === 4 ? 0.015 : 0.005;
-export function roll(r: number, h: Hero) {
-  const lift = 1 + prestigeBonus(h) / 100;
+export const magnetBonus = 25;
+export function roll(r: number, h: Hero, now = Date.now()) {
+  const lift =
+    1 + (prestigeBonus(h) + (h.boosts.Loot > now ? magnetBonus : 0)) / 100;
   const red = redChance(h.place) * lift;
   const purple = red + 0.05 * lift;
   const blue = purple + 0.17 * lift + (h.badges.includes(2) ? 0.01 : 0);

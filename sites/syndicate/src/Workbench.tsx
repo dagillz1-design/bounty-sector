@@ -8,6 +8,9 @@ import {
   equipped,
   rollBonus,
   itemPower,
+  maxPlus,
+  plusPercent,
+  plusStats,
   slots,
   type Gear,
 } from "./loot";
@@ -19,6 +22,10 @@ import {
   donorFor,
   expendable,
   infuse,
+  infusionCost,
+  upgradable,
+  upgrade,
+  upgradeCost,
   labels,
   matches,
   parts,
@@ -28,6 +35,7 @@ import {
   scrap,
   scrapCredits,
 } from "./workbench";
+import { affordable, priceText } from "./wallet";
 import "./workbench.css";
 type Props = { h: Hero; run: (t: Transaction) => void };
 
@@ -199,7 +207,16 @@ export function Bench({ h, g, run }: Props & { g: Gear }) {
   const other = power(h) - (worn ? itemPower(worn) : 0);
   const before = other + itemPower(g),
     after = other + (d ? itemPower(d) : 0);
-  const capped = rollBonus(before) === 8;
+  const capped = rollBonus(before) === 7;
+  const gain = (plus: number) =>
+    plusStats(g, plus)
+      .map(
+        ([key, v]) =>
+          "+" + v.toFixed(1) + (key === "Defense" ? " " : "% ") + key,
+      )
+      .join(" · ");
+  const upgradePrice = upgradeCost(g),
+    fee = d && infusionCost(g, itemPower(d));
   const protectedBy = presetNames(h, g.id);
   return (
     <div className="bench">
@@ -209,7 +226,14 @@ export function Bench({ h, g, run }: Props & { g: Gear }) {
       <button
         disabled={!expendable(h, g)}
         onClick={() => {
-          if (confirm("Scrap " + g.name + " permanently?"))
+          if (
+            confirm(
+              "Scrap " +
+                g.name +
+                (g.plus ? " +" + g.plus + " and its upgrades" : "") +
+                " permanently?",
+            )
+          )
             run(scrap({ id: g.id }));
         }}
       >
@@ -261,17 +285,52 @@ export function Bench({ h, g, run }: Props & { g: Gear }) {
                     run(reroll(g.id, slot));
                 }}
               >
-                Reroll · {price.credits} Cr + {price.parts} parts
+                Reroll · {price.credits.toLocaleString("en-US")} Cr +{" "}
+                {price.parts} parts
               </button>
               <small>
-                Available · {h.credits} Cr · {h.salvage} parts
+                Available · {h.credits.toLocaleString("en-US")} Cr · {h.salvage}{" "}
+                parts
               </small>
+            </>
+          )}
+          {g.tier >= 2 && !g.training && (
+            <>
+              <h3>
+                Gear upgrade · +{g.plus ?? 0} / +{maxPlus}
+              </h3>
+              <small>
+                Raises this item’s base stats by {plusPercent}% per step, above
+                the gear caps.
+                {!!g.plus && " Now " + gain(g.plus) + "."}
+              </small>
+              {upgradable(g) ? (
+                <>
+                  <small>
+                    At +{(g.plus ?? 0) + 1} · {gain((g.plus ?? 0) + 1)}
+                  </small>
+                  <button
+                    className="forge"
+                    disabled={!affordable(h, upgradePrice)}
+                    onClick={() => run(upgrade(g.id))}
+                  >
+                    Upgrade · {priceText(upgradePrice)}
+                  </button>
+                  <small>
+                    Available · {h.credits.toLocaleString("en-US")} Cr ·{" "}
+                    {h.salvage} parts · {h.beskar} Beskar
+                  </small>
+                </>
+              ) : (
+                <small>Fully upgraded</small>
+              )}
             </>
           )}
           <h3>Power infusion</h3>
           <small>
-            Sacrifice a stronger {slots[g.slot]}. Power affects future rolls
-            only. Your perks and combat stats stay the same.
+            Sacrifice a stronger {slots[g.slot]} to raise this item’s Power,
+            which sets its base stats and future rolls. Perks and upgrades stay
+            the same. The fee doubles every 25 Power.
           </small>
           {donors.length ? (
             <>
@@ -296,10 +355,10 @@ export function Bench({ h, g, run }: Props & { g: Gear }) {
                     Roll bonus +{rollBonus(before)} → +{rollBonus(after)} ·{" "}
                     {capped
                       ? "Maximum reached. No loot improvement."
-                      : rollBonus(after) === 8
+                      : rollBonus(after) === 7
                         ? "Maximum reached"
                         : "Next bonus at " +
-                          25 * (rollBonus(after) + 1) ** 2 +
+                          32 * (rollBonus(after) + 1) ** 2 +
                           " Power"}
                   </small>
                   <small>
@@ -307,6 +366,7 @@ export function Bench({ h, g, run }: Props & { g: Gear }) {
                   </small>
                   <button
                     className="forge"
+                    disabled={!affordable(h, fee!)}
                     onClick={() => {
                       if (
                         confirm(
@@ -321,6 +381,8 @@ export function Bench({ h, g, run }: Props & { g: Gear }) {
                             g.id +
                             " " +
                             g.name +
+                            " for " +
+                            priceText(fee!) +
                             "?",
                         )
                       ) {
@@ -329,7 +391,8 @@ export function Bench({ h, g, run }: Props & { g: Gear }) {
                       }
                     }}
                   >
-                    Infuse · Power {itemPower(g)} → {itemPower(d)}
+                    Infuse · Power {itemPower(g)} → {itemPower(d)} ·{" "}
+                    {priceText(fee!)}
                   </button>
                 </>
               )}

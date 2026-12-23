@@ -9,21 +9,26 @@ import {
   boost,
   capacity,
   rarity,
+  magnetBonus,
+  slots,
   today,
   track,
   type Perk,
 } from "./loot.ts";
 import { address, remaining, ships, planets } from "./world.ts";
+import { lpRate, overchargeBonus, bossStimBonus } from "./combat.ts";
+import { cosmetics } from "./cosmetics.ts";
+import { affordable, pay, type Currency, type Price } from "./wallet.ts";
 export type Transaction = (h: Hero) => string | false;
-export type Currency = "credits" | "marks" | "beskar";
 export type Offer = {
   vendor: string;
   name: string;
   detail: string;
-  cost: number;
-  currency: Currency;
+  price: Price;
   owned?: boolean;
-  level?: number;
+  level: number;
+  // A reason other than level or price that stops the purchase.
+  blocked: string;
   apply: (h: Hero) => void;
 };
 export const vendors = [
@@ -35,28 +40,33 @@ export const vendors = [
   "Holo-Courier",
   "Jawa Sandcrawler",
   "Shipwright",
+  "Nav-Data Quartermaster",
+  "Fabricator",
 ];
+export const quartermasterLevel = 50;
+export const forgeLevel = 60;
+const minutes = 60000;
 export function offers(h: Hero) {
   const list: Offer[] = [];
   function add(
     v: number,
     name: string,
     detail: string,
-    cost: number,
-    currency: Currency,
+    price: Price,
     apply: Offer["apply"],
     owned = false,
     level = 1,
+    blocked = "",
   ) {
     list.push({
       vendor: vendors[v],
       name,
       detail,
-      cost,
-      currency,
+      price,
       apply,
       owned,
       level,
+      blocked,
     });
   }
   function item(
@@ -74,8 +84,7 @@ export function offers(h: Hero) {
       name === "Training Blaster"
         ? "Primary • fixed 1 damage for farming"
         : describe(perks),
-      price,
-      currency,
+      { [currency]: price },
       (x) => grant(x, tier, slot, name, perks),
       false,
       gates[tier],
@@ -118,8 +127,7 @@ export function offers(h: Hero) {
         0,
         b.name,
         describe(b.perks),
-        i + 2,
-        "beskar",
+        { beskar: i + 2 },
         (x) => x.bikes.push(i),
         h.bikes.includes(i),
       ),
@@ -128,18 +136,30 @@ export function offers(h: Hero) {
     3,
     "Twin Suns",
     "Golden insignia on your hero row",
-    1,
-    "beskar",
+    { beskar: 1 },
     (x) => (x.emblem = true),
     h.emblem,
+  );
+  cosmetics.forEach(({ kind, name, glyph, price }, i) =>
+    add(
+      3,
+      name,
+      kind === "title" ? "Title" : "Emblem " + glyph,
+      price,
+      (x) => {
+        x.cosmetics.push(i);
+        if (kind === "title") x.honor = i;
+        else x.crest = i;
+      },
+      h.cosmetics.includes(i),
+    ),
   );
   for (const key of ["XP", "Credits"] as const)
     add(
       4,
       key + " stim",
       "+50% for 15 minutes • stacks duration",
-      1,
-      "beskar",
+      { beskar: 1 },
       (x) => (x.boosts[key] = Math.max(Date.now(), x.boosts[key]) + 900000),
     );
   ships.forEach((name, i) => {
@@ -148,21 +168,98 @@ export function offers(h: Hero) {
         7,
         name,
         "Route to " + planets[i].name,
-        250 * i * i,
-        "credits",
+        { credits: 250 * i * i },
         (x) => x.inventory.push(name),
         h.inventory.includes(name) || h.inventory.includes("Starship"),
         5,
       );
   });
+  // Nav-Data Quartermaster. LP is the only currency here.
+  const away = h.place.planet || h.place.region ? "Visit Mos Eisley" : "";
+  const cache = (
+    name: string,
+    detail: string,
+    lp: number,
+    apply: Offer["apply"],
+    level = quartermasterLevel,
+  ) => add(8, name, detail, { lp }, apply, false, level, away);
+  cache("Rare Cache", "1 sealed Rare Contraband", 1500, (x) => box(x, 2));
+  cache("Legendary Cache", "1 sealed Legendary Contraband", 6000, (x) =>
+    box(x, 3),
+  );
+  cache(
+    "Beskar Cache",
+    "1 sealed Beskar Contraband",
+    40000,
+    (x) => box(x, 4),
+    forgeLevel,
+  );
+  cache(
+    "Boss Hunter stim",
+    "+" +
+      bossStimBonus +
+      "% damage to patrol and World Bosses for 15 minutes • stacks duration",
+    8000,
+    (x) => extend(x, "Boss", 15),
+  );
+  cache(
+    "Sector Scan reset chip",
+    "Six deep signals in any fully scanned sector",
+    3000,
+    (x) => x.chips++,
+  );
+  // Fabricator. Timed items stack duration, like stims.
+  const craft = (
+    name: string,
+    detail: string,
+    price: Price,
+    apply: Offer["apply"],
+    level: number,
+    blocked = "",
+  ) => add(9, name, detail, price, apply, false, level, blocked);
+  craft(
+    "Bacta Reserve",
+    "Revives you at 50% HP, once per patrol fight • carry up to " + maxBacta,
+    { credits: 40000, salvage: 12, beskar: 1 },
+    (x) => x.bacta++,
+    quartermasterLevel,
+    h.bacta >= maxBacta ? "Full" : "",
+  );
+  craft(
+    "Kyber Overcharge",
+    "+" + overchargeBonus + "% damage for 30 minutes",
+    { credits: 100000, salvage: 20, beskar: 2 },
+    (x) => extend(x, "Attack", 30),
+    quartermasterLevel,
+  );
+  craft(
+    "Contraband Magnet",
+    "+" + magnetBonus + "% Rare Drop Rate for 30 minutes",
+    { credits: 75000, salvage: 20, beskar: 2 },
+    (x) => extend(x, "Loot", 30),
+    quartermasterLevel,
+  );
+  slots.forEach((slot, i) =>
+    craft(
+      slot + " schematic",
+      "Forges a Red Beskar " + slot + " • 8 perks",
+      { credits: 400000, salvage: 80, beskar: 20 },
+      (x) => grant(x, 4, i),
+      forgeLevel,
+    ),
+  );
   return list;
 }
+export const maxBacta = 10;
+function extend(h: Hero, key: keyof Hero["boosts"], length: number) {
+  h.boosts[key] = Math.max(Date.now(), h.boosts[key]) + length * minutes;
+}
+export const available = (h: Hero, o: Offer) =>
+  !o.owned && !o.blocked && h.level >= o.level && affordable(h, o.price);
 export function buy(name: string): Transaction {
   return (h) => {
     const o = offers(h).find((v) => v.name === name);
-    if (!o || o.owned || h[o.currency] < o.cost || h.level < (o.level ?? 1))
-      return false;
-    h[o.currency] -= o.cost;
+    if (!o || !available(h, o) || !pay(h, o.price)) return false;
     const n = h.mail.length;
     o.apply(h);
     return (
@@ -342,35 +439,47 @@ export const stories = [
 export function story(h: Hero) {
   return (
     (6 -
-      remaining(h.scans, h.place) +
+      remaining(h, h.place) +
       h.place.site +
       3 * h.place.planet +
       2 * h.place.region) %
     stories.length
   );
 }
+export const resetScan: Transaction = (h) => {
+  if (!h.chips || remaining(h, h.place)) return false;
+  h.chips--;
+  h.signals[address(h.place)] = 6;
+  return "Reset chip used • 6 deep signals found";
+};
 export function explore(index: number, choice: number): Transaction {
   return (h) => {
     const key = address(h.place);
-    if (!remaining(h.scans, h.place) || story(h) !== index) return false;
-    h.scans[key] = (h.scans[key] ?? 0) + 1;
+    if (!remaining(h, h.place) || story(h) !== index) return false;
+    // Signals from a reset chip pay more and never touch Game Progress.
+    const deep = (h.scans[key] ?? 0) >= 6;
+    if (deep) h.signals[key]--;
+    else h.scans[key] = (h.scans[key] ?? 0) + 1;
     const reward = ["cl", "cb", "lb", "cb", "lc", "bl"][index % 6][choice];
     let result = "";
     if (reward === "c") {
       const n = Math.round(
-        (h.role === "Smuggler" ? 63 : 60) * (1 + boost(h, "Credits") / 100),
+        (deep ? 100 : 1) *
+          (h.role === "Smuggler" ? 63 : 60) *
+          (1 + boost(h, "Credits") / 100),
       );
       h.credits += n;
       result = n + " Credits";
     } else if (reward === "l") {
-      const lp = nav(h, 8);
+      const lp = nav(h, deep ? 400 : Math.ceil(8 * lpRate(h)));
       h.lp += lp;
       track(h, Date.now(), "LP", lp);
       result = lp + " LP";
     } else {
       const tier = box(
         h,
-        Math.random() < (h.badges.includes(2) ? 0.26 : 0.25) ? 2 : 1,
+        (Math.random() < (h.badges.includes(2) ? 0.26 : 0.25) ? 2 : 1) +
+          Number(deep),
       );
       result = rarity[tier] + " Sealed Contraband";
     }

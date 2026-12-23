@@ -1,6 +1,6 @@
 # Phase 10A audit
 
-Files in this folder are the Phase 10A results, produced at commit 70ee42d. The scripts have since been updated for Phase 10B, whose results are in [10b](10b/README.md).
+Files in this folder are the Phase 10A results, produced at commit 70ee42d. The scripts have since been updated. Phase 10B results are in [10b](10b/README.md), produced at commit 4cd681c, and Phase 10C results are in [10c](10c/README.md).
 
 The scripts call the production modules in `sites/syndicate/src` under Node 24.
 
